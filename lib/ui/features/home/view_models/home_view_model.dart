@@ -30,6 +30,18 @@ class HomeViewModel extends ChangeNotifier {
   bool get hasError => _hasError;
 
   DateTime get today => _clock();
+
+  /// The habits that come back every day, in the user's order.
+  List<TodayItem> get habits => _of(TaskKind.habit);
+
+  /// The one-off tasks, in the user's order.
+  List<TodayItem> get todos => _of(TaskKind.todo);
+
+  List<TodayItem> _of(TaskKind kind) => [
+    for (final item in _items)
+      if (item.task.kind == kind) item,
+  ];
+
   int get total => _items.length;
   int get doneCount => _items.where((item) => item.isDone).length;
   CompanionMood get mood => moodFor(done: doneCount, total: total);
@@ -45,7 +57,12 @@ class HomeViewModel extends ChangeNotifier {
 
   Future<void> load() => _run(() async {});
 
-  Future<void> add(String title, TaskKind kind, {int? reminderMinutes}) {
+  Future<void> add(
+    String title,
+    TaskKind kind, {
+    int? reminderMinutes,
+    String? icon,
+  }) {
     final trimmed = title.trim();
     if (trimmed.isEmpty) return Future.value();
     return _run(
@@ -53,7 +70,44 @@ class HomeViewModel extends ChangeNotifier {
         title: trimmed,
         kind: kind,
         reminderMinutes: reminderMinutes,
+        icon: icon,
       ),
+    );
+  }
+
+  /// Saves new values for [item]. A blank title changes nothing.
+  Future<void> edit(
+    TodayItem item, {
+    required String title,
+    required TaskKind kind,
+    required int? reminderMinutes,
+    required String? icon,
+  }) {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) return Future.value();
+    return _run(
+      () => _taskRepository.update(
+        item.task.edited(
+          title: trimmed,
+          kind: kind,
+          reminderMinutes: reminderMinutes,
+          icon: icon,
+        ),
+      ),
+    );
+  }
+
+  /// Moves the item at [from] among the items of [kind] to [to], where
+  /// both count positions before the move.
+  Future<void> reorder(TaskKind kind, int from, int to) {
+    final moved = _of(kind);
+    moved.insert(to > from ? to - 1 : to, moved.removeAt(from));
+    final rest = _of(kind == TaskKind.habit ? TaskKind.todo : TaskKind.habit);
+    // Shown at once, so the item stays where the finger left it.
+    _items = List.unmodifiable([...moved, ...rest]);
+    notifyListeners();
+    return _run(
+      () => _taskRepository.reorder([for (final item in _items) item.task.id]),
     );
   }
 

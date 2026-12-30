@@ -295,4 +295,56 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get collectionHint =>
       'Chaque jour cache une graine. Laisse-la fleurir pour la découvrir.';
+
+  @override
+  String get greetingMorning => 'Bonjour';
+
+  @override
+  String get greetingDay => 'Bon après-midi';
+
+  @override
+  String get greetingEvening => 'Bonsoir';
+
+  @override
+  String get sectionHabits => 'Habitudes du jour';
+
+  @override
+  String get sectionTodos => 'À faire';
+
+  @override
+  String get composerHint => 'Ajouter une tâche ou une habitude…';
+
+  @override
+  String get editItem => 'Modifier';
+
+  @override
+  String get saveItem => 'Enregistrer';
+
+  @override
+  String get iconLabel => 'Icône';
+
+  @override
+  String get ideasLabel => 'Idées rapides';
+
+  @override
+  String get presetWater => 'Boire de l\'eau';
+
+  @override
+  String get presetRead => 'Lire 10 minutes';
+
+  @override
+  String get presetWalk => 'Aller marcher';
+
+  @override
+  String get presetCalm => 'Respirer 5 minutes';
+
+  @override
+  String get presetSleep => 'Au lit à 23 h';
+
+  @override
+  String get presetPhone => '30 minutes sans téléphone';
+
+  @override
+  String get listHint =>
+      'Touche pour cocher. Maintiens et fais glisser pour réordonner.';
 }

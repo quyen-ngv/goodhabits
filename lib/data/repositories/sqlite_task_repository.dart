@@ -22,6 +22,7 @@ class SqliteTaskRepository implements TaskRepository {
     'kind',
     'created_at',
     'reminder_minutes',
+    'icon',
   ];
 
   final DatabaseService _databaseService;
@@ -36,7 +37,7 @@ class SqliteTaskRepository implements TaskRepository {
     final taskRows = await db.query(
       'tasks',
       columns: _taskColumns,
-      orderBy: 'created_at ASC, id ASC',
+      orderBy: 'sort_order ASC, id ASC',
     );
     final completionRows = await db.query(
       'completions',
@@ -79,14 +80,20 @@ class SqliteTaskRepository implements TaskRepository {
     required String title,
     required TaskKind kind,
     int? reminderMinutes,
+    String? icon,
   }) async {
     final db = await _databaseService.database;
     final createdAt = _clock();
+    final last = await db.rawQuery(
+      'SELECT COALESCE(MAX(sort_order), 0) AS n FROM tasks',
+    );
     final id = await db.insert('tasks', {
       'title': title,
       'kind': kind.name,
       'created_at': createdAt.millisecondsSinceEpoch,
       'reminder_minutes': reminderMinutes,
+      'icon': icon,
+      'sort_order': (last.single['n']! as int) + 1,
     });
     final task = Task(
       id: id,
@@ -94,9 +101,53 @@ class SqliteTaskRepository implements TaskRepository {
       kind: kind,
       createdAt: createdAt,
       reminderMinutes: reminderMinutes,
+      icon: icon,
     );
     await _scheduleReminder(task);
     return task;
+  }
+
+  @override
+  Future<void> update(Task task) async {
+    final db = await _databaseService.database;
+    await db.update(
+      'tasks',
+      {
+        'title': task.title,
+        'kind': task.kind.name,
+        'reminder_minutes': task.reminderMinutes,
+        'icon': task.icon,
+      },
+      where: 'id = ?',
+      whereArgs: [task.id],
+    );
+    await _cancelReminder(task.id);
+    // A to-do that is already finished needs no more nudges.
+    final finished = await db.query(
+      'completions',
+      columns: ['day'],
+      where: 'task_id = ?',
+      whereArgs: [task.id],
+      limit: 1,
+    );
+    if (task.kind == TaskKind.habit || finished.isEmpty) {
+      await _scheduleReminder(task);
+    }
+  }
+
+  @override
+  Future<void> reorder(List<int> taskIds) async {
+    final db = await _databaseService.database;
+    final batch = db.batch();
+    for (final (index, id) in taskIds.indexed) {
+      batch.update(
+        'tasks',
+        {'sort_order': index + 1},
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    }
+    await batch.commit(noResult: true);
   }
 
   @override
@@ -175,5 +226,6 @@ class SqliteTaskRepository implements TaskRepository {
     kind: TaskKind.values.byName(row['kind']! as String),
     createdAt: DateTime.fromMillisecondsSinceEpoch(row['created_at']! as int),
     reminderMinutes: row['reminder_minutes'] as int?,
+    icon: row['icon'] as String?,
   );
 }

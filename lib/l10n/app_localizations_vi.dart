@@ -290,4 +290,55 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get collectionHint =>
       'Mỗi ngày giấu một hạt giống. Cho cây nở hoa để biết đó là hoa gì.';
+
+  @override
+  String get greetingMorning => 'Chào buổi sáng';
+
+  @override
+  String get greetingDay => 'Chào buổi chiều';
+
+  @override
+  String get greetingEvening => 'Chào buổi tối';
+
+  @override
+  String get sectionHabits => 'Thói quen hằng ngày';
+
+  @override
+  String get sectionTodos => 'Việc cần làm';
+
+  @override
+  String get composerHint => 'Thêm việc hoặc thói quen…';
+
+  @override
+  String get editItem => 'Sửa';
+
+  @override
+  String get saveItem => 'Lưu';
+
+  @override
+  String get iconLabel => 'Biểu tượng';
+
+  @override
+  String get ideasLabel => 'Gợi ý nhanh';
+
+  @override
+  String get presetWater => 'Uống nước';
+
+  @override
+  String get presetRead => 'Đọc 10 phút';
+
+  @override
+  String get presetWalk => 'Đi bộ';
+
+  @override
+  String get presetCalm => 'Hít thở 5 phút';
+
+  @override
+  String get presetSleep => 'Lên giường trước 23 giờ';
+
+  @override
+  String get presetPhone => '30 phút không điện thoại';
+
+  @override
+  String get listHint => 'Chạm để đánh dấu xong. Giữ và kéo để đổi chỗ.';
 }

@@ -75,10 +75,25 @@
   "seedStepsLeft": "{count, plural, =1{Noch 1 Schritt bis zur Blüte} other{Noch {count} Schritte bis zur Blüte}}",
   "seedBloomed": "Blüht heute",
   "seedNew": "Neu in deiner Sammlung",
-  "streakDays": "{count, plural, =1{1 Tag in Folge} other{{count} Tage in Folge}}",
   "summaryStreakLabel": "Tage in Folge mit wachsender Pflanze",
   "collectionTitle": "Sammlung",
   "collectionCount": "{found} von {total}",
-  "collectionHint": "Jeder Tag verbirgt einen Samen. Lass ihn blühen, um zu sehen, was er ist."
-
+  "collectionHint": "Jeder Tag verbirgt einen Samen. Lass ihn blühen, um zu sehen, was er ist.",
+  "greetingMorning": "Guten Morgen",
+  "greetingDay": "Guten Tag",
+  "greetingEvening": "Guten Abend",
+  "sectionHabits": "Tägliche Gewohnheiten",
+  "sectionTodos": "Aufgaben",
+  "composerHint": "Aufgabe oder Gewohnheit hinzufügen…",
+  "editItem": "Bearbeiten",
+  "saveItem": "Speichern",
+  "iconLabel": "Symbol",
+  "ideasLabel": "Schnelle Ideen",
+  "presetWater": "Wasser trinken",
+  "presetRead": "10 Minuten lesen",
+  "presetWalk": "Spazieren gehen",
+  "presetCalm": "5 Minuten atmen",
+  "presetSleep": "Um 23 Uhr im Bett",
+  "presetPhone": "30 Minuten ohne Handy",
+  "listHint": "Tippen zum Abhaken. Halten und ziehen zum Sortieren."
 }

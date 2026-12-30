@@ -175,11 +175,6 @@
   "@seedBloomed": { "description": "Shown under the flower's name once today's plant has flowered" },
   "seedNew": "New in your collection",
   "@seedNew": { "description": "Shown when today's flower is one the user had never grown" },
-  "streakDays": "{count, plural, =1{1 day in a row} other{{count} days in a row}}",
-  "@streakDays": {
-    "description": "Spoken label for the streak counter",
-    "placeholders": { "count": { "type": "int" } }
-  },
   "summaryStreakLabel": "Days in a row with a growing plant",
   "@summaryStreakLabel": { "description": "Label of the streak number on the summary screen" },
   "collectionTitle": "Collection",
@@ -190,6 +185,34 @@
     "placeholders": { "found": { "type": "int" }, "total": { "type": "int" } }
   },
   "collectionHint": "Each day hides a seed. Let it flower to see what it is.",
-  "@collectionHint": { "description": "Explains the flower collection" }
-
+  "@collectionHint": { "description": "Explains the flower collection" },
+  "greetingMorning": "Good morning",
+  "@greetingMorning": { "description": "Greeting at the top of the home screen, 5 to 11" },
+  "greetingDay": "Good afternoon",
+  "@greetingDay": { "description": "Greeting at the top of the home screen, 11 to 17" },
+  "greetingEvening": "Good evening",
+  "@greetingEvening": { "description": "Greeting at the top of the home screen, evening and night" },
+  "sectionHabits": "Daily habits",
+  "@sectionHabits": { "description": "Heading above the habits that come back every day" },
+  "sectionTodos": "To-dos",
+  "@sectionTodos": { "description": "Heading above the one-off tasks" },
+  "composerHint": "Add a task or habit…",
+  "@composerHint": { "description": "Placeholder of the bar at the bottom that opens the add sheet" },
+  "editItem": "Edit",
+  "@editItem": { "description": "Opens the sheet that edits a task or habit" },
+  "saveItem": "Save",
+  "@saveItem": { "description": "Confirms the edits to a task or habit" },
+  "iconLabel": "Icon",
+  "@iconLabel": { "description": "Heading above the icon picker" },
+  "ideasLabel": "Quick ideas",
+  "@ideasLabel": { "description": "Heading above ready-made habits the user can pick" },
+  "presetWater": "Drink water",
+  "@presetWater": { "description": "A ready-made habit" },
+  "presetRead": "Read 10 minutes",
+  "presetWalk": "Go for a walk",
+  "presetCalm": "Breathe for 5 minutes",
+  "presetSleep": "In bed by 11",
+  "presetPhone": "30 minutes without my phone",
+  "listHint": "Tap to tick off. Hold and drag to reorder.",
+  "@listHint": { "description": "Short hint under the list about ticking and reordering" }
 }

@@ -7,17 +7,20 @@ import '../../../../domain/models/task.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/entrance.dart';
+import '../../../core/widgets/task_icon.dart';
 
 class TodayItemTile extends StatefulWidget {
   const TodayItemTile({
     super.key,
     required this.item,
     required this.onToggle,
+    required this.onEdit,
     required this.onDelete,
   });
 
   final TodayItem item;
   final VoidCallback onToggle;
+  final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   @override
@@ -78,7 +81,10 @@ class _TodayItemTileState extends State<TodayItemTile> {
         curve: Curves.easeOut,
         child: Material(
           color: scheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(AppRadius.card),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            side: BorderSide(color: scheme.outlineVariant),
+          ),
           clipBehavior: Clip.antiAlias,
           child: Semantics(
             checked: item.isDone,
@@ -90,14 +96,21 @@ class _TodayItemTileState extends State<TodayItemTile> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 64),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.sm + AppSpacing.xs,
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    AppSpacing.sm + AppSpacing.xs,
+                    AppSpacing.sm + 2,
+                    AppSpacing.md,
+                    AppSpacing.sm + 2,
                   ),
                   child: Row(
                     children: [
-                      _CheckMark(isDone: item.isDone),
-                      const SizedBox(width: AppSpacing.md),
+                      TaskIconBadge(
+                        icon: item.task.icon,
+                        kind: item.task.kind,
+                        size: 44,
+                        isDimmed: item.isDone,
+                      ),
+                      const SizedBox(width: AppSpacing.sm + AppSpacing.xs),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,6 +147,17 @@ class _TodayItemTileState extends State<TodayItemTile> {
                           ],
                         ),
                       ),
+                      IconButton(
+                        tooltip: l10n.editItem,
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(
+                          Icons.more_horiz_rounded,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        onPressed: widget.onEdit,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      _CheckMark(isDone: item.isDone),
                     ],
                   ),
                 ),

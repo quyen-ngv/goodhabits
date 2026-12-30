@@ -164,7 +164,7 @@ abstract class AppLocalizations {
   /// **'Every day'**
   String get habitRepeatsDaily;
 
-  /// Spoken label for the streak counter
+  /// Current streak of a habit
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 day in a row} other{{count} days in a row}}'**
@@ -577,6 +577,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Each day hides a seed. Let it flower to see what it is.'**
   String get collectionHint;
+
+  /// Greeting at the top of the home screen, 5 to 11
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get greetingMorning;
+
+  /// Greeting at the top of the home screen, 11 to 17
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get greetingDay;
+
+  /// Greeting at the top of the home screen, evening and night
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get greetingEvening;
+
+  /// Heading above the habits that come back every day
+  ///
+  /// In en, this message translates to:
+  /// **'Daily habits'**
+  String get sectionHabits;
+
+  /// Heading above the one-off tasks
+  ///
+  /// In en, this message translates to:
+  /// **'To-dos'**
+  String get sectionTodos;
+
+  /// Placeholder of the bar at the bottom that opens the add sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Add a task or habit…'**
+  String get composerHint;
+
+  /// Opens the sheet that edits a task or habit
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editItem;
+
+  /// Confirms the edits to a task or habit
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveItem;
+
+  /// Heading above the icon picker
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get iconLabel;
+
+  /// Heading above ready-made habits the user can pick
+  ///
+  /// In en, this message translates to:
+  /// **'Quick ideas'**
+  String get ideasLabel;
+
+  /// A ready-made habit
+  ///
+  /// In en, this message translates to:
+  /// **'Drink water'**
+  String get presetWater;
+
+  /// No description provided for @presetRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read 10 minutes'**
+  String get presetRead;
+
+  /// No description provided for @presetWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Go for a walk'**
+  String get presetWalk;
+
+  /// No description provided for @presetCalm.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe for 5 minutes'**
+  String get presetCalm;
+
+  /// No description provided for @presetSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'In bed by 11'**
+  String get presetSleep;
+
+  /// No description provided for @presetPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'30 minutes without my phone'**
+  String get presetPhone;
+
+  /// Short hint under the list about ticking and reordering
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to tick off. Hold and drag to reorder.'**
+  String get listHint;
 }
 
 class _AppLocalizationsDelegate

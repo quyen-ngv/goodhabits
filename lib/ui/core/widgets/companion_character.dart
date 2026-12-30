@@ -23,6 +23,7 @@ class CompanionCharacter extends StatefulWidget {
     this.flower = FlowerKind.daisy,
     this.cheers = 0,
     this.isInteractive = false,
+    this.colors,
   });
 
   final CompanionMood mood;
@@ -40,6 +41,9 @@ class CompanionCharacter extends StatefulWidget {
 
   /// Whether a tap makes it wiggle.
   final bool isInteractive;
+
+  /// Colours to draw with; the theme's when null.
+  final CompanionColors? colors;
 
   @override
   State<CompanionCharacter> createState() => _CompanionCharacterState();
@@ -110,7 +114,7 @@ class _CompanionCharacterState extends State<CompanionCharacter>
         size: Size.square(widget.size),
         painter: _CompanionPainter(
           _rig,
-          CompanionColors.of(Theme.of(context).colorScheme),
+          widget.colors ?? CompanionColors.of(Theme.of(context).colorScheme),
         ),
       ),
     );

@@ -70,9 +70,9 @@ class Garden {
       plantOn(DateTime(today.year, today.month, today.day - offset)),
   ];
 
-  /// Days in a row with a growing plant. Today only has to join in by
-  /// midnight, so the streak is not lost during the day.
-  int get streak => currentStreak(stepsByDay.keys.toSet(), today);
+  /// Days with a growing plant in the current run. Today only has to join
+  /// in by midnight, and a single missed day in between is forgiven.
+  int get streak => forgivingStreak(stepsByDay.keys.toSet(), today);
 
   /// How many times each flower has bloomed. Flowers never found are absent.
   Map<FlowerKind, int> get collection {

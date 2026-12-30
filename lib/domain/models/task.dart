@@ -11,6 +11,7 @@ class Task {
     required this.kind,
     required this.createdAt,
     this.reminderMinutes,
+    this.icon,
   });
 
   final int id;
@@ -20,6 +21,25 @@ class Task {
 
   /// Daily reminder time as minutes after midnight, or null for none.
   final int? reminderMinutes;
+
+  /// Name of the picture shown next to the title, or null for the default
+  /// of its kind.
+  final String? icon;
+
+  /// The same task with what the user can edit replaced.
+  Task edited({
+    required String title,
+    required TaskKind kind,
+    required int? reminderMinutes,
+    required String? icon,
+  }) => Task(
+    id: id,
+    title: title,
+    kind: kind,
+    createdAt: createdAt,
+    reminderMinutes: reminderMinutes,
+    icon: icon,
+  );
 }
 
 /// A task as it appears in one day's list.

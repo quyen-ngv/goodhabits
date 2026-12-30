@@ -8,7 +8,7 @@ class DatabaseService {
       _path = path;
 
   static const _fileName = 'companion.db';
-  static const _version = 2;
+  static const _version = 3;
 
   final DatabaseFactory _factory;
   final String? _path;
@@ -69,6 +69,14 @@ class DatabaseService {
       await db.execute(
         'CREATE INDEX idx_intercept_events_day ON intercept_events (day)',
       );
+    }
+    if (from < 3) {
+      await db.execute('ALTER TABLE tasks ADD COLUMN icon TEXT');
+      await db.execute(
+        'ALTER TABLE tasks ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0',
+      );
+      // Until the user moves something, the list keeps the order it had.
+      await db.execute('UPDATE tasks SET sort_order = id');
     }
   }
 

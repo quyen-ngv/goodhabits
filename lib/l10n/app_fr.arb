@@ -75,10 +75,25 @@
   "seedStepsLeft": "{count, plural, =1{Encore 1 étape avant la fleur} other{Encore {count} étapes avant la fleur}}",
   "seedBloomed": "En fleur aujourd'hui",
   "seedNew": "Nouvelle dans ta collection",
-  "streakDays": "{count, plural, =1{1 jour de suite} other{{count} jours de suite}}",
   "summaryStreakLabel": "Jours de suite avec une plante qui pousse",
   "collectionTitle": "Collection",
   "collectionCount": "{found} sur {total}",
-  "collectionHint": "Chaque jour cache une graine. Laisse-la fleurir pour la découvrir."
-
+  "collectionHint": "Chaque jour cache une graine. Laisse-la fleurir pour la découvrir.",
+  "greetingMorning": "Bonjour",
+  "greetingDay": "Bon après-midi",
+  "greetingEvening": "Bonsoir",
+  "sectionHabits": "Habitudes du jour",
+  "sectionTodos": "À faire",
+  "composerHint": "Ajouter une tâche ou une habitude…",
+  "editItem": "Modifier",
+  "saveItem": "Enregistrer",
+  "iconLabel": "Icône",
+  "ideasLabel": "Idées rapides",
+  "presetWater": "Boire de l'eau",
+  "presetRead": "Lire 10 minutes",
+  "presetWalk": "Aller marcher",
+  "presetCalm": "Respirer 5 minutes",
+  "presetSleep": "Au lit à 23 h",
+  "presetPhone": "30 minutes sans téléphone",
+  "listHint": "Touche pour cocher. Maintiens et fais glisser pour réordonner."
 }

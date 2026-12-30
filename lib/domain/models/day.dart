@@ -22,3 +22,26 @@ int currentStreak(Set<String> doneDays, DateTime today) {
   }
   return streak;
 }
+
+/// Like [currentStreak], but one missed day between two good ones does not
+/// end it. Missing a single day hardly matters for a habit, while losing a
+/// streak makes people give up, so the streak forgives it. Only days in
+/// [doneDays] are counted.
+int forgivingStreak(Set<String> doneDays, DateTime today) {
+  var cursor = doneDays.contains(dayKey(today)) ? today : previousDay(today);
+  var streak = 0;
+  var hasJustSkipped = false;
+  while (true) {
+    if (doneDays.contains(dayKey(cursor))) {
+      streak++;
+      hasJustSkipped = false;
+    } else if (streak > 0 &&
+        !hasJustSkipped &&
+        doneDays.contains(dayKey(previousDay(cursor)))) {
+      hasJustSkipped = true;
+    } else {
+      return streak;
+    }
+    cursor = previousDay(cursor);
+  }
+}

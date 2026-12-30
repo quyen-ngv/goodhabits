@@ -145,11 +145,11 @@ void main() {
       garden.earlier = {'2026-03-09': 1, '2026-03-08': 4, '2026-03-06': 2};
 
       await viewModel.load();
-      expect(viewModel.garden.streak, 2);
+      expect(viewModel.garden.streak, 3, reason: 'the 7th is forgiven');
 
       garden.resisted = 1;
       await viewModel.load();
-      expect(viewModel.garden.streak, 3);
+      expect(viewModel.garden.streak, 4);
     });
 
     test("marks today's flower as new only the first time it blooms", () async {
@@ -167,6 +167,59 @@ void main() {
       };
       await viewModel.load();
       expect(viewModel.garden.isTodayNew, isFalse);
+    });
+  });
+
+  group('arranging the list', () {
+    test('editing changes the title, picture, kind and reminder', () async {
+      await viewModel.add('Read', TaskKind.todo);
+
+      await viewModel.edit(
+        viewModel.items.single,
+        title: ' Read a chapter ',
+        kind: TaskKind.habit,
+        reminderMinutes: 21 * 60,
+        icon: 'book',
+      );
+
+      final task = viewModel.habits.single.task;
+      expect(task.title, 'Read a chapter');
+      expect(task.icon, 'book');
+      expect(task.reminderMinutes, 21 * 60);
+      expect(viewModel.todos, isEmpty);
+    });
+
+    test('a blank title leaves the item as it was', () async {
+      await viewModel.add('Read', TaskKind.todo);
+
+      await viewModel.edit(
+        viewModel.items.single,
+        title: '  ',
+        kind: TaskKind.todo,
+        reminderMinutes: null,
+        icon: null,
+      );
+
+      expect(viewModel.items.single.task.title, 'Read');
+    });
+
+    test('moving an item reorders only its own section and is kept', () async {
+      await viewModel.add('Water', TaskKind.habit);
+      await viewModel.add('Call mum', TaskKind.todo);
+      await viewModel.add('Walk', TaskKind.habit);
+      await viewModel.add('Read', TaskKind.habit);
+
+      // Drag "Read" above "Water".
+      await viewModel.reorder(TaskKind.habit, 2, 0);
+      // Drag "Read" to the very end.
+      await viewModel.reorder(TaskKind.habit, 0, 3);
+
+      String title(TodayItem item) => item.task.title;
+      expect(viewModel.habits.map(title), ['Water', 'Walk', 'Read']);
+      expect(viewModel.todos.map(title), ['Call mum']);
+
+      await viewModel.load();
+      expect(viewModel.habits.map(title), ['Water', 'Walk', 'Read']);
     });
   });
 }

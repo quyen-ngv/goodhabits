@@ -75,10 +75,25 @@
   "seedStepsLeft": "{count, plural, other{Còn {count} nấc nữa là nở}}",
   "seedBloomed": "Hôm nay đã nở",
   "seedNew": "Hoa mới trong bộ sưu tập",
-  "streakDays": "{count, plural, other{{count} ngày liên tiếp}}",
   "summaryStreakLabel": "Số ngày liên tiếp cây lớn",
   "collectionTitle": "Bộ sưu tập",
   "collectionCount": "{found}/{total}",
-  "collectionHint": "Mỗi ngày giấu một hạt giống. Cho cây nở hoa để biết đó là hoa gì."
-
+  "collectionHint": "Mỗi ngày giấu một hạt giống. Cho cây nở hoa để biết đó là hoa gì.",
+  "greetingMorning": "Chào buổi sáng",
+  "greetingDay": "Chào buổi chiều",
+  "greetingEvening": "Chào buổi tối",
+  "sectionHabits": "Thói quen hằng ngày",
+  "sectionTodos": "Việc cần làm",
+  "composerHint": "Thêm việc hoặc thói quen…",
+  "editItem": "Sửa",
+  "saveItem": "Lưu",
+  "iconLabel": "Biểu tượng",
+  "ideasLabel": "Gợi ý nhanh",
+  "presetWater": "Uống nước",
+  "presetRead": "Đọc 10 phút",
+  "presetWalk": "Đi bộ",
+  "presetCalm": "Hít thở 5 phút",
+  "presetSleep": "Lên giường trước 23 giờ",
+  "presetPhone": "30 phút không điện thoại",
+  "listHint": "Chạm để đánh dấu xong. Giữ và kéo để đổi chỗ."
 }

@@ -89,6 +89,48 @@ void main() {
     expect((await repository.itemsFor(wednesday)).single.streak, 2);
   });
 
+  test('new items go to the end and keep the order they are given', () async {
+    final read = await repository.add(title: 'Read', kind: TaskKind.habit);
+    final walk = await repository.add(
+      title: 'Walk',
+      kind: TaskKind.habit,
+      icon: 'walk',
+    );
+    final call = await repository.add(title: 'Call', kind: TaskKind.todo);
+
+    await repository.reorder([call.id, walk.id, read.id]);
+    await repository.add(title: 'Sleep', kind: TaskKind.habit);
+
+    final items = await repository.itemsFor(monday);
+    expect(items.map((item) => item.task.title), [
+      'Call',
+      'Walk',
+      'Read',
+      'Sleep',
+    ]);
+    expect(items[1].task.icon, 'walk');
+  });
+
+  test('editing keeps what was done and saves the new values', () async {
+    final task = await repository.add(title: 'Read', kind: TaskKind.habit);
+    await repository.setDone(taskId: task.id, day: monday, done: true);
+
+    await repository.update(
+      task.edited(
+        title: 'Read a chapter',
+        kind: TaskKind.habit,
+        reminderMinutes: 8 * 60,
+        icon: 'book',
+      ),
+    );
+
+    final item = (await repository.itemsFor(monday)).single;
+    expect(item.task.title, 'Read a chapter');
+    expect(item.task.icon, 'book');
+    expect(item.task.reminderMinutes, 8 * 60);
+    expect(item.isDone, isTrue);
+  });
+
   test('deleting removes the item but keeps what was finished', () async {
     final task = await repository.add(title: 'Read', kind: TaskKind.habit);
     await repository.setDone(taskId: task.id, day: monday, done: true);

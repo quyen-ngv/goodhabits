@@ -15,7 +15,8 @@ abstract final class AppRadius {
   static const double button = 16;
 }
 
-/// Warm neutral base, near-black ink, one green accent for "done".
+/// Fresh mint base with white cards, a leaf-green lead colour and a warm
+/// amber for streaks and rewards.
 abstract final class AppTheme {
   static const _accent = Color(0xFF059669);
   static const _accentDark = Color(0xFF34D399);
@@ -25,38 +26,38 @@ abstract final class AppTheme {
   static ThemeData get light => _build(
     const ColorScheme(
       brightness: Brightness.light,
-      primary: Color(0xFF0F172A),
-      onPrimary: Color(0xFFFFFBEB),
+      primary: Color(0xFF059669),
+      onPrimary: Colors.white,
       secondary: _accent,
       onSecondary: Colors.white,
       tertiary: _streak,
       onTertiary: Colors.black,
       error: Color(0xFFDC2626),
       onError: Colors.white,
-      surface: Color(0xFFFFFBEB),
+      surface: Color(0xFFF3FAF6),
       onSurface: Color(0xFF0F172A),
-      onSurfaceVariant: Color(0xFF475569),
+      onSurfaceVariant: Color(0xFF52606D),
       surfaceContainer: Colors.white,
-      outlineVariant: Color(0xFFF1E4D3),
+      outlineVariant: Color(0xFFDCEBE3),
     ),
   );
 
   static ThemeData get dark => _build(
     const ColorScheme(
       brightness: Brightness.dark,
-      primary: Color(0xFFF8FAFC),
-      onPrimary: Color(0xFF0A0A0A),
+      primary: Color(0xFF34D399),
+      onPrimary: Color(0xFF052E22),
       secondary: _accentDark,
       onSecondary: Color(0xFF0A0A0A),
       tertiary: _streakDark,
       onTertiary: Colors.black,
       error: Color(0xFFF87171),
       onError: Colors.black,
-      surface: Color(0xFF0A0A0A),
+      surface: Color(0xFF0B1310),
       onSurface: Color(0xFFF8FAFC),
-      onSurfaceVariant: Color(0xFFA1A1AA),
-      surfaceContainer: Color(0xFF18181B),
-      outlineVariant: Color(0xFF27272A),
+      onSurfaceVariant: Color(0xFFA3B3AB),
+      surfaceContainer: Color(0xFF15201B),
+      outlineVariant: Color(0xFF24352D),
     ),
   );
 

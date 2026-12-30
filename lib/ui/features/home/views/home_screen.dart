@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../domain/models/companion_mood.dart';
@@ -9,11 +10,12 @@ import '../../../../routing/routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/centered_message.dart';
 import '../../../core/widgets/companion_character.dart';
+import '../../../core/widgets/day_scene.dart';
 import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/flower_icon.dart';
 import '../../settings/view_models/settings_view_model.dart';
 import '../view_models/home_view_model.dart';
-import 'add_item_sheet.dart';
+import 'item_sheet.dart';
 import 'today_item_tile.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -28,97 +30,320 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: SafeArea(
         child: ListenableBuilder(
           listenable: Listenable.merge([viewModel, settings]),
-          builder: (context, _) => Column(
+          builder: (context, _) {
+            final phase = DayPhase.at(viewModel.today);
+            void openGarden() => context.push(Routes.summary);
+            return Column(
+              children: [
+                Expanded(
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: _TopBar(today: viewModel.today, phase: phase),
+                      ),
+                      SliverToBoxAdapter(
+                        child: Entrance(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                            ),
+                            child: _CompanionScene(
+                              phase: phase,
+                              mood: viewModel.mood,
+                              garden: viewModel.garden,
+                              cheers: viewModel.celebrations,
+                              onOpenGarden: openGarden,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: Entrance(
+                          delay: AppMotion.stagger,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.md,
+                              AppSpacing.sm + AppSpacing.xs,
+                              AppSpacing.md,
+                              0,
+                            ),
+                            child: _PlantCard(
+                              garden: viewModel.garden,
+                              onTap: openGarden,
+                            ),
+                          ),
+                        ),
+                      ),
+                      ..._listSlivers(context),
+                      const SliverToBoxAdapter(
+                        child: SizedBox(height: AppSpacing.md),
+                      ),
+                    ],
+                  ),
+                ),
+                _Composer(onTap: () => _openSheet(context)),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _listSlivers(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (viewModel.isLoading) {
+      return const [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      ];
+    }
+    if (viewModel.hasError) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: CenteredMessage(
+            title: l10n.loadError,
+            action: TextButton(
+              onPressed: viewModel.load,
+              child: Text(l10n.retry),
+            ),
+          ),
+        ),
+      ];
+    }
+    if (viewModel.items.isEmpty) {
+      return [
+        SliverToBoxAdapter(
+          child: Entrance(
+            delay: AppMotion.stagger * 3,
+            child: Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xl),
+              child: CenteredMessage(
+                title: l10n.emptyTodayTitle,
+                body: l10n.emptyTodayBody,
+              ),
+            ),
+          ),
+        ),
+      ];
+    }
+    final theme = Theme.of(context);
+    return [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            0,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _TopBar(today: viewModel.today),
-              Entrance(
-                child: _CompanionHeader(
-                  name: settings.companionName,
-                  mood: viewModel.mood,
-                  plant: viewModel.plant,
-                  cheers: viewModel.celebrations,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Entrance(
-                delay: AppMotion.stagger,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.todaySectionTitle,
+                      style: theme.textTheme.headlineSmall,
+                    ),
                   ),
-                  child: _PlantCard(
-                    garden: viewModel.garden,
-                    onTap: () => context.push(Routes.summary),
+                  Text(
+                    l10n.todayProgress(viewModel.doneCount, viewModel.total),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
+                ],
               ),
-              const SizedBox(height: AppSpacing.lg),
-              Expanded(child: _TodayList(viewModel: viewModel)),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.sm,
-                  AppSpacing.lg,
-                  AppSpacing.md,
-                ),
-                child: FilledButton.icon(
-                  onPressed: () => _openAddSheet(context),
-                  icon: const Icon(Icons.add_rounded),
-                  label: Text(l10n.addItem),
+              const SizedBox(height: AppSpacing.sm),
+              _ProgressBar(fraction: viewModel.doneCount / viewModel.total),
+            ],
+          ),
+        ),
+      ),
+      ..._section(context, TaskKind.habit, l10n.sectionHabits),
+      ..._section(context, TaskKind.todo, l10n.sectionTodos),
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            0,
+          ),
+          child: Text(
+            l10n.listHint,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  /// A heading and the items of [kind], which can be dragged into a new
+  /// order. Nothing at all when there are none.
+  List<Widget> _section(BuildContext context, TaskKind kind, String title) {
+    final items = kind == TaskKind.habit ? viewModel.habits : viewModel.todos;
+    if (items.isEmpty) return const [];
+    final theme = Theme.of(context);
+    final done = items.where((item) => item.isDone).length;
+    return [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
+              Text(
+                '$done/${items.length}',
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],
           ),
         ),
       ),
-    );
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        sliver: SliverReorderableList(
+          itemCount: items.length,
+          onReorder: (from, to) {
+            HapticFeedback.selectionClick();
+            viewModel.reorder(kind, from, to);
+          },
+          proxyDecorator: (child, _, animation) => ScaleTransition(
+            scale: Tween(begin: 1.0, end: 1.03).animate(animation),
+            child: child,
+          ),
+          itemBuilder: (context, index) {
+            final item = items[index];
+            return ReorderableDelayedDragStartListener(
+              key: ValueKey(item.task.id),
+              index: index,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: TodayItemTile(
+                  item: item,
+                  onToggle: () => viewModel.toggle(item),
+                  onEdit: () => _openSheet(context, item: item),
+                  onDelete: () => _delete(context, item),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    ];
   }
 
-  Future<void> _openAddSheet(BuildContext context) async {
-    final draft = await showModalBottomSheet<NewItemDraft>(
+  /// Opens the sheet to add an item, or to edit [item].
+  Future<void> _openSheet(BuildContext context, {TodayItem? item}) async {
+    final result = await showModalBottomSheet<ItemSheetResult>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => const AddItemSheet(),
+      builder: (_) => ItemSheet(initial: item?.task),
     );
-    if (draft != null) {
-      await viewModel.add(
-        draft.title,
-        draft.kind,
-        reminderMinutes: draft.reminderMinutes,
-      );
+    if (!context.mounted) return;
+    switch (result) {
+      case SaveItem():
+        if (item == null) {
+          await viewModel.add(
+            result.title,
+            result.kind,
+            reminderMinutes: result.reminderMinutes,
+            icon: result.icon,
+          );
+        } else {
+          await viewModel.edit(
+            item,
+            title: result.title,
+            kind: result.kind,
+            reminderMinutes: result.reminderMinutes,
+            icon: result.icon,
+          );
+        }
+      case DeleteItem():
+        if (item != null) await _delete(context, item);
+      case null:
     }
+  }
+
+  Future<void> _delete(BuildContext context, TodayItem item) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = AppLocalizations.of(context).itemDeleted;
+    await viewModel.delete(item);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.today});
+  const _TopBar({required this.today, required this.phase});
 
   final DateTime today;
+  final DayPhase phase;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final greeting = switch (phase) {
+      DayPhase.morning => l10n.greetingMorning,
+      DayPhase.day => l10n.greetingDay,
+      DayPhase.evening || DayPhase.night => l10n.greetingEvening,
+    };
     return Padding(
-      padding: const EdgeInsetsDirectional.only(
-        start: AppSpacing.lg,
-        end: AppSpacing.sm,
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.sm,
+        AppSpacing.sm,
       ),
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              MaterialLocalizations.of(context).formatMediumDate(today),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  greeting,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                Text(
+                  MaterialLocalizations.of(context).formatMediumDate(today),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
           IconButton(
@@ -137,23 +362,28 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-class _CompanionHeader extends StatelessWidget {
-  const _CompanionHeader({
-    required this.name,
+/// The companion in its little world, with what it says and two counters:
+/// the streak and the flowers found so far.
+class _CompanionScene extends StatelessWidget {
+  const _CompanionScene({
+    required this.phase,
     required this.mood,
-    required this.plant,
+    required this.garden,
     required this.cheers,
+    required this.onOpenGarden,
   });
 
-  final String name;
+  final DayPhase phase;
   final CompanionMood mood;
-  final DayPlant plant;
+  final Garden garden;
   final int cheers;
+  final VoidCallback onOpenGarden;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final plant = garden.todayPlant;
     final line = switch (mood) {
       CompanionMood.sleepy => l10n.moodSleepy,
       CompanionMood.waiting => l10n.moodWaiting,
@@ -162,74 +392,138 @@ class _CompanionHeader extends StatelessWidget {
     };
     // Short screens keep more room for the list.
     final isShort = MediaQuery.sizeOf(context).height < 700;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-      child: Column(
-        children: [
-          // A soft glow in the plant's colour lifts the companion off the
-          // page.
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0, 0.1),
-                // Ends inside the box, so the glow has no visible edge.
-                radius: 0.45,
-                colors: [
-                  theme.colorScheme.secondary.withValues(alpha: 0.20),
-                  theme.colorScheme.secondary.withValues(alpha: 0),
-                ],
+    final size = isShort ? 120.0 : 150.0;
+    return DayScene(
+      phase: phase,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm + AppSpacing.xs),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                _GlassPill(
+                  icon: Icons.local_fire_department_rounded,
+                  iconColor: const Color(0xFFFFC94D),
+                  label: '${garden.streak}',
+                  semanticLabel: l10n.streakDays(garden.streak),
+                  onTap: onOpenGarden,
+                ),
+                const Spacer(),
+                _GlassPill(
+                  icon: Icons.local_florist_rounded,
+                  iconColor: const Color(0xFFFFB3D1),
+                  label:
+                      '${garden.collection.length}/${FlowerKind.values.length}',
+                  semanticLabel:
+                      '${l10n.collectionTitle} '
+                      '${l10n.collectionCount(garden.collection.length, FlowerKind.values.length)}',
+                  onTap: onOpenGarden,
+                ),
+              ],
+            ),
+            // Room for the flower, which rises above the companion's box.
+            SizedBox(height: size * 0.12),
+            CompanionCharacter(
+              mood: mood,
+              size: size,
+              growth: plant.growth,
+              isBloomed: plant.isBloomed,
+              flower: plant.kind,
+              cheers: cheers,
+              isInteractive: true,
+              colors: sceneCompanionColors(phase),
+            ),
+            const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
+            // What the companion says, in a bubble that stays readable on
+            // any sky.
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm + 2,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.94),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: AnimatedSwitcher(
+                duration: AppMotion.standard,
+                reverseDuration: AppMotion.quick,
+                switchInCurve: AppMotion.enter,
+                switchOutCurve: AppMotion.exit,
+                child: Text(
+                  line,
+                  key: ValueKey(mood),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: const Color(0xFF0F172A),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
-            child: Center(
-              child: CompanionCharacter(
-                mood: mood,
-                size: isShort ? 140 : 176,
-                growth: plant.growth,
-                isBloomed: plant.isBloomed,
-                flower: plant.kind,
-                cheers: cheers,
-                isInteractive: true,
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            name,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          AnimatedSwitcher(
-            duration: AppMotion.standard,
-            reverseDuration: AppMotion.quick,
-            switchInCurve: AppMotion.enter,
-            switchOutCurve: AppMotion.exit,
-            transitionBuilder: (child, animation) => FadeTransition(
-              opacity: animation,
-              child: SlideTransition(
-                position: Tween(
-                  begin: const Offset(0, 0.4),
-                  end: Offset.zero,
-                ).animate(animation),
-                child: child,
-              ),
-            ),
-            child: Text(
-              line,
-              key: ValueKey(mood),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Today's seed: how close it is to flowering, which flower it turned out
-/// to be, and the streak. Opens the garden.
+/// A small dark-glass counter that reads on any sky.
+class _GlassPill extends StatelessWidget {
+  const _GlassPill({
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.semanticLabel,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String label;
+  final String semanticLabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: semanticLabel,
+    child: Material(
+      color: Colors.black.withValues(alpha: 0.24),
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 36, minWidth: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2),
+            child: ExcludeSemantics(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 18, color: iconColor),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Today's seed: how close it is to flowering and which flower it turned
+/// out to be. Opens the garden.
 class _PlantCard extends StatelessWidget {
   const _PlantCard({required this.garden, required this.onTap});
 
@@ -242,7 +536,6 @@ class _PlantCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final plant = garden.todayPlant;
-    final streak = garden.streak;
     final title = plant.isBloomed
         ? flowerName(l10n, plant.kind)
         : l10n.seedMystery;
@@ -254,7 +547,10 @@ class _PlantCard extends StatelessWidget {
 
     return Material(
       color: scheme.surfaceContainer,
-      borderRadius: BorderRadius.circular(AppRadius.card),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -312,38 +608,7 @@ class _PlantCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (streak > 0) ...[
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.local_fire_department_rounded,
-                          size: 18,
-                          color: scheme.tertiary,
-                          semanticLabel: l10n.streakDays(streak),
-                        ),
-                        const SizedBox(width: 2),
-                        ExcludeSemantics(
-                          child: Text(
-                            '$streak',
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                  ],
-                  _Pips(filled: plant.steps),
-                ],
-              ),
+              _Pips(filled: plant.steps),
               Icon(
                 Icons.chevron_right_rounded,
                 size: 20,
@@ -375,8 +640,8 @@ class _Pips extends StatelessWidget {
               duration: AppMotion.standard,
               curve: AppMotion.enter,
               margin: const EdgeInsetsDirectional.only(start: 4),
-              width: 8,
-              height: 8,
+              width: 10,
+              height: 10,
               decoration: BoxDecoration(
                 color: step < filled ? scheme.secondary : scheme.outlineVariant,
                 shape: BoxShape.circle,
@@ -388,122 +653,7 @@ class _Pips extends StatelessWidget {
   }
 }
 
-class _TodayList extends StatefulWidget {
-  const _TodayList({required this.viewModel});
-
-  final HomeViewModel viewModel;
-
-  @override
-  State<_TodayList> createState() => _TodayListState();
-}
-
-class _TodayListState extends State<_TodayList> {
-  /// Items already on screen. The first batch enters one after the other;
-  /// anything added later enters at once.
-  final _shown = <int>{};
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final viewModel = widget.viewModel;
-
-    if (viewModel.isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (viewModel.hasError) {
-      return CenteredMessage(
-        title: l10n.loadError,
-        action: TextButton(onPressed: viewModel.load, child: Text(l10n.retry)),
-      );
-    }
-    if (viewModel.items.isEmpty) {
-      return Entrance(
-        delay: AppMotion.stagger * 3,
-        child: CenteredMessage(
-          title: l10n.emptyTodayTitle,
-          body: l10n.emptyTodayBody,
-        ),
-      );
-    }
-
-    final isFirstBatch = _shown.isEmpty;
-    final tiles = <Widget>[];
-    for (final (index, item) in viewModel.items.indexed) {
-      tiles.add(
-        Entrance(
-          key: ValueKey(item.task.id),
-          delay: isFirstBatch
-              ? AppMotion.stagger * (index < 8 ? index + 2 : 10)
-              : Duration.zero,
-          child: TodayItemTile(
-            item: item,
-            onToggle: () => viewModel.toggle(item),
-            onDelete: () => _delete(context, item),
-          ),
-        ),
-      );
-      _shown.add(item.task.id);
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.todaySectionTitle,
-                      style: theme.textTheme.headlineSmall,
-                    ),
-                  ),
-                  Text(
-                    l10n.todayProgress(viewModel.doneCount, viewModel.total),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              _ProgressBar(fraction: viewModel.doneCount / viewModel.total),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            itemCount: tiles.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-            itemBuilder: (context, index) => tiles[index],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Future<void> _delete(BuildContext context, TodayItem item) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final message = AppLocalizations.of(context).itemDeleted;
-    await widget.viewModel.delete(item);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-}
-
-/// Today's progress as a thin bar that eases to its new length.
+/// Today's progress as a bar that eases to its new length.
 class _ProgressBar extends StatelessWidget {
   const _ProgressBar({required this.fraction});
 
@@ -519,10 +669,81 @@ class _ProgressBar extends StatelessWidget {
         curve: AppMotion.enter,
         builder: (context, value, _) => LinearProgressIndicator(
           value: value,
-          minHeight: 6,
-          borderRadius: BorderRadius.circular(3),
+          minHeight: 8,
+          borderRadius: BorderRadius.circular(4),
           color: scheme.secondary,
           backgroundColor: scheme.outlineVariant,
+        ),
+      ),
+    );
+  }
+}
+
+/// The bar at the bottom that looks like a message box. It does not take
+/// text itself: a tap opens the sheet where an item is written.
+class _Composer extends StatelessWidget {
+  const _Composer({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.sm + AppSpacing.xs,
+      ),
+      child: Semantics(
+        button: true,
+        label: l10n.addItem,
+        child: Material(
+          color: scheme.surfaceContainer,
+          elevation: 3,
+          shadowColor: scheme.primary.withValues(alpha: 0.35),
+          shape: StadiumBorder(side: BorderSide(color: scheme.outlineVariant)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: Row(
+                children: [
+                  const SizedBox(width: AppSpacing.sm),
+                  Icon(Icons.add_rounded, color: scheme.onSurfaceVariant),
+                  const SizedBox(width: AppSpacing.sm + AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      l10n.composerHint,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: scheme.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.arrow_upward_rounded,
+                      color: scheme.onPrimary,
+                      size: 22,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

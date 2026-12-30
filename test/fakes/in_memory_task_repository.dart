@@ -29,6 +29,7 @@ class InMemoryTaskRepository implements TaskRepository {
     required String title,
     required TaskKind kind,
     int? reminderMinutes,
+    String? icon,
   }) async {
     final task = Task(
       id: _nextId++,
@@ -36,9 +37,22 @@ class InMemoryTaskRepository implements TaskRepository {
       kind: kind,
       createdAt: DateTime(2026, 1, 1),
       reminderMinutes: reminderMinutes,
+      icon: icon,
     );
     _tasks.add(task);
     return task;
+  }
+
+  @override
+  Future<void> update(Task task) async {
+    _tasks[_tasks.indexWhere((old) => old.id == task.id)] = task;
+  }
+
+  @override
+  Future<void> reorder(List<int> taskIds) async {
+    _tasks.sort(
+      (a, b) => taskIds.indexOf(a.id).compareTo(taskIds.indexOf(b.id)),
+    );
   }
 
   @override

@@ -293,4 +293,55 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get collectionHint =>
       'Cada día esconde una semilla. Deja que florezca para descubrirla.';
+
+  @override
+  String get greetingMorning => 'Buenos días';
+
+  @override
+  String get greetingDay => 'Buenas tardes';
+
+  @override
+  String get greetingEvening => 'Buenas noches';
+
+  @override
+  String get sectionHabits => 'Hábitos diarios';
+
+  @override
+  String get sectionTodos => 'Tareas';
+
+  @override
+  String get composerHint => 'Añade una tarea o un hábito…';
+
+  @override
+  String get editItem => 'Editar';
+
+  @override
+  String get saveItem => 'Guardar';
+
+  @override
+  String get iconLabel => 'Icono';
+
+  @override
+  String get ideasLabel => 'Ideas rápidas';
+
+  @override
+  String get presetWater => 'Beber agua';
+
+  @override
+  String get presetRead => 'Leer 10 minutos';
+
+  @override
+  String get presetWalk => 'Salir a caminar';
+
+  @override
+  String get presetCalm => 'Respirar 5 minutos';
+
+  @override
+  String get presetSleep => 'En la cama a las 23';
+
+  @override
+  String get presetPhone => '30 minutos sin el móvil';
+
+  @override
+  String get listHint => 'Toca para marcar. Mantén y arrastra para ordenar.';
 }

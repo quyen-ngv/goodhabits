@@ -34,6 +34,9 @@ void main() {
     WidgetTester tester, {
     Locale locale = const Locale('en'),
   }) async {
+    // A tall phone, so the whole list is on screen below the scene.
+    await tester.binding.setSurfaceSize(const Size(420, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await viewModel.load();
     await tester.pumpWidget(
       MaterialApp(
@@ -67,7 +70,7 @@ void main() {
   ) async {
     await pumpHome(tester);
 
-    await tester.tap(find.text('Add'));
+    await tester.tap(find.text('Add a task or habit…'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Call mum');
     await tester.pump();
@@ -98,5 +101,46 @@ void main() {
     expect(find.text('Heute'), findsOneWidget);
     expect(find.text('0 von 1 erledigt'), findsOneWidget);
     expect(find.text('Jeden Tag'), findsOneWidget);
+  });
+
+  testWidgets('habits and to-dos get their own sections', (tester) async {
+    await viewModel.add('Read', TaskKind.habit, icon: 'book');
+    await viewModel.add('Call mum', TaskKind.todo);
+    await pumpHome(tester);
+
+    expect(find.text('Daily habits'), findsOneWidget);
+    expect(find.text('To-dos'), findsOneWidget);
+    expect(find.byIcon(Icons.menu_book_rounded), findsOneWidget);
+  });
+
+  testWidgets('an item can be renamed from its edit sheet', (tester) async {
+    await viewModel.add('Call mum', TaskKind.todo);
+    await pumpHome(tester);
+
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Call dad');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Call dad'), findsOneWidget);
+    expect(find.text('Call mum'), findsNothing);
+  });
+
+  testWidgets('a quick idea fills the sheet with a ready habit', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+
+    await tester.tap(find.text('Add a task or habit…'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Drink water'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+    await tester.pumpAndSettle();
+
+    expect(viewModel.habits.single.task.title, 'Drink water');
+    expect(viewModel.habits.single.task.icon, 'water');
   });
 }

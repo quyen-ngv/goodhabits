@@ -101,7 +101,20 @@ void main() {
     expect((await garden.load(tuesday)).todayPlant.steps, 1);
   });
 
-  test('a streak stops at the first day nothing grew', () async {
+  test('a streak ends after two days in a row without growth', () async {
+    final read = await tasks.add(title: 'Read', kind: TaskKind.habit);
+    for (final day in [10, 9, 6, 5]) {
+      await tasks.setDone(
+        taskId: read.id,
+        day: DateTime(2026, 3, day),
+        done: true,
+      );
+    }
+
+    expect((await garden.load(tuesday)).streak, 2);
+  });
+
+  test('a streak forgives a single missed day', () async {
     final read = await tasks.add(title: 'Read', kind: TaskKind.habit);
     for (final day in [10, 9, 8, 6]) {
       await tasks.setDone(
@@ -111,7 +124,11 @@ void main() {
       );
     }
 
-    expect((await garden.load(tuesday)).streak, 3);
+    expect(
+      (await garden.load(tuesday)).streak,
+      4,
+      reason: 'one missed day in between is forgiven',
+    );
   });
 
   test('every flower turns up within a year, the rare one least', () {

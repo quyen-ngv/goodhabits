@@ -10,7 +10,9 @@ import 'package:companion/domain/models/plant.dart';
 import 'package:companion/ui/core/theme/app_theme.dart';
 import 'package:companion/ui/core/widgets/companion_art.dart';
 import 'package:companion/ui/core/widgets/companion_character.dart';
+import 'package:companion/ui/core/widgets/day_scene.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _cell = 240.0;
@@ -114,6 +116,60 @@ void main() {
       });
     });
   }
+
+  testWidgets('scenes', (tester) async {
+    final key = GlobalKey();
+    await tester.binding.setSurfaceSize(const Size(720, 620));
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: RepaintBoundary(
+            key: key,
+            child: ColoredBox(
+              color: AppTheme.light.colorScheme.surface,
+              child: Wrap(
+                children: [
+                  for (final phase in DayPhase.values)
+                    Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: SizedBox(
+                        width: 340,
+                        height: 290,
+                        child: DayScene(
+                          phase: phase,
+                          child: Align(
+                            alignment: const Alignment(0, 0.55),
+                            child: CompanionCharacter(
+                              mood: CompanionMood.happy,
+                              size: 150,
+                              growth: 1,
+                              isBloomed: phase.index.isOdd,
+                              flower: FlowerKind.values[phase.index + 1],
+                              colors: sceneCompanionColors(phase),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.runAsync(() async {
+      final boundary =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = await boundary.toImage();
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      File(
+        '${out.path}/scenes.png',
+      ).writeAsBytesSync(bytes!.buffer.asUint8List());
+    });
+  });
 
   testWidgets('hop filmstrip', (tester) async {
     final theme = AppTheme.light;
