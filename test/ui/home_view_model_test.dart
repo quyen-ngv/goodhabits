@@ -1,0 +1,172 @@
+import 'package:companion/domain/models/companion_mood.dart';
+import 'package:companion/domain/models/day.dart';
+import 'package:companion/domain/models/plant.dart';
+import 'package:companion/domain/models/task.dart';
+import 'package:companion/ui/features/home/view_models/home_view_model.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../fakes/fake_services.dart';
+import '../fakes/in_memory_task_repository.dart';
+
+void main() {
+  late InMemoryTaskRepository repository;
+  late FakeGardenRepository garden;
+  late HomeViewModel viewModel;
+
+  setUp(() {
+    repository = InMemoryTaskRepository();
+    garden = FakeGardenRepository(tasks: repository);
+    viewModel = HomeViewModel(
+      taskRepository: repository,
+      gardenRepository: garden,
+      clock: () => DateTime(2026, 3, 10, 9),
+    );
+  });
+
+  test('starts loading, then shows an empty sleepy day', () async {
+    expect(viewModel.isLoading, isTrue);
+
+    await viewModel.load();
+
+    expect(viewModel.isLoading, isFalse);
+    expect(viewModel.items, isEmpty);
+    expect(viewModel.mood, CompanionMood.sleepy);
+  });
+
+  test('adding trims the title and updates the list', () async {
+    await viewModel.add('  Call mum  ', TaskKind.todo);
+
+    expect(viewModel.items.single.task.title, 'Call mum');
+    expect(viewModel.mood, CompanionMood.waiting);
+  });
+
+  test('a blank title adds nothing', () async {
+    await viewModel.add('   ', TaskKind.todo);
+
+    expect(viewModel.items, isEmpty);
+  });
+
+  test('toggling moves the mood from waiting to happy to proud', () async {
+    await viewModel.add('Call mum', TaskKind.todo);
+    await viewModel.add('Read', TaskKind.habit);
+
+    await viewModel.toggle(viewModel.items.first);
+    expect(viewModel.doneCount, 1);
+    expect(viewModel.mood, CompanionMood.happy);
+
+    await viewModel.toggle(viewModel.items.last);
+    expect(viewModel.mood, CompanionMood.proud);
+
+    await viewModel.toggle(viewModel.items.last);
+    expect(viewModel.mood, CompanionMood.happy);
+  });
+
+  test('deleting removes the item', () async {
+    await viewModel.add('Call mum', TaskKind.todo);
+
+    await viewModel.delete(viewModel.items.single);
+
+    expect(viewModel.items, isEmpty);
+  });
+
+  test('a storage failure sets the error flag and a retry clears it', () async {
+    repository.failNext = true;
+
+    await viewModel.load();
+    expect(viewModel.hasError, isTrue);
+
+    await viewModel.load();
+    expect(viewModel.hasError, isFalse);
+  });
+
+  test('notifies listeners after each change', () async {
+    var notifications = 0;
+    viewModel.addListener(() => notifications++);
+
+    await viewModel.load();
+    await viewModel.add('Read', TaskKind.habit);
+
+    expect(notifications, 2);
+  });
+
+  group("today's plant", () {
+    test('is bare soil before anything good happened', () async {
+      await viewModel.add('Read', TaskKind.habit);
+
+      expect(viewModel.plant.steps, 0);
+      expect(viewModel.plant.isBloomed, isFalse);
+    });
+
+    test('grows a step per finished item and per scroll skipped', () async {
+      await viewModel.add('Read', TaskKind.habit);
+      garden.resisted = 2;
+
+      await viewModel.toggle(viewModel.items.single);
+
+      expect(viewModel.plant.steps, 3);
+      expect(viewModel.plant.growth, 0.75);
+    });
+
+    test('flowers at four steps and stays fully grown beyond', () async {
+      garden.resisted = 6;
+
+      await viewModel.load();
+
+      expect(viewModel.plant.isBloomed, isTrue);
+      expect(viewModel.plant.growth, 1);
+    });
+
+    test('loses the step again when an item is reopened', () async {
+      await viewModel.add('Read', TaskKind.habit);
+      await viewModel.toggle(viewModel.items.single);
+
+      await viewModel.toggle(viewModel.items.single);
+
+      expect(viewModel.plant.steps, 0);
+    });
+  });
+
+  group('celebrations', () {
+    test('count each finish once, not reopening or reloading', () async {
+      await viewModel.add('Read', TaskKind.habit);
+      expect(viewModel.celebrations, 0);
+
+      await viewModel.toggle(viewModel.items.single);
+      expect(viewModel.celebrations, 1);
+
+      await viewModel.toggle(viewModel.items.single);
+      await viewModel.load();
+      expect(viewModel.celebrations, 1);
+    });
+  });
+
+  group('the garden', () {
+    test('counts the days in a row, today included once it grew', () async {
+      garden.earlier = {'2026-03-09': 1, '2026-03-08': 4, '2026-03-06': 2};
+
+      await viewModel.load();
+      expect(viewModel.garden.streak, 2);
+
+      garden.resisted = 1;
+      await viewModel.load();
+      expect(viewModel.garden.streak, 3);
+    });
+
+    test("marks today's flower as new only the first time it blooms", () async {
+      garden.resisted = 4;
+
+      await viewModel.load();
+      expect(viewModel.garden.isTodayNew, isTrue);
+
+      // The same flower bloomed a year earlier too.
+      garden.earlier = {
+        for (var year = 2000; year < 2026; year++)
+          for (var day = 1; day <= 28; day++)
+            if (flowerFor(DateTime(year, 3, day)) == viewModel.plant.kind)
+              dayKey(DateTime(year, 3, day)): 4,
+      };
+      await viewModel.load();
+      expect(viewModel.garden.isTodayNew, isFalse);
+    });
+  });
+}

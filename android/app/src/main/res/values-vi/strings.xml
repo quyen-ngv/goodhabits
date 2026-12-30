@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Companion</string>
+    <string name="accessibility_service_description">Companion chỉ dùng dịch vụ này để nhận biết khi bạn mở một ứng dụng mà bạn muốn giảm dùng, để dừng bạn lại một chút và gợi ý một việc trong danh sách. Ứng dụng không đọc nội dung trên màn hình và không có gì rời khỏi điện thoại của bạn.</string>
+</resources>

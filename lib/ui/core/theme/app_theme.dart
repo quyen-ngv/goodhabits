@@ -1,0 +1,110 @@
+import 'package:flutter/material.dart';
+
+/// Spacing on a 4/8-point grid.
+abstract final class AppSpacing {
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 16;
+  static const double lg = 24;
+  static const double xl = 32;
+  static const double xxl = 48;
+}
+
+abstract final class AppRadius {
+  static const double card = 20;
+  static const double button = 16;
+}
+
+/// Warm neutral base, near-black ink, one green accent for "done".
+abstract final class AppTheme {
+  static const _accent = Color(0xFF059669);
+  static const _accentDark = Color(0xFF34D399);
+  static const _streak = Color(0xFFD97706);
+  static const _streakDark = Color(0xFFFBBF24);
+
+  static ThemeData get light => _build(
+    const ColorScheme(
+      brightness: Brightness.light,
+      primary: Color(0xFF0F172A),
+      onPrimary: Color(0xFFFFFBEB),
+      secondary: _accent,
+      onSecondary: Colors.white,
+      tertiary: _streak,
+      onTertiary: Colors.black,
+      error: Color(0xFFDC2626),
+      onError: Colors.white,
+      surface: Color(0xFFFFFBEB),
+      onSurface: Color(0xFF0F172A),
+      onSurfaceVariant: Color(0xFF475569),
+      surfaceContainer: Colors.white,
+      outlineVariant: Color(0xFFF1E4D3),
+    ),
+  );
+
+  static ThemeData get dark => _build(
+    const ColorScheme(
+      brightness: Brightness.dark,
+      primary: Color(0xFFF8FAFC),
+      onPrimary: Color(0xFF0A0A0A),
+      secondary: _accentDark,
+      onSecondary: Color(0xFF0A0A0A),
+      tertiary: _streakDark,
+      onTertiary: Colors.black,
+      error: Color(0xFFF87171),
+      onError: Colors.black,
+      surface: Color(0xFF0A0A0A),
+      onSurface: Color(0xFFF8FAFC),
+      onSurfaceVariant: Color(0xFFA1A1AA),
+      surfaceContainer: Color(0xFF18181B),
+      outlineVariant: Color(0xFF27272A),
+    ),
+  );
+
+  static ThemeData _build(ColorScheme scheme) {
+    final base = ThemeData(colorScheme: scheme, useMaterial3: true);
+    final text = base.textTheme;
+    return base.copyWith(
+      scaffoldBackgroundColor: scheme.surface,
+      textTheme: text.copyWith(
+        headlineSmall: text.headlineSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.5,
+        ),
+        titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+        bodyLarge: text.bodyLarge?.copyWith(height: 1.5),
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: scheme.surface,
+        foregroundColor: scheme.onSurface,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(56),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.button),
+          ),
+          textStyle: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surfaceContainer,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.button),
+          borderSide: BorderSide(color: scheme.outlineVariant),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.button),
+          borderSide: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+      ),
+    );
+  }
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Companion</string>
+    <string name="accessibility_service_description">Companion usa este servicio solo para notar cuándo abres una app que quieres reducir, para hacerte una pausa y sugerirte algo de tu lista. No lee lo que hay en tu pantalla y nada sale de tu teléfono.</string>
+</resources>
