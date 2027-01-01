@@ -171,7 +171,11 @@ enum BlockerStore {
     if defaults.bool(forKey: Key.suspended)
       || (pausedUntil(now: now) != nil && focusUntil(now: now) == nil)
     {
-      ManagedSettingsStore(named: BlockerConfig.store).shield = ShieldSettings()
+      let store = ManagedSettingsStore(named: BlockerConfig.store)
+      store.shield.applications = nil
+      store.shield.applicationCategories = nil
+      store.shield.webDomains = nil
+      store.shield.webDomainCategories = nil
       return
     }
     let selection = loadSelection()
