@@ -1,6 +1,7 @@
 "NSAlarmKitUsageDescription" = "Socius låter dina alarm ringa även när telefonen är tyst eller i ett fokusläge.";
 "NSFaceIDUsageDescription" = "Lås upp dokumenten du sparar i plånboken.";
-"NSCameraUsageDescription" = "Fotografera dokument att spara i plånboken.";
+"NSCameraUsageDescription" = "Fotografera dokument och kvitton och skanna koden som stänger av ett alarm.";
+"NSMotionUsageDescription" = "Räknar skakningar eller steg för att stänga av ett alarm.";
 "NSPhotoLibraryUsageDescription" = "Välj bilder att spara i plånboken.";
 "NSMicrophoneUsageDescription" = "Tala in dina uppgifter och meddelanden i stället för att skriva.";
 "NSSpeechRecognitionUsageDescription" = "Gör om det du säger till text.";

@@ -1245,17 +1245,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get calendarNoJournal => 'この日の記録はないよ。';
 
   @override
-  String calendarDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count件完了',
-      one: '1件完了',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String calendarSpent(String amount) {
     return '支出 $amount';
   }
@@ -3204,4 +3193,50 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get muteBody => 'Sociusはどのアプリからの通知かだけを見て、内容は読みません。';
+
+  @override
+  String get widgetGuardSpent => '使った時間';
+
+  @override
+  String get noticesReadAll => 'すべて既読にする';
+
+  @override
+  String headsUpOne(String title, String time) {
+    return 'もうすぐ「$title」だよ（$time）。何かあったら呼んでね。';
+  }
+
+  @override
+  String headsUpTwo(String title, String time) {
+    return 'ちょっとお知らせ。$timeに「$title」だよ。まだ時間はあるよ。';
+  }
+
+  @override
+  String headsUpThree(String title, String time) {
+    return '$timeに「$title」。そろそろ準備しようか？';
+  }
+
+  @override
+  String get settingsHeadsUp => '予定の前にメッセージ';
+
+  @override
+  String get settingsHeadsUpHint => 'やることの15分前と、予定の1時間前に相棒がメッセージを送ります。';
+
+  @override
+  String aiConsentTitle(String name) {
+    return '$nameにメッセージを読ませてもいい？';
+  }
+
+  @override
+  String aiConsentBody(String name) {
+    return '$nameは返事にAnthropicのAI「Claude」を使います。メッセージとレシートの写真に加え、返事に必要な情報（やること、支出、カレンダー、$nameに覚えてもらったこと）が送られます。設定でいつでもオフにできます。';
+  }
+
+  @override
+  String get aiConsentAllow => '許可する';
+
+  @override
+  String get settingsAiUse => 'AIの返事';
+
+  @override
+  String get settingsAiUseHint => 'メッセージと返事に必要な情報をAnthropicのClaudeに送ります。';
 }

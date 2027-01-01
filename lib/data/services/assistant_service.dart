@@ -139,10 +139,12 @@ class ServerAssistantService implements AssistantService, CreditSource {
     required String Function() baseUrl,
     String accessCode = '',
     Future<String?> Function()? userId,
+    bool Function()? isAllowed,
     HttpClient? httpClient,
   }) : _baseUrl = baseUrl,
        _accessCode = accessCode,
        _userId = userId,
+       _isAllowed = isAllowed,
        _httpClient = httpClient ?? HttpClient();
 
   /// Tool rounds allowed for one answer before giving up.
@@ -159,6 +161,9 @@ class ServerAssistantService implements AssistantService, CreditSource {
   /// The store's id of this install: the server asks the store whether it
   /// has a plan, and counts the day's requests under it.
   final Future<String?> Function()? _userId;
+
+  /// Whether the user agreed to what is sent; see [isAvailable].
+  final bool Function()? _isAllowed;
   final HttpClient _httpClient;
   final _creditCounts = StreamController<CreditCount>.broadcast();
 
@@ -167,7 +172,8 @@ class ServerAssistantService implements AssistantService, CreditSource {
 
   @override
   Future<CreditStatus?> loadCredits({bool fresh = false}) async {
-    if (!isAvailable) return null;
+    // Counting what is left sends nothing the user wrote.
+    if (!_hasServer) return null;
     try {
       final answer = await _send(
         fresh ? '/v1/allowance?fresh=true' : '/v1/allowance',
@@ -199,8 +205,11 @@ class ServerAssistantService implements AssistantService, CreditSource {
     }
   }
 
+  bool get _hasServer => _baseUrl().trim().isNotEmpty;
+
+  /// Nothing of the user's leaves the phone before they agreed to it.
   @override
-  bool get isAvailable => _baseUrl().trim().isNotEmpty;
+  bool get isAvailable => _hasServer && (_isAllowed?.call() ?? true);
 
   @override
   Future<String> reply({

@@ -88,6 +88,25 @@ class SettingsViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool get sendsHeadsUp => _settingsRepository.sendsHeadsUp;
+
+  Future<void> setSendsHeadsUp(bool value) async {
+    await _settingsRepository.setSendsHeadsUp(value);
+    notifyListeners();
+  }
+
+  /// Whether there is a server the companion can answer from.
+  bool get hasAssistantServer =>
+      _settingsRepository.assistantServerUrl.trim().isNotEmpty;
+
+  /// Whether the user agreed to what is sent to it.
+  bool get allowsAssistant => _settingsRepository.allowsAssistant ?? false;
+
+  Future<void> setAllowsAssistant(bool value) async {
+    await _settingsRepository.setAllowsAssistant(value);
+    notifyListeners();
+  }
+
   bool get hasSounds => _settingsRepository.hasSounds;
 
   Future<void> setHasSounds(bool value) async {

@@ -11,7 +11,8 @@ abstract interface class TaskRepository {
   /// Adds a task at the end of the list. With [reminderMinutes] (minutes
   /// after midnight) it also gets a daily reminder. A to-do with a
   /// [dueDate] waits out of sight until that day. [billId] is the bill it is
-  /// a payment of.
+  /// a payment of, and [headsUp] what the companion writes shortly before
+  /// it is due.
   Future<Task> add({
     required String title,
     required TaskKind kind,
@@ -20,6 +21,7 @@ abstract interface class TaskRepository {
     Schedule schedule,
     DateTime? dueDate,
     int? billId,
+    String? headsUp,
   });
 
   /// The task with [id], or null when it is gone.
@@ -31,7 +33,8 @@ abstract interface class TaskRepository {
   Future<void> silenceAlarm(int taskId, {bool asksAgain = false});
 
   /// Brings the reminders that depend on the date up to date: those with
-  /// rest days are set a few days ahead only.
+  /// rest days are set a few days ahead only, and the companion writes
+  /// about one day at a time.
   Future<void> syncReminders();
 
   /// Saves the edited [task] and moves its reminder along with it.

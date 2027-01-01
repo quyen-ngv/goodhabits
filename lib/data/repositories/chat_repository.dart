@@ -13,6 +13,7 @@ import '../../domain/models/lunar.dart';
 import '../../domain/models/note.dart';
 import '../../domain/models/plant.dart';
 import '../../domain/models/quote.dart';
+import '../../domain/models/schedule.dart';
 import '../../domain/models/task.dart';
 import '../../l10n/app_localizations.dart';
 import '../services/assistant_service.dart';
@@ -567,7 +568,7 @@ class ChatRepository {
         '- id ${item.task.id} [${item.isDone ? 'done' : 'open'}] '
             '${item.task.kind.name}: ${item.task.title}'
             '${item.streak > 0 ? ' (streak ${item.streak})' : ''}'
-            '${item.task.reminderMinutes == null ? '' : ' (reminder ${_clockTime(item.task.reminderMinutes!)})'}',
+            '${item.task.reminderMinutes == null ? '' : ' (${item.task.isAlarm ? 'alarm' : 'reminder'} ${_clockTime(item.task.reminderMinutes!)})'}',
       'Spent today: ${_plain(totalOf(month.where((e) => dayKey(e.day) == today)))}, '
           'this month so far: ${_plain(totalOf(month))} '
           '(plain numbers in their own currency).',
@@ -629,14 +630,27 @@ class ChatRepository {
       case 'add_task':
         final title = _text(input['title']);
         if (title == null) return 'Failed: title is missing.';
+        final minutes = _minutes(input['reminder_time']);
+        final isAlarm = input['alarm'] == true;
+        if (isAlarm && minutes == null) {
+          return 'Failed: an alarm needs a reminder_time.';
+        }
         final task = await _taskRepository.add(
           title: _short(title),
           kind: input['kind'] == 'habit' ? TaskKind.habit : TaskKind.todo,
-          reminderMinutes: _minutes(input['reminder_time']),
+          reminderMinutes: minutes,
+          schedule: Schedule(isAlarm: isAlarm),
           dueDate: _day(input['date']),
+          headsUp: _headsUpOf(input),
         );
-        actions.add(ChatAction(ChatActionKind.taskAdded, task.title));
-        return 'Added "${task.title}" with id ${task.id}.';
+        actions.add(
+          ChatAction(
+            ChatActionKind.taskAdded,
+            isAlarm ? '${task.title} · ${_clockTime(minutes!)}' : task.title,
+          ),
+        );
+        return 'Added "${task.title}" with id ${task.id}'
+            '${isAlarm ? ', as an alarm at ${_clockTime(minutes!)}' : ''}.';
       case 'update_task':
         // A to-do for a later day is not in today's list.
         final id = input['task_id'];
@@ -654,7 +668,15 @@ class ChatRepository {
               ? _minutes(input['reminder_time'])
               : task.reminderMinutes,
           icon: task.icon,
+          schedule: switch (input['alarm']) {
+            final bool isAlarm => task.schedule.copyWith(isAlarm: isAlarm),
+            _ => null,
+          },
+          headsUp: _headsUpOf(input),
         );
+        if (input['alarm'] == true && edited.reminderMinutes == null) {
+          return 'Failed: an alarm needs a reminder_time.';
+        }
         // An empty date takes the day away; none leaves it.
         if (input.containsKey('date') && edited.kind == TaskKind.todo) {
           edited = edited.withDueDate(_day(input['date']));
@@ -1122,6 +1144,12 @@ class ChatRepository {
   }
 
   /// A text the model sent, or null when it is missing or blank.
+  /// The line the companion wants to send before an item is due.
+  static String? _headsUpOf(Map<String, Object?> input) {
+    final line = _text(input['heads_up']);
+    return line == null ? null : _short(line, 160);
+  }
+
   static String? _text(Object? value) =>
       value is String && value.trim().isNotEmpty ? value.trim() : null;
 

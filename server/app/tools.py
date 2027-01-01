@@ -13,6 +13,17 @@ from typing import Any
 
 _HHMM = {"type": "string", "description": "24-hour HH:MM"}
 _DATE = {"type": "string", "description": "YYYY-MM-DD"}
+_ALARM = {
+    "type": "boolean",
+    "description": "true: the phone rings at reminder_time like an alarm "
+    "clock until it is turned off, instead of a quiet reminder",
+}
+_HEADS_UP = {
+    "type": "string",
+    "description": "Your own short message, sent 15 minutes before a to-do "
+    "with a reminder_time: one warm sentence in their language that names "
+    "the thing. No clock time and no day in it",
+}
 EXPENSE_CATEGORIES = [
     "food",
     "transport",
@@ -48,13 +59,15 @@ TOOLS: list[dict[str, Any]] = [
         "add_task",
         'Add an item to the list. Use kind "habit" for something to do every '
         'day and "todo" for something to do once. reminder_time is optional, '
-        "a daily reminder. For a to-do meant for a later day (tomorrow, the "
+        "a daily reminder; with alarm it rings. For a to-do meant for a later day (tomorrow, the "
         "3rd), send date: it then waits until that day and shows on it in "
         "the calendar.",
         {
             "title": {"type": "string", "description": "Short title"},
             "kind": {"type": "string", "enum": ["todo", "habit"]},
             "reminder_time": _HHMM,
+            "alarm": _ALARM,
+            "heads_up": _HEADS_UP,
             "date": {
                 "type": "string",
                 "description": "YYYY-MM-DD, only for a to-do for a later day",
@@ -72,6 +85,8 @@ TOOLS: list[dict[str, Any]] = [
             "title": {"type": "string"},
             "kind": {"type": "string", "enum": ["todo", "habit"]},
             "reminder_time": _HHMM,
+            "alarm": _ALARM,
+            "heads_up": _HEADS_UP,
             "date": {"type": "string", "description": "YYYY-MM-DD or empty"},
         },
         ["task_id"],

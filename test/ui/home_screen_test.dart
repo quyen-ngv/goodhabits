@@ -101,6 +101,51 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('the alarm button sets one at the next hour, name or not', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+
+    await tester.tap(find.byKey(const ValueKey('home-add-alarm')));
+    await tester.pumpAndSettle();
+    final chip = tester.widget<FilterChip>(
+      find.byKey(const ValueKey('item-alarm')),
+    );
+    expect(chip.selected, isTrue);
+    await tester.tap(find.widgetWithText(FilledButton, 'Add').last);
+    await tester.pumpAndSettle();
+
+    final task = viewModel.items.single.task;
+    expect(task.title, 'Alarm');
+    expect(task.isAlarm, isTrue);
+    expect(task.reminderMinutes! % 60, 0);
+    expect(find.bySemanticsLabel('Alarm'), findsWidgets);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a to-do gets an alarm with one tap in its sheet', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+
+    await tester.tap(find.byTooltip('Add'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Call mum');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('item-alarm')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Add').last);
+    await tester.pumpAndSettle();
+
+    final task = viewModel.items.single.task;
+    expect(task.title, 'Call mum');
+    expect(task.isAlarm, isTrue);
+    expect(task.reminderMinutes, isNotNull);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('only the tick marks an item done; the rest of the card opens '
       'it', (tester) async {
     await viewModel.add('Call mum', TaskKind.todo);

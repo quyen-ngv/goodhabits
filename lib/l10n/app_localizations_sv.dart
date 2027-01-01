@@ -1276,17 +1276,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get calendarNoJournal => 'Inget skrevs ner den här dagen.';
 
   @override
-  String calendarDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count saker klara',
-      one: '1 sak klar',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String calendarSpent(String amount) {
     return 'Spenderat $amount';
   }
@@ -3313,4 +3302,52 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get muteBody =>
       'Socius ser bara vilken app en avisering kommer från, aldrig vad den säger.';
+
+  @override
+  String get widgetGuardSpent => 'Använt';
+
+  @override
+  String get noticesReadAll => 'Markera alla som lästa';
+
+  @override
+  String headsUpOne(String title, String time) {
+    return '”$title” är $time. Jag finns här om du behöver mig.';
+  }
+
+  @override
+  String headsUpTwo(String title, String time) {
+    return 'Bara en liten påminnelse: ”$title” $time. Du har tid på dig.';
+  }
+
+  @override
+  String headsUpThree(String title, String time) {
+    return '”$title” $time. Ska vi göra oss redo?';
+  }
+
+  @override
+  String get settingsHeadsUp => 'Ett meddelande innan det är dags';
+
+  @override
+  String get settingsHeadsUpHint =>
+      'Din följeslagare skriver 15 minuter före en uppgift och en timme före en händelse.';
+
+  @override
+  String aiConsentTitle(String name) {
+    return 'Får $name läsa dina meddelanden?';
+  }
+
+  @override
+  String aiConsentBody(String name) {
+    return 'För att svara använder $name Claude, en AI från Anthropic. Dit skickas dina meddelanden och kvittofoton, med det som behövs för att svara: uppgifter, utgifter, kalender och det du bett $name minnas. Du kan stänga av det i Inställningar.';
+  }
+
+  @override
+  String get aiConsentAllow => 'Tillåt';
+
+  @override
+  String get settingsAiUse => 'AI-svar';
+
+  @override
+  String get settingsAiUseHint =>
+      'Skickar dina meddelanden, och det som behövs för att svara, till Claude från Anthropic.';
 }

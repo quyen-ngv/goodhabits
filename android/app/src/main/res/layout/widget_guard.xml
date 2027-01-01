@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Two cells by two. -->
+<!-- Two cells by two, and anything taller than it is wide: the companion on
+     top, the time spent under it. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -22,11 +23,93 @@
         android:scaleType="fitXY"
         android:src="@drawable/widget_scrim"/>
 
-    <FrameLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:orientation="vertical"
         android:padding="12dp">
 
-        <include layout="@layout/widget_guard_body"/>
-    </FrameLayout>
+        <!-- The companion, as on the home screen of the app. -->
+        <ImageView
+            android:id="@+id/widget_companion"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="3"
+            android:contentDescription="@string/app_name"
+            android:scaleType="fitCenter"
+            android:src="@mipmap/ic_launcher"/>
+
+        <TextView
+            android:id="@+id/guard_label"
+            style="@style/WidgetText"
+            android:gravity="center_horizontal"
+            android:text="@string/widget_guard_spent"
+            android:textSize="12sp"/>
+
+        <!-- As big as the room allows: it is what the eye lands on. -->
+        <TextView
+            android:id="@+id/guard_minutes"
+            style="@style/WidgetNumber"
+            android:layout_height="0dp"
+            android:layout_weight="2"
+            android:autoSizeMaxTextSize="64sp"
+            android:autoSizeMinTextSize="14sp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="none"
+            android:gravity="center"
+            android:text="–"/>
+
+        <LinearLayout
+            android:id="@+id/guard_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/guard_saved"
+                    style="@style/WidgetNumber"
+                    android:gravity="center_horizontal"
+                    android:text="–"/>
+
+                <TextView
+                    android:id="@+id/guard_saved_label"
+                    style="@style/WidgetText"
+                    android:gravity="center_horizontal"
+                    android:text="@string/widget_guard_saved"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/guard_waited"
+                    style="@style/WidgetNumber"
+                    android:gravity="center_horizontal"
+                    android:text="–"/>
+
+                <TextView
+                    android:id="@+id/guard_waited_label"
+                    style="@style/WidgetText"
+                    android:gravity="center_horizontal"
+                    android:text="@string/widget_guard_waited"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/guard_minor"
+            style="@style/WidgetText"
+            android:gravity="center_horizontal"
+            android:layout_marginTop="4dp"/>
+    </LinearLayout>
 </FrameLayout>

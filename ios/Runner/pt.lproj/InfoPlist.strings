@@ -1,6 +1,7 @@
 "NSAlarmKitUsageDescription" = "O Socius toca seus alarmes mesmo com o telefone no silencioso ou em um modo de foco.";
 "NSFaceIDUsageDescription" = "Desbloqueie os documentos guardados na sua carteira.";
-"NSCameraUsageDescription" = "Fotografe documentos para guardar na sua carteira.";
+"NSCameraUsageDescription" = "Fotografe documentos e recibos e leia o código que desliga um alarme.";
+"NSMotionUsageDescription" = "Conta as sacudidas ou os passos para desligar um alarme.";
 "NSPhotoLibraryUsageDescription" = "Escolha fotos para guardar na sua carteira.";
 "NSMicrophoneUsageDescription" = "Fale suas tarefas e mensagens em vez de digitar.";
 "NSSpeechRecognitionUsageDescription" = "Transforma o que você diz em texto.";

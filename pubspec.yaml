@@ -1,7 +1,7 @@
 name: companion
 description: "A companion that helps you scroll less and do more."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+2
 
 environment:
   sdk: ^3.11.1

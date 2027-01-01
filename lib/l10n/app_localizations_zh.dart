@@ -658,7 +658,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '正在看守 $count 个应用',
+      other: '看守 $count 个应用',
     );
     return '$_temp0';
   }
@@ -1223,16 +1223,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get calendarNoJournal => '这天什么也没记。';
-
-  @override
-  String calendarDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '完成 $count 件事',
-    );
-    return '$_temp0';
-  }
 
   @override
   String calendarSpent(String amount) {
@@ -3175,4 +3165,50 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get muteBody => 'Socius 只看通知来自哪个应用，从不读取内容。';
+
+  @override
+  String get widgetGuardSpent => '已用';
+
+  @override
+  String get noticesReadAll => '全部标为已读';
+
+  @override
+  String headsUpOne(String title, String time) {
+    return '“$title”就在 $time，快到啦。需要我就叫我。';
+  }
+
+  @override
+  String headsUpTwo(String title, String time) {
+    return '小小提醒：$time 有“$title”。时间还够，别急。';
+  }
+
+  @override
+  String headsUpThree(String title, String time) {
+    return '$time 是“$title”。我们准备一下吧？';
+  }
+
+  @override
+  String get settingsHeadsUp => '到点前发消息';
+
+  @override
+  String get settingsHeadsUpHint => '伙伴会在待办前 15 分钟、日程前 1 小时给你发消息。';
+
+  @override
+  String aiConsentTitle(String name) {
+    return '允许 $name 阅读你的消息吗？';
+  }
+
+  @override
+  String aiConsentBody(String name) {
+    return '$name 用 Anthropic 的 AI“Claude”来回答。你的消息和账单照片会发送过去，并附上回答所需的内容：待办、支出、日历，以及你让 $name 记住的事。可随时在设置中关闭。';
+  }
+
+  @override
+  String get aiConsentAllow => '允许';
+
+  @override
+  String get settingsAiUse => 'AI 回答';
+
+  @override
+  String get settingsAiUseHint => '把你的消息和回答所需的内容发送给 Anthropic 的 Claude。';
 }

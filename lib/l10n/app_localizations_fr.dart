@@ -689,8 +689,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Monte la garde devant $count apps',
-      one: 'Monte la garde devant 1 app',
+      other: '$count applis sous garde',
+      one: '1 appli sous garde',
     );
     return '$_temp0';
   }
@@ -1278,17 +1278,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get calendarNoJournal => 'Rien n’a été noté ce jour-là.';
-
-  @override
-  String calendarDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count choses faites',
-      one: '1 chose faite',
-    );
-    return '$_temp0';
-  }
 
   @override
   String calendarSpent(String amount) {
@@ -3329,4 +3318,52 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get muteBody =>
       'Socius regarde seulement de quelle appli elle vient, jamais ce qu’elle dit.';
+
+  @override
+  String get widgetGuardSpent => 'Passé';
+
+  @override
+  String get noticesReadAll => 'Tout marquer comme lu';
+
+  @override
+  String headsUpOne(String title, String time) {
+    return '« $title », c’est à $time. Je suis là si besoin.';
+  }
+
+  @override
+  String headsUpTwo(String title, String time) {
+    return 'Petit rappel : « $title » à $time. Vous avez encore le temps.';
+  }
+
+  @override
+  String headsUpThree(String title, String time) {
+    return '« $title » à $time. On se prépare ?';
+  }
+
+  @override
+  String get settingsHeadsUp => 'Un message avant l’heure';
+
+  @override
+  String get settingsHeadsUpHint =>
+      'Votre compagnon écrit 15 minutes avant une tâche et une heure avant un évènement.';
+
+  @override
+  String aiConsentTitle(String name) {
+    return 'Laisser $name lire vos messages ?';
+  }
+
+  @override
+  String aiConsentBody(String name) {
+    return 'Pour répondre, $name utilise Claude, une IA d’Anthropic. Vos messages et photos de tickets y sont envoyés, avec ce qu’il faut pour répondre : tâches, dépenses, calendrier et ce que $name doit retenir. Vous pouvez désactiver cela dans les réglages.';
+  }
+
+  @override
+  String get aiConsentAllow => 'Autoriser';
+
+  @override
+  String get settingsAiUse => 'Réponses par IA';
+
+  @override
+  String get settingsAiUseHint =>
+      'Envoie vos messages, et ce qu’il faut pour y répondre, à Claude d’Anthropic.';
 }

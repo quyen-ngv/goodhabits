@@ -102,8 +102,7 @@ struct CompanionWidgetView: View {
     case .accessoryCircular:
       CircularView(numbers: numbers).widgetBackground(Color.clear)
     default:
-      GuardBody(numbers: numbers, image: entry.image, showsWalks: true)
-        .padding(12)
+      SmallView(numbers: numbers, image: entry.image)
         .widgetBackground(DimmedScenery(date: entry.date))
     }
   }
@@ -317,86 +316,117 @@ struct DimmedScenery: View {
 struct GuardStat: View {
   let value: String
   let label: String
+  var alignment: HorizontalAlignment = .leading
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
+    VStack(alignment: alignment, spacing: 0) {
       Text(value)
-        .font(.system(size: 14, weight: .bold))
+        .font(.system(size: 15, weight: .bold))
         .foregroundStyle(.white)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
       Text(label)
-        .font(.system(size: 10))
+        .font(.system(size: 11))
         .foregroundStyle(.white.opacity(0.95))
         .lineLimit(1)
         .minimumScaleFactor(0.8)
     }
     .shadow(color: .black.opacity(0.45), radius: 2)
-    .frame(maxWidth: .infinity, alignment: .leading)
+    .frame(maxWidth: .infinity, alignment: alignment == .center ? .center : .leading)
   }
 }
 
-/// The widget's one subject, as big as the room allows, with the companion
-/// beside it. To-dos and spending get one small line at the bottom.
-struct GuardBody: View {
+/// The widget's one subject: a small word and, under it, the time as big as
+/// the room allows.
+struct GuardHeadline: View {
+  let numbers: GuardNumbers
+  let size: CGFloat
+  var alignment: HorizontalAlignment = .leading
+
+  var body: some View {
+    VStack(alignment: alignment, spacing: 0) {
+      Text(SurfaceStore.label("saved", "saved"))
+        .font(.system(size: 12))
+        .foregroundStyle(.white.opacity(0.95))
+        .lineLimit(1)
+      Text(numbers.saved)
+        .font(.system(size: size, weight: .bold))
+        .foregroundStyle(.white)
+        .lineLimit(1)
+        .minimumScaleFactor(0.35)
+    }
+    .shadow(color: .black.opacity(0.45), radius: 2)
+    .frame(maxWidth: .infinity, alignment: alignment == .center ? .center : .leading)
+  }
+}
+
+/// To-dos and spending, in one small line.
+struct GuardMinor: View {
+  let numbers: GuardNumbers
+
+  var body: some View {
+    Text(numbers.minor)
+      .font(.system(size: 11))
+      .foregroundStyle(.white.opacity(0.9))
+      .shadow(color: .black.opacity(0.45), radius: 2)
+      .lineLimit(1)
+      .minimumScaleFactor(0.8)
+  }
+}
+
+/// Two cells by two: the companion on top, the time under it.
+struct SmallView: View {
   let numbers: GuardNumbers
   let image: UIImage?
 
-  /// The wide widget has its own column for the times walked away.
-  let showsWalks: Bool
-
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      HStack(spacing: 4) {
-        VStack(alignment: .leading, spacing: 0) {
-          Text(SurfaceStore.label("saved", "saved"))
-            .font(.system(size: 11))
-            .foregroundStyle(.white.opacity(0.95))
-            .lineLimit(1)
-          Text(numbers.saved)
-            .font(.system(size: 40, weight: .bold))
-            .foregroundStyle(.white)
-            .lineLimit(1)
-            .minimumScaleFactor(0.35)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        }
-        .shadow(color: .black.opacity(0.45), radius: 2)
-        CompanionPicture(image: image, size: 56)
+    VStack(spacing: 2) {
+      // Takes what the writing leaves.
+      GeometryReader { geometry in
+        CompanionPicture(image: image, size: geometry.size.height)
+          .frame(width: geometry.size.width, height: geometry.size.height)
       }
-      .frame(maxHeight: .infinity)
+      GuardHeadline(numbers: numbers, size: 34, alignment: .center)
       HStack(spacing: 4) {
-        GuardStat(value: numbers.waited, label: SurfaceStore.label("waited", "waited"))
-        if showsWalks {
-          GuardStat(value: "\(numbers.walks)", label: SurfaceStore.label("walks", "walked away"))
-        }
+        GuardStat(
+          value: numbers.waited, label: SurfaceStore.label("waited", "waited"),
+          alignment: .center)
+        GuardStat(
+          value: "\(numbers.walks)", label: SurfaceStore.label("walks", "walked away"),
+          alignment: .center)
       }
-      Text(numbers.minor)
-        .font(.system(size: 10))
-        .foregroundStyle(.white.opacity(0.9))
-        .shadow(color: .black.opacity(0.45), radius: 2)
-        .lineLimit(1)
-        .padding(.top, 6)
     }
+    .padding(12)
   }
 }
 
+/// Four cells by two: the companion on the left at full height, the numbers
+/// beside it.
 struct MediumView: View {
   let numbers: GuardNumbers
   let image: UIImage?
 
   var body: some View {
     GeometryReader { geometry in
-      HStack(spacing: 12) {
-        GuardBody(numbers: numbers, image: image, showsWalks: false)
-          .frame(width: max(0, (geometry.size.width - 12) * 0.6))
-        VStack(alignment: .leading, spacing: 8) {
-          GuardStat(value: "\(numbers.walks)", label: SurfaceStore.label("walks", "walked away"))
-          GuardStat(value: "\(numbers.opens)", label: SurfaceStore.label("opens", "opened"))
+      HStack(spacing: 16) {
+        CompanionPicture(
+          image: image,
+          size: max(0, min(geometry.size.height, geometry.size.width * 0.36)))
+        VStack(alignment: .leading, spacing: 4) {
+          GuardHeadline(numbers: numbers, size: 44)
+          HStack(spacing: 4) {
+            GuardStat(value: numbers.waited, label: SurfaceStore.label("waited", "waited"))
+            GuardStat(
+              value: "\(numbers.walks)", label: SurfaceStore.label("walks", "walked away"))
+            GuardStat(value: "\(numbers.opens)", label: SurfaceStore.label("opens", "opened"))
+          }
+          GuardMinor(numbers: numbers)
         }
       }
       .frame(width: geometry.size.width, height: geometry.size.height)
     }
-    .padding(12)
+    .padding(.horizontal, 16)
+    .padding(.vertical, 12)
   }
 }
 

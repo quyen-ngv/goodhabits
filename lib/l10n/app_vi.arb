@@ -332,7 +332,6 @@
   "calendarUpcoming": "Sắp tới",
   "calendarNothing": "Chưa có gì. Bấm + để thêm ngày cần nhớ.",
   "calendarNoJournal": "Ngày này chưa ghi lại gì.",
-  "calendarDone": "Xong {count} việc",
   "calendarSpent": "Đã chi {amount}",
   "calendarFocus": "Tập trung {minutes} phút",
   "eventTitleHint": "Việc gì? Giỗ ông nội, sinh nhật mẹ…",
@@ -835,5 +834,17 @@
   "billStopHint": "Xóa luôn các kỳ sau và việc cần làm của chúng",
   "billStopped": "{name} đã dừng lặp lại",
   "muteTitle": "Chặn thông báo của các app này",
-  "muteBody": "Socius chỉ xem thông báo đến từ app nào, không đọc nội dung."
+  "muteBody": "Socius chỉ xem thông báo đến từ app nào, không đọc nội dung.",
+  "widgetGuardSpent": "Đã dùng",
+  "noticesReadAll": "Đánh dấu đã xem hết",
+  "headsUpOne": "“{title}” lúc {time} nha, sắp tới rồi đó. Cần gì cứ gọi mình.",
+  "headsUpTwo": "Nhắc nhẹ nè: “{title}” lúc {time}. Vẫn còn kịp, cứ thong thả.",
+  "headsUpThree": "“{title}” lúc {time}. Mình chuẩn bị dần nha?",
+  "settingsHeadsUp": "Nhắn trước khi tới giờ",
+  "settingsHeadsUpHint": "Bạn nhỏ nhắn trước việc cần làm 15 phút, trước sự kiện 1 tiếng.",
+  "aiConsentTitle": "Cho {name} đọc tin nhắn của bạn nhé?",
+  "aiConsentBody": "Để trả lời, {name} dùng Claude, AI của Anthropic. Tin nhắn và ảnh hoá đơn được gửi tới đó, kèm những gì cần để trả lời: việc cần làm, chi tiêu, lịch và những điều bạn nhờ {name} nhớ. Bạn có thể tắt trong Cài đặt.",
+  "aiConsentAllow": "Đồng ý",
+  "settingsAiUse": "Trả lời bằng AI",
+  "settingsAiUseHint": "Gửi tin nhắn của bạn và những gì cần để trả lời tới Claude của Anthropic."
 }

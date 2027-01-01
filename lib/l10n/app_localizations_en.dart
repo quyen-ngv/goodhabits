@@ -685,8 +685,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Standing guard at $count apps',
-      one: 'Standing guard at 1 app',
+      other: 'Guarding $count apps',
+      one: 'Guarding 1 app',
     );
     return '$_temp0';
   }
@@ -1274,17 +1274,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarNoJournal => 'Nothing was written down on this day.';
-
-  @override
-  String calendarDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count things done',
-      one: '1 thing done',
-    );
-    return '$_temp0';
-  }
 
   @override
   String calendarSpent(String amount) {
@@ -3310,4 +3299,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get muteBody =>
       'Socius only looks at which app one comes from, never at what it says.';
+
+  @override
+  String get widgetGuardSpent => 'Spent';
+
+  @override
+  String get noticesReadAll => 'Mark all as read';
+
+  @override
+  String headsUpOne(String title, String time) {
+    return '“$title” is coming up at $time. I’m here if you need a hand.';
+  }
+
+  @override
+  String headsUpTwo(String title, String time) {
+    return 'Just a little heads-up: “$title” at $time. You’ve still got time.';
+  }
+
+  @override
+  String headsUpThree(String title, String time) {
+    return '“$title” at $time. Shall we get ready?';
+  }
+
+  @override
+  String get settingsHeadsUp => 'A message before things are due';
+
+  @override
+  String get settingsHeadsUpHint =>
+      'Your companion writes 15 minutes before a to-do and an hour before an event.';
+
+  @override
+  String aiConsentTitle(String name) {
+    return 'Let $name read your messages?';
+  }
+
+  @override
+  String aiConsentBody(String name) {
+    return 'To answer, $name uses Claude, an AI by Anthropic. Your messages and bill photos are sent there, with what is needed to answer: your to-dos, spending, calendar and what you asked $name to remember. You can turn this off in Settings.';
+  }
+
+  @override
+  String get aiConsentAllow => 'Allow';
+
+  @override
+  String get settingsAiUse => 'AI answers';
+
+  @override
+  String get settingsAiUseHint =>
+      'Sends your messages, and what is needed to answer them, to Claude by Anthropic.';
 }

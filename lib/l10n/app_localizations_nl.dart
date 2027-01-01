@@ -686,8 +686,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Houdt de wacht bij $count apps',
-      one: 'Houdt de wacht bij 1 app',
+      other: 'Bewaakt $count apps',
+      one: 'Bewaakt 1 app',
     );
     return '$_temp0';
   }
@@ -1274,17 +1274,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get calendarNoJournal => 'Op deze dag is niets opgeschreven.';
-
-  @override
-  String calendarDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count dingen gedaan',
-      one: '1 ding gedaan',
-    );
-    return '$_temp0';
-  }
 
   @override
   String calendarSpent(String amount) {
@@ -3316,4 +3305,52 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get muteBody =>
       'Socius kijkt alleen van welke app een melding komt, nooit wat erin staat.';
+
+  @override
+  String get widgetGuardSpent => 'Besteed';
+
+  @override
+  String get noticesReadAll => 'Alles als gelezen markeren';
+
+  @override
+  String headsUpOne(String title, String time) {
+    return '“$title” is om $time. Ik ben er als je me nodig hebt.';
+  }
+
+  @override
+  String headsUpTwo(String title, String time) {
+    return 'Even een seintje: “$title” om $time. Je hebt nog tijd.';
+  }
+
+  @override
+  String headsUpThree(String title, String time) {
+    return '“$title” om $time. Zullen we ons klaarmaken?';
+  }
+
+  @override
+  String get settingsHeadsUp => 'Een berichtje vooraf';
+
+  @override
+  String get settingsHeadsUpHint =>
+      'Je maatje schrijft 15 minuten voor een taak en een uur voor een afspraak.';
+
+  @override
+  String aiConsentTitle(String name) {
+    return 'Mag $name je berichten lezen?';
+  }
+
+  @override
+  String aiConsentBody(String name) {
+    return 'Om te antwoorden gebruikt $name Claude, een AI van Anthropic. Je berichten en foto’s van bonnen gaan daarheen, met wat nodig is om te antwoorden: taken, uitgaven, agenda en wat $name moet onthouden. Je kunt dit uitzetten in Instellingen.';
+  }
+
+  @override
+  String get aiConsentAllow => 'Toestaan';
+
+  @override
+  String get settingsAiUse => 'AI-antwoorden';
+
+  @override
+  String get settingsAiUseHint =>
+      'Stuurt je berichten, en wat nodig is om te antwoorden, naar Claude van Anthropic.';
 }

@@ -10,6 +10,7 @@ import '../../../data/services/photo_picker_service.dart';
 import '../../../domain/models/bill.dart';
 import '../../../domain/models/expense.dart';
 import '../../../l10n/app_localizations.dart';
+import '../assistant_consent.dart';
 import '../theme/app_theme.dart';
 import 'bill_actions.dart';
 import 'expense_category.dart';
@@ -252,6 +253,8 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
     if (pick == null) return;
     final l10n = AppLocalizations.of(context);
     final receipts = widget.receipts;
+    if (scan && !await mayAskAssistant(context)) return;
+    if (!mounted) return;
     if (scan && !(receipts?.isAvailable ?? false)) {
       setState(() => _scanMessage = l10n.expenseScanNoServer);
       return;

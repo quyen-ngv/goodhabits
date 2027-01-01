@@ -1247,11 +1247,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get calendarNoJournal => 'Ngày này chưa ghi lại gì.';
 
   @override
-  String calendarDone(int count) {
-    return 'Xong $count việc';
-  }
-
-  @override
   String calendarSpent(String amount) {
     return 'Đã chi $amount';
   }
@@ -3233,4 +3228,52 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get muteBody =>
       'Socius chỉ xem thông báo đến từ app nào, không đọc nội dung.';
+
+  @override
+  String get widgetGuardSpent => 'Đã dùng';
+
+  @override
+  String get noticesReadAll => 'Đánh dấu đã xem hết';
+
+  @override
+  String headsUpOne(String title, String time) {
+    return '“$title” lúc $time nha, sắp tới rồi đó. Cần gì cứ gọi mình.';
+  }
+
+  @override
+  String headsUpTwo(String title, String time) {
+    return 'Nhắc nhẹ nè: “$title” lúc $time. Vẫn còn kịp, cứ thong thả.';
+  }
+
+  @override
+  String headsUpThree(String title, String time) {
+    return '“$title” lúc $time. Mình chuẩn bị dần nha?';
+  }
+
+  @override
+  String get settingsHeadsUp => 'Nhắn trước khi tới giờ';
+
+  @override
+  String get settingsHeadsUpHint =>
+      'Bạn nhỏ nhắn trước việc cần làm 15 phút, trước sự kiện 1 tiếng.';
+
+  @override
+  String aiConsentTitle(String name) {
+    return 'Cho $name đọc tin nhắn của bạn nhé?';
+  }
+
+  @override
+  String aiConsentBody(String name) {
+    return 'Để trả lời, $name dùng Claude, AI của Anthropic. Tin nhắn và ảnh hoá đơn được gửi tới đó, kèm những gì cần để trả lời: việc cần làm, chi tiêu, lịch và những điều bạn nhờ $name nhớ. Bạn có thể tắt trong Cài đặt.';
+  }
+
+  @override
+  String get aiConsentAllow => 'Đồng ý';
+
+  @override
+  String get settingsAiUse => 'Trả lời bằng AI';
+
+  @override
+  String get settingsAiUseHint =>
+      'Gửi tin nhắn của bạn và những gì cần để trả lời tới Claude của Anthropic.';
 }

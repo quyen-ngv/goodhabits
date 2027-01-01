@@ -17,6 +17,7 @@ class Task {
     this.schedule = const Schedule(),
     this.dueDate,
     this.billId,
+    this.headsUp,
   });
 
   final int id;
@@ -40,6 +41,10 @@ class Task {
 
   /// The bill this to-do is a payment of. Ticking it off notes the expense.
   final int? billId;
+
+  /// What the companion writes shortly before it is due, in words made for
+  /// it in the chat; null for the usual ones.
+  final String? headsUp;
 
   /// Whether the phone rings at [reminderMinutes] until puzzles are solved.
   bool get isAlarm => schedule.isAlarm && reminderMinutes != null;
@@ -77,16 +82,19 @@ class Task {
     schedule: schedule,
     dueDate: dueDate,
     billId: billId,
+    headsUp: headsUp,
   );
 
   /// The same task with what the user can edit replaced. Without
-  /// [schedule] the days stay as they are.
+  /// [schedule] the days stay as they are. Words made for the old title do
+  /// not fit a new one, so they go with it.
   Task edited({
     required String title,
     required TaskKind kind,
     required int? reminderMinutes,
     required String? icon,
     Schedule? schedule,
+    String? headsUp,
   }) => Task(
     id: id,
     title: title,
@@ -98,6 +106,7 @@ class Task {
     // A habit has no day of its own.
     dueDate: kind == TaskKind.todo ? dueDate : null,
     billId: billId,
+    headsUp: headsUp ?? (title == this.title ? this.headsUp : null),
   );
 }
 

@@ -10,6 +10,7 @@ import 'guard_strip.dart';
 import '../../pet/view_models/pet_view_model.dart';
 import '../../pet/views/journey_texts.dart';
 import '../../pet/views/reward_celebration.dart';
+import '../../../core/assistant_consent.dart';
 import '../../../core/launch_inbox.dart';
 import '../../../core/fx.dart';
 import '../../../core/widgets/app_toast.dart';
@@ -161,10 +162,12 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _isChat = isChat);
   }
 
-  void _send() {
+  Future<void> _send() async {
     final text = _input.text;
     if (text.trim().isEmpty || widget.chat.isThinking) return;
     if (!mayAdd(context)) return;
+    // Without the user's yes the text stays in the box, unsent.
+    if (!await mayAskAssistant(context) || !mounted) return;
     _input.clear();
     _setChat(true);
     widget.chat.send(text);
@@ -174,6 +177,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// sent by itself, so coming back lands in the conversation.
   Future<void> _talk() async {
     _focus.unfocus();
+    if (!await mayAskAssistant(context) || !mounted) return;
     final hasSent = await Navigator.of(context).push<bool>(
       PageRouteBuilder(
         opaque: true,
@@ -271,6 +275,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       onSend: _send,
                       onSwipeUp: () => _setChat(true),
                       onAddItem: () => _openSheet(context),
+                      onAddAlarm: () => _openSheet(context, asAlarm: true),
                       onAddExpense: () => _addExpense(context),
                       onScanBill: () => _addExpense(context, scan: true),
                       // No microphone where the phone cannot listen.
@@ -544,6 +549,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     icon: const Icon(Icons.add_rounded),
                     onPressed: () => _openSheet(context),
                   ),
+                  IconButton(
+                    key: const ValueKey('home-add-alarm'),
+                    tooltip: l10n.alarmChip,
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.alarm_add_rounded),
+                    onPressed: () => _openSheet(context, asAlarm: true),
+                  ),
                 ],
               ),
             ),
@@ -713,7 +725,11 @@ class _HomeScreenState extends State<HomeScreen> {
     null => null,
   };
 
-  Future<void> _openSheet(BuildContext context, {TodayItem? item}) async {
+  Future<void> _openSheet(
+    BuildContext context, {
+    TodayItem? item,
+    bool asAlarm = false,
+  }) async {
     if (item == null && !mayAdd(context)) return;
     if (item != null) {
       final bill = await _billOf(item);
@@ -734,7 +750,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final result = await showModalBottomSheet<ItemSheetResult>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => ItemSheet(initial: item?.task),
+      builder: (_) => ItemSheet(initial: item?.task, startsAsAlarm: asAlarm),
     );
     if (!context.mounted) return;
     if (item == null) {
@@ -1426,6 +1442,7 @@ class _Composer extends StatefulWidget {
     required this.onSend,
     required this.onSwipeUp,
     required this.onAddItem,
+    required this.onAddAlarm,
     required this.onAddExpense,
     required this.onScanBill,
     required this.onTalk,
@@ -1445,6 +1462,7 @@ class _Composer extends StatefulWidget {
 
   /// Shortcuts for doing by hand what could also be asked for.
   final VoidCallback onAddItem;
+  final VoidCallback onAddAlarm;
   final VoidCallback onAddExpense;
   final VoidCallback onScanBill;
 
@@ -1531,6 +1549,12 @@ class _ComposerState extends State<_Composer> {
                                   AppColors.green,
                                   l10n.kindTodo,
                                   widget.onAddItem,
+                                ),
+                                (
+                                  Icons.alarm_add_rounded,
+                                  AppColors.sky,
+                                  l10n.alarmChip,
+                                  widget.onAddAlarm,
                                 ),
                                 (
                                   Icons.payments_rounded,

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -7,8 +8,8 @@ import 'companion_art.dart';
 import 'day_scene.dart';
 import 'scene_things.dart';
 
-/// The companion with [plant] on its head as a square PNG of [size] pixels
-/// on a clear background, for places outside the app such as the widget on
+/// The companion as a PNG on a clear background, drawn on a square of [size]
+/// pixels and cut to what was painted, for places outside the app such as the widget on
 /// the home screen. It wears the colours of the daytime scene.
 Future<Uint8List> renderCompanionPng(
   PetLook look,
@@ -26,17 +27,47 @@ Future<Uint8List> renderCompanionPng(
     ..flower = plant.kind
     ..smile = 1
     ..eyeScale = 1.12;
+  // A tail or a hat reaches outside the square: leave room on every side.
+  final margin = size ~/ 2;
+  final side = size + margin * 2;
   paintCompanion(
-    ui.Canvas(recorder),
+    ui.Canvas(recorder)..translate(margin.toDouble(), margin.toDouble()),
     ui.Size.square(size.toDouble()),
     pose,
     sceneCompanionColors(DayPhase.day),
   );
-  final image = await recorder.endRecording().toImage(size, size);
+  final image = await recorder.endRecording().toImage(side, side);
   try {
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    return bytes!.buffer.asUint8List();
+    final trimmed = await _trimmed(image);
+    try {
+      final bytes = await trimmed.toByteData(format: ui.ImageByteFormat.png);
+      return bytes!.buffer.asUint8List();
+    } finally {
+      trimmed.dispose();
+    }
   } finally {
     image.dispose();
   }
+}
+
+/// [image] without the empty space around what is painted on it.
+Future<ui.Image> _trimmed(ui.Image image) async {
+  final pixels = (await image.toByteData())!;
+  var left = image.width, top = image.height, right = 0, bottom = 0;
+  for (var y = 0; y < image.height; y++) {
+    for (var x = 0; x < image.width; x++) {
+      // Fainter than this is the edge of the shadow.
+      if (pixels.getUint8((y * image.width + x) * 4 + 3) < 8) continue;
+      left = math.min(left, x);
+      right = math.max(right, x + 1);
+      top = math.min(top, y);
+      bottom = math.max(bottom, y + 1);
+    }
+  }
+  if (right <= left) return image.clone();
+  final recorder = ui.PictureRecorder();
+  ui.Canvas(
+    recorder,
+  ).drawImage(image, ui.Offset(-left.toDouble(), -top.toDouble()), ui.Paint());
+  return recorder.endRecording().toImage(right - left, bottom - top);
 }

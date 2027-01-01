@@ -16,6 +16,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/mic_button.dart';
 import '../../../core/widgets/task_icon.dart';
+import '../../alarm/alarm_support.dart';
 import '../../alarm/alarm_trial.dart';
 import '../../alarm/views/mission_picker.dart';
 import '../../alarm/views/mission_text.dart';
@@ -63,9 +64,13 @@ class DeleteItem extends ItemSheetResult {
 ///
 /// Pops with an [ItemSheetResult], or with nothing when dismissed.
 class ItemSheet extends StatefulWidget {
-  const ItemSheet({super.key, this.initial});
+  const ItemSheet({super.key, this.initial, this.startsAsAlarm = false});
 
   final Task? initial;
+
+  /// Opens with the alarm on and its time to choose. An alarm needs no
+  /// name.
+  final bool startsAsAlarm;
 
   @override
   State<ItemSheet> createState() => _ItemSheetState();
@@ -87,6 +92,29 @@ class _ItemSheetState extends State<ItemSheet> {
   _Panel _panel = _Panel.none;
 
   bool get _isNew => widget.initial == null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.startsAsAlarm) {
+      _schedule = _schedule.copyWith(isAlarm: true);
+      _reminderMinutes ??= _nextHour;
+      _panel = _Panel.time;
+    }
+  }
+
+  /// The next full hour, the likeliest wish.
+  static int get _nextHour => ((TimeOfDay.now().hour + 1) % 24) * 60;
+
+  bool get _isAlarm => _schedule.isAlarm && _reminderMinutes != null;
+
+  /// What it is saved as: an alarm may go without a name.
+  String get _name {
+    final title = _title.text.trim();
+    return title.isEmpty && _isAlarm
+        ? AppLocalizations.of(context).alarmChip
+        : title;
+  }
 
   @override
   void dispose() {
@@ -127,7 +155,14 @@ class _ItemSheetState extends State<ItemSheet> {
   }
 
   Future<void> _setAlarm(bool isOn) async {
-    setState(() => _schedule = _schedule.copyWith(isAlarm: isOn));
+    setState(() {
+      _schedule = _schedule.copyWith(isAlarm: isOn);
+      // Only a time can ring, so the wheel opens with it.
+      if (isOn && _reminderMinutes == null) {
+        _reminderMinutes = _nextHour;
+        _panel = _Panel.time;
+      }
+    });
     final settings = context.read<SettingsRepository?>();
     // The first alarm ever: ask how it should be turned off, so nobody
     // wakes up to a task they did not choose.
@@ -137,7 +172,7 @@ class _ItemSheetState extends State<ItemSheet> {
   }
 
   void _submit() {
-    final title = _title.text.trim();
+    final title = _name;
     if (title.isEmpty) return;
     final result = SaveItem(
       title: title,
@@ -151,7 +186,7 @@ class _ItemSheetState extends State<ItemSheet> {
             ? _schedule.weekdays
             : Schedule.everyDay,
         skipDays: _kind == TaskKind.habit ? _schedule.skipDays : const {},
-        isAlarm: _schedule.isAlarm && _reminderMinutes != null,
+        isAlarm: _isAlarm,
         mission: _schedule.mission,
         scanCode: _schedule.scanCode,
       ),
@@ -163,8 +198,7 @@ class _ItemSheetState extends State<ItemSheet> {
   void _toggle(_Panel panel) => setState(() {
     _panel = _panel == panel ? _Panel.none : panel;
     if (_panel == _Panel.time && _reminderMinutes == null) {
-      // Starts at the next full hour, the likeliest wish.
-      _reminderMinutes = ((TimeOfDay.now().hour + 1) % 24) * 60;
+      _reminderMinutes = _nextHour;
     }
   });
 
@@ -224,7 +258,8 @@ class _ItemSheetState extends State<ItemSheet> {
                     child: TextField(
                       controller: _title,
                       focusNode: _focus,
-                      autofocus: true,
+                      // The keyboard would cover the wheel of an alarm.
+                      autofocus: !widget.startsAsAlarm,
                       // Two lines at most; Enter saves, so the keyboard is
                       // a one-line one.
                       minLines: 1,
@@ -257,7 +292,7 @@ class _ItemSheetState extends State<ItemSheet> {
                           horizontal: AppSpacing.md,
                         ),
                       ),
-                      onPressed: _title.text.trim().isEmpty ? null : _submit,
+                      onPressed: _name.isEmpty ? null : _submit,
                       child: Text(_isNew ? l10n.addItem : l10n.saveItem),
                     ),
                   ),
@@ -303,53 +338,53 @@ class _ItemSheetState extends State<ItemSheet> {
                         ? null
                         : () => setState(() {
                             _reminderMinutes = null;
+                            _schedule = _schedule.copyWith(isAlarm: false);
                             _panel = _Panel.none;
                           }),
                   ),
-                  if (minutes != null) ...[
-                    FilterChip(
-                      avatar: Icon(
-                        Icons.alarm_rounded,
-                        size: 18,
-                        color: _schedule.isAlarm
-                            ? scheme.primary
-                            : scheme.onSurfaceVariant,
-                      ),
-                      label: Text(l10n.alarmChip),
-                      showCheckmark: false,
-                      selected: _schedule.isAlarm,
-                      onSelected: _setAlarm,
+                  FilterChip(
+                    key: const ValueKey('item-alarm'),
+                    avatar: Icon(
+                      Icons.alarm_rounded,
+                      size: 18,
+                      color: _isAlarm
+                          ? scheme.primary
+                          : scheme.onSurfaceVariant,
                     ),
-                    if (_schedule.isAlarm) ...[
-                      // How this alarm is turned off; it can be tried from
-                      // the sheet this opens, and nothing rings.
-                      ActionChip(
-                        key: const ValueKey('item-mission'),
-                        avatar: Icon(
-                          _mission.icon,
-                          size: 18,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                        label: Text(_mission.label(l10n)),
-                        onPressed: _chooseMission,
+                    label: Text(l10n.alarmChip),
+                    showCheckmark: false,
+                    selected: _isAlarm,
+                    onSelected: _setAlarm,
+                  ),
+                  if (_isAlarm) ...[
+                    // How this alarm is turned off; it can be tried from
+                    // the sheet this opens, and nothing rings.
+                    ActionChip(
+                      key: const ValueKey('item-mission'),
+                      avatar: Icon(
+                        _mission.icon,
+                        size: 18,
+                        color: scheme.onSurfaceVariant,
                       ),
-                      ActionChip(
-                        avatar: Icon(
-                          Icons.play_arrow_rounded,
-                          size: 18,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                        label: Text(l10n.alarmTest),
-                        onPressed: () => context.push(
-                          Routes.alarmTest,
-                          extra: AlarmTrial(
-                            title: _title.text.trim(),
-                            mission: _mission,
-                            scanCode: _schedule.scanCode,
-                          ),
+                      label: Text(_mission.label(l10n)),
+                      onPressed: _chooseMission,
+                    ),
+                    ActionChip(
+                      avatar: Icon(
+                        Icons.play_arrow_rounded,
+                        size: 18,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                      label: Text(l10n.alarmTest),
+                      onPressed: () => context.push(
+                        Routes.alarmTest,
+                        extra: AlarmTrial(
+                          title: _title.text.trim(),
+                          mission: _mission,
+                          scanCode: _schedule.scanCode,
                         ),
                       ),
-                    ],
+                    ),
                   ],
                   if (_kind == TaskKind.todo)
                     InputChip(
@@ -391,6 +426,16 @@ class _ItemSheetState extends State<ItemSheet> {
                 ],
               ),
             ),
+            if (_isAlarm && !canRingAlarms)
+              Padding(
+                padding: side.copyWith(top: AppSpacing.xs),
+                child: Text(
+                  l10n.alarmRepeatNote,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
             AnimatedSize(
               duration: AppMotion.quick,
               alignment: Alignment.topCenter,

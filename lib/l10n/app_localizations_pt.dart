@@ -687,8 +687,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'De guarda em $count apps',
-      one: 'De guarda em 1 app',
+      other: 'Vigiando $count apps',
+      one: 'Vigiando 1 app',
     );
     return '$_temp0';
   }
@@ -1276,17 +1276,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get calendarNoJournal => 'Nada foi anotado neste dia.';
-
-  @override
-  String calendarDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count coisas feitas',
-      one: '1 coisa feita',
-    );
-    return '$_temp0';
-  }
 
   @override
   String calendarSpent(String amount) {
@@ -3314,4 +3303,52 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get muteBody =>
       'O Socius só vê de qual app ela vem, nunca o que ela diz.';
+
+  @override
+  String get widgetGuardSpent => 'Usado';
+
+  @override
+  String get noticesReadAll => 'Marcar tudo como lido';
+
+  @override
+  String headsUpOne(String title, String time) {
+    return '“$title” é às $time. Estou aqui se precisar.';
+  }
+
+  @override
+  String headsUpTwo(String title, String time) {
+    return 'Só um lembrete: “$title” às $time. Ainda dá tempo.';
+  }
+
+  @override
+  String headsUpThree(String title, String time) {
+    return '“$title” às $time. Vamos nos preparar?';
+  }
+
+  @override
+  String get settingsHeadsUp => 'Uma mensagem antes da hora';
+
+  @override
+  String get settingsHeadsUpHint =>
+      'Seu companheiro escreve 15 minutos antes de uma tarefa e uma hora antes de um evento.';
+
+  @override
+  String aiConsentTitle(String name) {
+    return 'Deixar $name ler suas mensagens?';
+  }
+
+  @override
+  String aiConsentBody(String name) {
+    return 'Para responder, $name usa o Claude, uma IA da Anthropic. Suas mensagens e fotos de recibos são enviadas para lá, com o que é preciso para responder: tarefas, gastos, calendário e o que você pediu para $name lembrar. Você pode desativar isso nos Ajustes.';
+  }
+
+  @override
+  String get aiConsentAllow => 'Permitir';
+
+  @override
+  String get settingsAiUse => 'Respostas com IA';
+
+  @override
+  String get settingsAiUseHint =>
+      'Envia suas mensagens, e o que é preciso para responder, ao Claude da Anthropic.';
 }

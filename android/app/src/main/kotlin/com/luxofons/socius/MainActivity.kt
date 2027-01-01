@@ -41,6 +41,8 @@ class MainActivity : FlutterActivity() {
         pendingIntercept = takeInterceptPackage(intent)
         showOverLockScreen(intent)
         super.onCreate(savedInstanceState)
+        // No system click on every button; the app is quiet.
+        window.decorView.isSoundEffectsEnabled = false
     }
 
     /** A ringing alarm lights the screen and shows above the lock screen. */

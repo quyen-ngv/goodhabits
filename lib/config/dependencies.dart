@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:provider/provider.dart';
 
 import '../data/services/sound_service.dart';
@@ -53,8 +54,10 @@ import '../data/services/speech_service.dart';
 import '../data/services/reminder_service.dart';
 import '../data/services/subscription_service.dart';
 import '../data/services/surface_service.dart';
+import '../domain/models/heads_up.dart';
 import '../domain/models/notice.dart';
 import '../domain/models/quote.dart';
+import '../domain/models/task.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/core/widgets/bill_actions.dart';
 import '../ui/core/widgets/companion_picture.dart';
@@ -127,10 +130,14 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
     },
   ),
   Provider<TaskRepository>(
-    create: (context) => SqliteTaskRepository(
-      databaseService: context.read<DatabaseService>(),
-      reminderService: context.read<ReminderService>(),
-    ),
+    create: (context) {
+      final settings = context.read<SettingsRepository>();
+      return SqliteTaskRepository(
+        databaseService: context.read<DatabaseService>(),
+        reminderService: context.read<ReminderService>(),
+        headsUp: (task) => _taskHeadsUp(settings, task),
+      );
+    },
   ),
   Provider<WakeRepository>(
     create: (context) =>
@@ -168,6 +175,12 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
             date: (event) => eventDateText(l10n, event),
           );
         },
+        headsUp: (event) => _headsUp(
+          settings,
+          title: event.title,
+          minutes: event.minutes,
+          turn: event.id,
+        ),
       );
     },
   ),
@@ -426,6 +439,7 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
         baseUrl: () => settings.assistantServerUrl,
         accessCode: SettingsRepository.assistantAccessCode,
         userId: context.read<SubscriptionService>().appUserId,
+        isAllowed: () => settings.allowsAssistant ?? false,
       );
     },
   ),
@@ -509,6 +523,42 @@ String _money(SettingsRepository settings, double amount) {
   );
 }
 
+/// What the companion writes before [task] is due: the words it made for it
+/// in the chat, or else the usual ones.
+HeadsUp? _taskHeadsUp(SettingsRepository settings, Task task) => _headsUp(
+  settings,
+  title: task.title,
+  minutes: task.reminderMinutes,
+  turn: task.id,
+  words: task.headsUp,
+);
+
+/// A message from the companion about [title] at [minutes], or null when
+/// the user does not want any. [turn] varies the words.
+HeadsUp? _headsUp(
+  SettingsRepository settings, {
+  required String title,
+  required int? minutes,
+  required int turn,
+  String? words,
+}) {
+  if (!settings.sendsHeadsUp || minutes == null) return null;
+  final l10n = _l10n(settings.localeCode);
+  final time = DateFormat.jm(
+    l10n.localeName,
+  ).format(DateTime(2000, 1, 1, minutes ~/ 60, minutes % 60));
+  return (
+    title: settings.companionName,
+    body:
+        words ??
+        switch (turn % 3) {
+          0 => l10n.headsUpOne(title, time),
+          1 => l10n.headsUpTwo(title, time),
+          _ => l10n.headsUpThree(title, time),
+        },
+  );
+}
+
 /// Saves the lines typed into the pinned notification while the app is not
 /// running: only what that needs, and no screen. The database stays open,
 /// because the app may be starting next to this in the same process.
@@ -526,6 +576,7 @@ Future<void> saveTypedInBackground(SharedPreferences preferences) async {
         reminderService: LocalNotificationReminderService(
           texts: () => _reminderTexts(settings.localeCode),
         ),
+        headsUp: (task) => _taskHeadsUp(settings, task),
       ),
       expenseRepository: SqliteExpenseRepository(databaseService: database),
       surfaceService: surfaces,

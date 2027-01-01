@@ -687,8 +687,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Wacht vor $count Apps',
-      one: 'Wacht vor 1 App',
+      other: 'Bewacht $count Apps',
+      one: 'Bewacht 1 App',
     );
     return '$_temp0';
   }
@@ -1279,17 +1279,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get calendarNoJournal => 'An diesem Tag wurde nichts notiert.';
-
-  @override
-  String calendarDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Sachen erledigt',
-      one: '1 Sache erledigt',
-    );
-    return '$_temp0';
-  }
 
   @override
   String calendarSpent(String amount) {
@@ -3319,4 +3308,52 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get muteBody =>
       'Socius sieht nur, von welcher App sie kommt, nie, was darin steht.';
+
+  @override
+  String get widgetGuardSpent => 'Verbracht';
+
+  @override
+  String get noticesReadAll => 'Alle als gelesen markieren';
+
+  @override
+  String headsUpOne(String title, String time) {
+    return '„$title“ steht um $time an. Ich bin da, falls du mich brauchst.';
+  }
+
+  @override
+  String headsUpTwo(String title, String time) {
+    return 'Nur ein kleiner Hinweis: „$title“ um $time. Du hast noch Zeit.';
+  }
+
+  @override
+  String headsUpThree(String title, String time) {
+    return '„$title“ um $time. Machen wir uns langsam bereit?';
+  }
+
+  @override
+  String get settingsHeadsUp => 'Nachricht, bevor etwas ansteht';
+
+  @override
+  String get settingsHeadsUpHint =>
+      'Dein Begleiter schreibt 15 Minuten vor einer Aufgabe und eine Stunde vor einem Termin.';
+
+  @override
+  String aiConsentTitle(String name) {
+    return 'Darf $name deine Nachrichten lesen?';
+  }
+
+  @override
+  String aiConsentBody(String name) {
+    return 'Zum Antworten nutzt $name Claude, eine KI von Anthropic. Dorthin gehen deine Nachrichten und Belegfotos und was zum Antworten nötig ist: Aufgaben, Ausgaben, Kalender und was $name sich merken soll. In den Einstellungen kannst du das ausschalten.';
+  }
+
+  @override
+  String get aiConsentAllow => 'Erlauben';
+
+  @override
+  String get settingsAiUse => 'KI-Antworten';
+
+  @override
+  String get settingsAiUseHint =>
+      'Sendet deine Nachrichten und was zum Antworten nötig ist an Claude von Anthropic.';
 }

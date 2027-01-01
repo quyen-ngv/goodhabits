@@ -41,6 +41,18 @@ class NoticeRepository extends ChangeNotifier {
         ...all,
       ]);
 
+  /// Marks [read] as seen. Two of one kind never come in the same
+  /// millisecond.
+  Future<void> markRead(Notice read) async {
+    if (read.isRead) return;
+    await _save([
+      for (final notice in all)
+        notice.kind == read.kind && notice.at == read.at
+            ? notice.read()
+            : notice,
+    ]);
+  }
+
   Future<void> markAllRead() async {
     final notices = all;
     if (notices.every((notice) => notice.isRead)) return;

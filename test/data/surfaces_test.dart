@@ -120,6 +120,7 @@ void main() {
           'openItems': 1,
         });
         expect(content.labels['social'], 'Social media today');
+        expect(content.labels['spent'], 'Spent');
         expect(content.labels['unitMin'], 'm');
       },
     );

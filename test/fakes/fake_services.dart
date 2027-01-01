@@ -99,7 +99,13 @@ class FakeReminderService implements ReminderService {
     required String title,
     required String body,
     required DateTime when,
-  }) async => events[(eventId, slot)] = when;
+  }) async {
+    events[(eventId, slot)] = when;
+    bodies[(eventId, slot)] = body;
+  }
+
+  /// Event id and slot → what its reminder says.
+  final bodies = <(int, int), String>{};
 
   @override
   Future<void> cancelEvent(int eventId) async =>

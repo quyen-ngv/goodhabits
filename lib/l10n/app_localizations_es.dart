@@ -1276,17 +1276,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get calendarNoJournal => 'No se anotó nada este día.';
 
   @override
-  String calendarDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count cosas hechas',
-      one: '1 cosa hecha',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String calendarSpent(String amount) {
     return 'Gastado: $amount';
   }
@@ -3313,4 +3302,52 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get muteBody =>
       'Socius solo mira de qué app viene, nunca lo que dice.';
+
+  @override
+  String get widgetGuardSpent => 'Usado';
+
+  @override
+  String get noticesReadAll => 'Marcar todo como leído';
+
+  @override
+  String headsUpOne(String title, String time) {
+    return '«$title» es a las $time. Aquí estoy si me necesitas.';
+  }
+
+  @override
+  String headsUpTwo(String title, String time) {
+    return 'Un avisito: «$title» a las $time. Aún tienes tiempo.';
+  }
+
+  @override
+  String headsUpThree(String title, String time) {
+    return '«$title» a las $time. ¿Nos vamos preparando?';
+  }
+
+  @override
+  String get settingsHeadsUp => 'Un mensaje antes de cada cosa';
+
+  @override
+  String get settingsHeadsUpHint =>
+      'Tu compañero te escribe 15 minutos antes de una tarea y una hora antes de un evento.';
+
+  @override
+  String aiConsentTitle(String name) {
+    return '¿Dejas que $name lea tus mensajes?';
+  }
+
+  @override
+  String aiConsentBody(String name) {
+    return 'Para responder, $name usa Claude, una IA de Anthropic. Allí se envían tus mensajes y fotos de recibos, con lo necesario para responder: tareas, gastos, calendario y lo que pediste a $name que recordara. Puedes desactivarlo en Ajustes.';
+  }
+
+  @override
+  String get aiConsentAllow => 'Permitir';
+
+  @override
+  String get settingsAiUse => 'Respuestas con IA';
+
+  @override
+  String get settingsAiUseHint =>
+      'Envía tus mensajes, y lo necesario para responderlos, a Claude de Anthropic.';
 }

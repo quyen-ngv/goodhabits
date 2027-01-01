@@ -1,6 +1,7 @@
 "NSAlarmKitUsageDescription" = "Socius hace sonar tus alarmas aunque el teléfono esté en silencio o en un modo de concentración.";
 "NSFaceIDUsageDescription" = "Desbloquea los documentos que guardas en tu cartera.";
-"NSCameraUsageDescription" = "Haz fotos de documentos para guardarlos en tu cartera.";
+"NSCameraUsageDescription" = "Haz fotos de documentos y recibos, y escanea el código que apaga una alarma.";
+"NSMotionUsageDescription" = "Cuenta tus sacudidas o pasos para apagar una alarma.";
 "NSPhotoLibraryUsageDescription" = "Elige fotos para guardarlas en tu cartera.";
 "NSMicrophoneUsageDescription" = "Dicta tus tareas y mensajes en lugar de escribirlos.";
 "NSSpeechRecognitionUsageDescription" = "Convierte en texto lo que dices.";

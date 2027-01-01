@@ -132,6 +132,11 @@ void main() {
         isFalse,
         reason: 'it counts for today, not for the day on show',
       );
+      // It stays on its day, where the tick can be taken back.
+      expect(calendar.journal.todos, isEmpty);
+      await calendar.unfinish(calendar.journal.done.single);
+      expect(calendar.journal.done, isEmpty);
+      expect(titles(), ['Dentist']);
     });
 
     test('a bill marks the later months too', () async {
@@ -154,7 +159,13 @@ void main() {
       await tester.tap(find.byIcon(Icons.radio_button_unchecked_rounded));
       await settle(tester);
       expect(calendar.journal.todos, isEmpty);
-      expect(calendar.journal.done, ['Call mum']);
+      expect(calendar.journal.done.single.item.task.title, 'Call mum');
+
+      await tester.tap(find.byTooltip('Undo'));
+      await settle(tester);
+      expect(calendar.journal.done, isEmpty);
+      expect(calendar.journal.todos.single.task.title, 'Call mum');
+      expect(find.byIcon(Icons.radio_button_unchecked_rounded), findsOneWidget);
     });
 
     testWidgets('a bill can be stopped from a later day, and brought '

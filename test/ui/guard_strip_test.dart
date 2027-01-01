@@ -67,7 +67,7 @@ void main() {
           ..enabled = true
           ..blocked = {for (var app = 0; app < 7; app++) 'app.$app'};
     expect(await show(tester, service), 0);
-    expect(find.text('Standing guard at 7 apps'), findsOneWidget);
+    expect(find.text('Guarding 7 apps'), findsOneWidget);
     expect(find.byType(AppIcon), findsNWidgets(5));
     expect(find.text('+2'), findsOneWidget);
 

@@ -181,9 +181,14 @@ class _TodayItemTileState extends State<TodayItemTile> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Icon(
-                                        Icons.schedule_rounded,
+                                        item.task.isAlarm
+                                            ? Icons.alarm_rounded
+                                            : Icons.schedule_rounded,
                                         size: 14,
                                         color: scheme.onSurfaceVariant,
+                                        semanticLabel: item.task.isAlarm
+                                            ? l10n.alarmChip
+                                            : null,
                                       ),
                                       const SizedBox(width: 3),
                                       Text(

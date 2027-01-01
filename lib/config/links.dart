@@ -1,12 +1,20 @@
 import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Pages outside the app. The terms and the privacy policy are given at
-/// build time (`--dart-define=TERMS_URL=…`, `PRIVACY_URL=…`) so they can
-/// move without a change here; a link that was not given is not shown.
+/// Pages outside the app. The app's own server has the terms and the
+/// privacy policy; `--dart-define=TERMS_URL=…` and `PRIVACY_URL=…` name
+/// another place. A build with neither shows no link.
 abstract final class Links {
-  static const terms = String.fromEnvironment('TERMS_URL');
-  static const privacy = String.fromEnvironment('PRIVACY_URL');
+  static const _server = String.fromEnvironment('ASSISTANT_BASE_URL');
+
+  static const terms = String.fromEnvironment(
+    'TERMS_URL',
+    defaultValue: _server == '' ? '' : '$_server/terms',
+  );
+  static const privacy = String.fromEnvironment(
+    'PRIVACY_URL',
+    defaultValue: _server == '' ? '' : '$_server/privacy',
+  );
 
   /// Where the store lets a subscription be changed or ended.
   static String get manageSubscription =>

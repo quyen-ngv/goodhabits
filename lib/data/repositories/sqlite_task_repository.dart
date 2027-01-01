@@ -4,6 +4,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../domain/models/alarm_mission.dart';
 import '../../domain/models/day.dart';
 import '../../domain/models/event.dart';
+import '../../domain/models/heads_up.dart';
 import '../../domain/models/schedule.dart';
 import '../../domain/models/task.dart';
 import '../services/database_service.dart';
@@ -14,9 +15,11 @@ class SqliteTaskRepository implements TaskRepository {
   SqliteTaskRepository({
     required DatabaseService databaseService,
     required ReminderService reminderService,
+    HeadsUp? Function(Task task)? headsUp,
     DateTime Function() clock = DateTime.now,
   }) : _databaseService = databaseService,
        _reminderService = reminderService,
+       _headsUp = headsUp,
        _clock = clock;
 
   static const _taskColumns = [
@@ -33,6 +36,7 @@ class SqliteTaskRepository implements TaskRepository {
     'alarm_code',
     'due_day',
     'bill_id',
+    'heads_up',
   ];
 
   /// Reminders of dated to-dos share the events' numbers, far above any
@@ -41,6 +45,10 @@ class SqliteTaskRepository implements TaskRepository {
 
   final DatabaseService _databaseService;
   final ReminderService _reminderService;
+
+  /// What the companion writes shortly before a to-do is due; null when
+  /// the user does not want to hear from it.
+  final HeadsUp? Function(Task task)? _headsUp;
   final DateTime Function() _clock;
 
   @override
@@ -100,6 +108,7 @@ class SqliteTaskRepository implements TaskRepository {
     Schedule schedule = const Schedule(),
     DateTime? dueDate,
     int? billId,
+    String? headsUp,
   }) async {
     final db = await _databaseService.database;
     final due = kind == TaskKind.todo ? dueDate : null;
@@ -116,6 +125,7 @@ class SqliteTaskRepository implements TaskRepository {
       ..._scheduleRow(schedule),
       'due_day': due == null ? null : dayKey(due),
       'bill_id': billId,
+      'heads_up': headsUp,
       'sort_order': (last.single['n']! as int) + 1,
     });
     final task = Task(
@@ -128,6 +138,7 @@ class SqliteTaskRepository implements TaskRepository {
       schedule: schedule,
       dueDate: due,
       billId: billId,
+      headsUp: headsUp,
     );
     await _scheduleReminder(task);
     return task;
@@ -180,7 +191,7 @@ class SqliteTaskRepository implements TaskRepository {
       columns: _taskColumns,
       where:
           'reminder_minutes IS NOT NULL '
-          "AND (skip_days != '' OR due_day IS NOT NULL)",
+          "AND (skip_days != '' OR due_day IS NOT NULL OR kind = 'todo')",
     );
     final doneDays = <int, Set<String>>{};
     for (final row in await db.query(
@@ -198,7 +209,12 @@ class SqliteTaskRepository implements TaskRepository {
           _isFinished(task, doneDays[task.id] ?? const {})) {
         continue;
       }
-      await _scheduleReminder(task);
+      if (task.dueDate == null && task.schedule.skipDays.isEmpty) {
+        // Its reminder repeats by itself; only the message is renewed.
+        await _renewHeadsUp(task);
+      } else {
+        await _scheduleReminder(task);
+      }
     }
   }
 
@@ -238,6 +254,7 @@ class SqliteTaskRepository implements TaskRepository {
             schedule: edited.schedule,
             dueDate: edited.dueDate,
             billId: edited.billId,
+            headsUp: edited.headsUp,
           )
         : edited;
     await db.update(
@@ -250,6 +267,7 @@ class SqliteTaskRepository implements TaskRepository {
         'icon': task.icon,
         ..._scheduleRow(task.schedule),
         'due_day': task.dueDate == null ? null : dayKey(task.dueDate!),
+        'heads_up': task.headsUp,
       },
       where: 'id = ?',
       whereArgs: [task.id],
@@ -394,9 +412,10 @@ class SqliteTaskRepository implements TaskRepository {
     try {
       final due = task.dueDate;
       final isAhead = due != null && daysBetween(_clock(), due) > 0;
+      // Both the reminder for its own day and the message before it.
+      if (task.kind == TaskKind.todo) await _renewHeadsUp(task);
       if (isAhead && task.schedule.isAlarm) {
         // An alarm for a later day rings on that day, not as a quiet note.
-        await _reminderService.cancelEvent(_datedReminderBase + task.id);
         await _reminderService.scheduleDaily(
           taskId: task.id,
           title: task.title,
@@ -424,9 +443,6 @@ class SqliteTaskRepository implements TaskRepository {
         );
         return;
       }
-      if (due != null) {
-        await _reminderService.cancelEvent(_datedReminderBase + task.id);
-      }
       await _reminderService.scheduleDaily(
         taskId: task.id,
         title: task.title,
@@ -435,6 +451,40 @@ class SqliteTaskRepository implements TaskRepository {
       );
     } on Exception catch (error) {
       debugPrint('Could not schedule reminder for task ${task.id}: $error');
+    }
+  }
+
+  /// Sets the message the companion writes before the next time the to-do
+  /// [task] is due, in place of everything set for a single day of it.
+  Future<void> _renewHeadsUp(Task task) async {
+    try {
+      final eventId = _datedReminderBase + task.id;
+      await _reminderService.cancelEvent(eventId);
+      final minutes = task.reminderMinutes;
+      if (minutes == null) return;
+      final now = _clock();
+      final due = task.dueDate;
+      final day = due != null && due.isAfter(now) ? due : now;
+      DateTime on(int ahead) => DateTime(
+        day.year,
+        day.month,
+        day.day + ahead,
+        minutes ~/ 60,
+        minutes % 60,
+      );
+      final next = on(0).isAfter(now) ? on(0) : on(1);
+      final at = headsUpAt(next, isAlarm: task.isAlarm);
+      final message = _headsUp?.call(task);
+      if (at == null || message == null || !at.isAfter(now)) return;
+      await _reminderService.scheduleEvent(
+        eventId: eventId,
+        slot: 1,
+        title: message.title,
+        body: message.body,
+        when: at,
+      );
+    } on Exception catch (error) {
+      debugPrint('Could not set the message before task ${task.id}: $error');
     }
   }
 
@@ -469,6 +519,7 @@ class SqliteTaskRepository implements TaskRepository {
       _ => null,
     },
     billId: row['bill_id'] as int?,
+    headsUp: row['heads_up'] as String?,
   );
 
   Map<String, Object?> _scheduleRow(Schedule schedule) => {

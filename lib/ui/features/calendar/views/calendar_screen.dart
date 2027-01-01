@@ -88,6 +88,12 @@ class CalendarScreen extends StatelessWidget {
     }
   }
 
+  /// Takes a tick back; a bill paid by it is not spent any more.
+  void _unfinish(DoneItem done) {
+    Fx.toggle();
+    viewModel.unfinish(done);
+  }
+
   /// Opens the bill behind [task], if it still comes back.
   Future<void> _openTask(BuildContext context, Task task) async {
     final billId = task.billId;
@@ -163,6 +169,7 @@ class CalendarScreen extends StatelessWidget {
                 onDelete: (event) => _delete(context, event),
                 onAdd: () => _edit(context),
                 onFinish: (item) => _finish(context, item),
+                onUnfinish: _unfinish,
                 onOpenTask: (task) => _openTask(context, task),
                 onOpenBill: (bill) => _openBill(context, bill),
               ),
@@ -479,6 +486,7 @@ class _Day extends StatelessWidget {
     required this.onDelete,
     required this.onAdd,
     required this.onFinish,
+    required this.onUnfinish,
     required this.onOpenTask,
     required this.onOpenBill,
   });
@@ -491,6 +499,7 @@ class _Day extends StatelessWidget {
   /// Adds something on this day.
   final VoidCallback onAdd;
   final ValueChanged<TodayItem> onFinish;
+  final ValueChanged<DoneItem> onUnfinish;
 
   /// Opens a to-do that pays a bill.
   final ValueChanged<Task> onOpenTask;
@@ -562,7 +571,7 @@ class _Day extends StatelessWidget {
               _TodoLine(
                 key: ValueKey('calendar-todo-${item.task.id}'),
                 item: item,
-                onFinish: () => onFinish(item),
+                onTick: () => onFinish(item),
                 onOpen: item.task.billId == null
                     ? null
                     : () => onOpenTask(item.task),
@@ -580,17 +589,17 @@ class _Day extends StatelessWidget {
                     '${billName(l10n, bill)} · '
                     '${formatMoney(bill.amount, l10n.localeName, currency)}',
               ),
+            for (final done in journal.done)
+              _TodoLine(
+                key: ValueKey('calendar-todo-${done.item.task.id}'),
+                item: done.item,
+                onTick: () => onUnfinish(done),
+                onOpen: null,
+              ),
             const SizedBox(height: AppSpacing.sm),
             if (journal.isEmpty)
               Text(l10n.calendarNoJournal, style: muted)
             else ...[
-              if (journal.done.isNotEmpty)
-                _JournalLine(
-                  icon: Icons.check_circle_rounded,
-                  color: AppColors.green,
-                  title: l10n.calendarDone(journal.done.length),
-                  detail: journal.done.join(', '),
-                ),
               if (journal.focusMinutes > 0)
                 _JournalLine(
                   icon: Icons.eco_rounded,
@@ -723,32 +732,36 @@ class _DeleteBackground extends StatelessWidget {
   }
 }
 
-/// Something left to do, with the ring that ticks it off.
+/// Something to do, with the ring that ticks it off or takes that back.
 class _TodoLine extends StatelessWidget {
   const _TodoLine({
     super.key,
     required this.item,
-    required this.onFinish,
+    required this.onTick,
     required this.onOpen,
   });
 
   final TodayItem item;
-  final VoidCallback onFinish;
+  final VoidCallback onTick;
   final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     final minutes = item.task.reminderMinutes;
     return _LineTap(
       onTap: onOpen,
+      isDone: item.isDone,
       leading: IconButton(
-        tooltip: AppLocalizations.of(context).todayDone,
-        icon: Icon(
-          Icons.radio_button_unchecked_rounded,
-          color: scheme.onSurfaceVariant,
-        ),
-        onPressed: onFinish,
+        tooltip: item.isDone ? l10n.undo : l10n.todayDone,
+        icon: item.isDone
+            ? const Icon(Icons.check_circle_rounded, color: AppColors.green)
+            : Icon(
+                Icons.radio_button_unchecked_rounded,
+                color: scheme.onSurfaceVariant,
+              ),
+        onPressed: onTick,
       ),
       title: item.task.title,
       trailing: minutes == null
@@ -769,12 +782,14 @@ class _LineTap extends StatelessWidget {
     required this.title,
     this.trailing,
     this.onTap,
+    this.isDone = false,
   });
 
   final Widget leading;
   final String title;
   final String? trailing;
   final VoidCallback? onTap;
+  final bool isDone;
 
   @override
   Widget build(BuildContext context) {
@@ -793,7 +808,12 @@ class _LineTap extends StatelessWidget {
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyLarge,
+              style: isDone
+                  ? theme.textTheme.bodyLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      decoration: TextDecoration.lineThrough,
+                    )
+                  : theme.textTheme.bodyLarge,
             ),
           ),
           if (trailing case final trailing?) ...[
@@ -817,13 +837,11 @@ class _JournalLine extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.title,
-    this.detail,
   });
 
   final IconData icon;
   final Color color;
   final String title;
-  final String? detail;
 
   @override
   Widget build(BuildContext context) {
@@ -836,27 +854,13 @@ class _JournalLine extends StatelessWidget {
           Icon(icon, size: 20, color: color),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                if (detail case final detail?)
-                  Text(
-                    detail,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-              ],
+            child: Text(
+              title,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

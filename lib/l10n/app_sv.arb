@@ -332,7 +332,6 @@
   "calendarUpcoming": "På gång",
   "calendarNothing": "Inget här än. Tryck + för att lägga till en dag att minnas.",
   "calendarNoJournal": "Inget skrevs ner den här dagen.",
-  "calendarDone": "{count, plural, =1{1 sak klar} other{{count} saker klara}}",
   "calendarSpent": "Spenderat {amount}",
   "calendarFocus": "{minutes} min fokus",
   "eventTitleHint": "Vad är det? Morfars minnesdag, en födelsedag…",
@@ -835,5 +834,17 @@
   "billStopHint": "Alla kommande betalningar och deras uppgifter försvinner också",
   "billStopped": "{name} upprepas inte längre",
   "muteTitle": "Tysta deras aviseringar",
-  "muteBody": "Socius ser bara vilken app en avisering kommer från, aldrig vad den säger."
+  "muteBody": "Socius ser bara vilken app en avisering kommer från, aldrig vad den säger.",
+  "widgetGuardSpent": "Använt",
+  "noticesReadAll": "Markera alla som lästa",
+  "headsUpOne": "”{title}” är {time}. Jag finns här om du behöver mig.",
+  "headsUpTwo": "Bara en liten påminnelse: ”{title}” {time}. Du har tid på dig.",
+  "headsUpThree": "”{title}” {time}. Ska vi göra oss redo?",
+  "settingsHeadsUp": "Ett meddelande innan det är dags",
+  "settingsHeadsUpHint": "Din följeslagare skriver 15 minuter före en uppgift och en timme före en händelse.",
+  "aiConsentTitle": "Får {name} läsa dina meddelanden?",
+  "aiConsentBody": "För att svara använder {name} Claude, en AI från Anthropic. Dit skickas dina meddelanden och kvittofoton, med det som behövs för att svara: uppgifter, utgifter, kalender och det du bett {name} minnas. Du kan stänga av det i Inställningar.",
+  "aiConsentAllow": "Tillåt",
+  "settingsAiUse": "AI-svar",
+  "settingsAiUseHint": "Skickar dina meddelanden, och det som behövs för att svara, till Claude från Anthropic."
 }

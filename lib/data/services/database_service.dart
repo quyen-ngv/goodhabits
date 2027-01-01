@@ -8,7 +8,7 @@ class DatabaseService {
       _path = path;
 
   static const _fileName = 'companion.db';
-  static const _version = 15;
+  static const _version = 16;
 
   final DatabaseFactory _factory;
   final String? _path;
@@ -242,6 +242,10 @@ class DatabaseService {
       await db.execute('ALTER TABLE tasks ADD COLUMN bill_id INTEGER');
       await db.execute('ALTER TABLE expenses ADD COLUMN bill_id INTEGER');
       await db.execute('ALTER TABLE expenses ADD COLUMN task_id INTEGER');
+    }
+    if (from < 16) {
+      // What the companion writes shortly before a to-do is due.
+      await db.execute('ALTER TABLE tasks ADD COLUMN heads_up TEXT');
     }
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../domain/models/event.dart';
+import '../../domain/models/heads_up.dart';
 import '../services/database_service.dart';
 import '../services/reminder_service.dart';
 
@@ -17,10 +18,12 @@ class EventRepository {
     required DatabaseService databaseService,
     ReminderService? reminderService,
     EventTexts Function()? texts,
+    HeadsUp? Function(LifeEvent event)? headsUp,
     DateTime Function() clock = DateTime.now,
   }) : _databaseService = databaseService,
        _reminderService = reminderService,
        _texts = texts,
+       _headsUp = headsUp,
        _clock = clock;
 
   /// The hour a reminder comes at when the event has no time of its own.
@@ -29,6 +32,10 @@ class EventRepository {
   final DatabaseService _databaseService;
   final ReminderService? _reminderService;
   final EventTexts Function()? _texts;
+
+  /// What the companion writes an hour before an event with a time; null
+  /// when the user does not want to hear from it.
+  final HeadsUp? Function(LifeEvent event)? _headsUp;
   final DateTime Function() _clock;
 
   Future<List<LifeEvent>> all() async {
@@ -131,11 +138,12 @@ class EventRepository {
             ),
           );
         }
+        final message = event.minutes == null ? null : _headsUp?.call(event);
         await reminders.scheduleEvent(
           eventId: event.id,
           slot: 1,
-          title: event.title,
-          body: '${texts.today} · $date',
+          title: message?.title ?? event.title,
+          body: message?.body ?? '${texts.today} · $date',
           // Something with a time is announced an hour ahead of it.
           when: at(
             on,

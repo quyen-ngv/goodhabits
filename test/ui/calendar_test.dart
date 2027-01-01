@@ -180,7 +180,7 @@ void main() {
 
       await calendar.load();
       expect(calendar.todoDays, {25});
-      expect(calendar.journal.done, ['Read']);
+      expect(calendar.journal.done.single.item.task.title, 'Read');
       expect(calendar.journal.spent, 12);
       expect(calendar.journal.notes, ['a good day']);
       expect(calendar.journal.focusMinutes, 25);

@@ -876,7 +876,7 @@
   "@appsSectionAll": {
     "description": "Heading above every other installed app"
   },
-  "appsGuarding": "{count, plural, =1{Standing guard at 1 app} other{Standing guard at {count} apps}}",
+  "appsGuarding": "{count, plural, =1{Guarding 1 app} other{Guarding {count} apps}}",
   "@appsGuarding": {
     "description": "Above the icons of the apps the companion steps in front of",
     "placeholders": {
@@ -1361,14 +1361,6 @@
   "calendarUpcoming": "Coming up",
   "calendarNothing": "Nothing here yet. Tap + to add a day to remember.",
   "calendarNoJournal": "Nothing was written down on this day.",
-  "calendarDone": "{count, plural, =1{1 thing done} other{{count} things done}}",
-  "@calendarDone": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "calendarSpent": "Spent {amount}",
   "@calendarSpent": {
     "placeholders": {
@@ -3559,5 +3551,85 @@
   "muteBody": "Socius only looks at which app one comes from, never at what it says.",
   "@muteBody": {
     "description": "Under that switch"
+  },
+  "widgetGuardSpent": "Spent",
+  "@widgetGuardSpent": {"description": "Home-screen widget: small label above the time spent on social media today, such as 1h 5m"},
+  "noticesReadAll": "Mark all as read",
+  "@noticesReadAll": {
+    "description": "Notices, messages before something is due, and the use of AI"
+  },
+  "headsUpOne": "“{title}” is coming up at {time}. I’m here if you need a hand.",
+  "@headsUpOne": {
+    "description": "A notification from the companion 15 minutes before a to-do or an hour before an event",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "headsUpTwo": "Just a little heads-up: “{title}” at {time}. You’ve still got time.",
+  "@headsUpTwo": {
+    "description": "Notices, messages before something is due, and the use of AI",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "headsUpThree": "“{title}” at {time}. Shall we get ready?",
+  "@headsUpThree": {
+    "description": "Notices, messages before something is due, and the use of AI",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsHeadsUp": "A message before things are due",
+  "@settingsHeadsUp": {
+    "description": "Notices, messages before something is due, and the use of AI"
+  },
+  "settingsHeadsUpHint": "Your companion writes 15 minutes before a to-do and an hour before an event.",
+  "@settingsHeadsUpHint": {
+    "description": "Notices, messages before something is due, and the use of AI"
+  },
+  "aiConsentTitle": "Let {name} read your messages?",
+  "@aiConsentTitle": {
+    "description": "Notices, messages before something is due, and the use of AI",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiConsentBody": "To answer, {name} uses Claude, an AI by Anthropic. Your messages and bill photos are sent there, with what is needed to answer: your to-dos, spending, calendar and what you asked {name} to remember. You can turn this off in Settings.",
+  "@aiConsentBody": {
+    "description": "Notices, messages before something is due, and the use of AI",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiConsentAllow": "Allow",
+  "@aiConsentAllow": {
+    "description": "Notices, messages before something is due, and the use of AI"
+  },
+  "settingsAiUse": "AI answers",
+  "@settingsAiUse": {
+    "description": "Notices, messages before something is due, and the use of AI"
+  },
+  "settingsAiUseHint": "Sends your messages, and what is needed to answer them, to Claude by Anthropic.",
+  "@settingsAiUseHint": {
+    "description": "Notices, messages before something is due, and the use of AI"
   }
 }

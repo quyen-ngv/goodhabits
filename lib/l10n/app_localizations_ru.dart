@@ -705,10 +705,7 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'На страже у $count приложения',
-      many: 'На страже у $count приложений',
-      few: 'На страже у $count приложений',
-      one: 'На страже у $count приложения',
+      other: 'Под охраной: $count',
     );
     return '$_temp0';
   }
@@ -1303,19 +1300,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get calendarNoJournal => 'В этот день ничего не записано.';
-
-  @override
-  String calendarDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Сделано: $count дела',
-      many: 'Сделано: $count дел',
-      few: 'Сделано: $count дела',
-      one: 'Сделано: $count дело',
-    );
-    return '$_temp0';
-  }
 
   @override
   String calendarSpent(String amount) {
@@ -3389,4 +3373,52 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get muteBody =>
       'Socius видит только, от какого приложения уведомление, и не читает его.';
+
+  @override
+  String get widgetGuardSpent => 'Потрачено';
+
+  @override
+  String get noticesReadAll => 'Отметить всё как прочитанное';
+
+  @override
+  String headsUpOne(String title, String time) {
+    return 'Скоро «$title», в $time. Я рядом, если что.';
+  }
+
+  @override
+  String headsUpTwo(String title, String time) {
+    return 'Маленькое напоминание: «$title» в $time. Время ещё есть.';
+  }
+
+  @override
+  String headsUpThree(String title, String time) {
+    return '«$title» в $time. Начнём собираться?';
+  }
+
+  @override
+  String get settingsHeadsUp => 'Сообщение заранее';
+
+  @override
+  String get settingsHeadsUpHint =>
+      'Компаньон пишет за 15 минут до дела и за час до события.';
+
+  @override
+  String aiConsentTitle(String name) {
+    return 'Разрешить $name читать ваши сообщения?';
+  }
+
+  @override
+  String aiConsentBody(String name) {
+    return 'Для ответов $name использует Claude, ИИ компании Anthropic. Туда отправляются ваши сообщения и фото чеков, а также то, что нужно для ответа: дела, расходы, календарь и то, что вы просили $name запомнить. Это можно отключить в настройках.';
+  }
+
+  @override
+  String get aiConsentAllow => 'Разрешить';
+
+  @override
+  String get settingsAiUse => 'Ответы ИИ';
+
+  @override
+  String get settingsAiUseHint =>
+      'Отправляет ваши сообщения и всё нужное для ответа в Claude от Anthropic.';
 }

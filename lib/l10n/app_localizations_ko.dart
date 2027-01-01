@@ -1233,16 +1233,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get calendarNoJournal => '이 날은 적어 둔 게 없어요.';
 
   @override
-  String calendarDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count개 완료',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String calendarSpent(String amount) {
     return '$amount 지출';
   }
@@ -3192,4 +3182,50 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get muteBody => 'Socius는 어느 앱의 알림인지만 보고 내용은 읽지 않아요.';
+
+  @override
+  String get widgetGuardSpent => '사용 시간';
+
+  @override
+  String get noticesReadAll => '모두 읽음으로 표시';
+
+  @override
+  String headsUpOne(String title, String time) {
+    return '곧 “$title” 할 시간이에요($time). 필요하면 불러 주세요.';
+  }
+
+  @override
+  String headsUpTwo(String title, String time) {
+    return '살짝 알려 줄게요. $time에 “$title” 있어요. 아직 여유 있어요.';
+  }
+
+  @override
+  String headsUpThree(String title, String time) {
+    return '$time에 “$title”. 슬슬 준비할까요?';
+  }
+
+  @override
+  String get settingsHeadsUp => '시간 전에 메시지 받기';
+
+  @override
+  String get settingsHeadsUpHint => '할 일 15분 전, 일정 1시간 전에 친구가 메시지를 보내요.';
+
+  @override
+  String aiConsentTitle(String name) {
+    return '$name에게 메시지를 읽게 할까요?';
+  }
+
+  @override
+  String aiConsentBody(String name) {
+    return '$name의 답장에는 Anthropic의 AI인 Claude가 쓰여요. 메시지와 영수증 사진, 그리고 답장에 필요한 할 일, 지출, 캘린더, $name에게 기억해 달라고 한 내용이 전송돼요. 설정에서 끌 수 있어요.';
+  }
+
+  @override
+  String get aiConsentAllow => '허용';
+
+  @override
+  String get settingsAiUse => 'AI 답장';
+
+  @override
+  String get settingsAiUseHint => '메시지와 답장에 필요한 내용을 Anthropic의 Claude로 보내요.';
 }

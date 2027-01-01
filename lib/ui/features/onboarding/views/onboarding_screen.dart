@@ -126,6 +126,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   void initState() {
     super.initState();
+    Fx.isLively = true;
     _restore();
     _fillName();
     _suggestApps();
@@ -267,6 +268,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   void dispose() {
+    Fx.isLively = false;
     _name.dispose();
     super.dispose();
   }

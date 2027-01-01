@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Four cells wide: the same, with the day's two counts beside it. -->
+<!-- Wider than it is tall: the companion on the left at full height, the time
+     spent and the other numbers beside it. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -26,85 +27,137 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:baselineAligned="false"
-        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="12dp">
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp">
 
-        <FrameLayout
+        <!-- The companion, as on the home screen of the app. -->
+        <ImageView
+            android:id="@+id/widget_companion"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="3">
-
-            <include layout="@layout/widget_guard_body"/>
-        </FrameLayout>
+            android:layout_weight="2"
+            android:contentDescription="@string/app_name"
+            android:scaleType="fitCenter"
+            android:src="@mipmap/ic_launcher"/>
 
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_weight="2"
+            android:layout_height="match_parent"
+            android:layout_marginStart="16dp"
+            android:layout_weight="3"
             android:orientation="vertical">
 
+            <TextView
+                android:id="@+id/guard_label"
+                style="@style/WidgetText"
+                android:gravity="start"
+                android:text="@string/widget_guard_spent"
+                android:textSize="12sp"/>
+
+            <!-- As big as the room allows: it is what the eye lands on. -->
+            <TextView
+                android:id="@+id/guard_minutes"
+                style="@style/WidgetNumber"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:autoSizeMaxTextSize="56sp"
+                android:autoSizeMinTextSize="14sp"
+                android:autoSizeTextType="uniform"
+                android:ellipsize="none"
+                android:gravity="center_vertical|start"
+                android:text="–"/>
+
             <LinearLayout
+                android:id="@+id/guard_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:orientation="vertical">
+                android:layout_marginTop="4dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/guard_walks"
-                    android:layout_width="match_parent"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"
-                    android:text="–"
-                    android:shadowColor="#73000000"
-                    android:shadowRadius="4"
-                    android:textColor="#FFFFFFFF"
-                    android:textSize="14sp"
-                    android:textStyle="bold"/>
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/guard_walks_label"
-                    android:layout_width="match_parent"
+                    <TextView
+                        android:id="@+id/guard_saved"
+                        style="@style/WidgetNumber"
+                        android:text="–"/>
+
+                    <TextView
+                        android:id="@+id/guard_saved_label"
+                        style="@style/WidgetText"
+                        android:text="@string/widget_guard_saved"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="@string/widget_guard_walks"
-                    android:shadowColor="#73000000"
-                    android:shadowRadius="3"
-                    android:textColor="#F2FFFFFF"
-                    android:textSize="10sp"/>
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/guard_waited"
+                        style="@style/WidgetNumber"
+                        android:text="–"/>
+
+                    <TextView
+                        android:id="@+id/guard_waited_label"
+                        style="@style/WidgetText"
+                        android:text="@string/widget_guard_waited"/>
+                </LinearLayout>
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/guard_row_more"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_marginTop="4dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/guard_opens"
-                    android:layout_width="match_parent"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"
-                    android:text="–"
-                    android:shadowColor="#73000000"
-                    android:shadowRadius="4"
-                    android:textColor="#FFFFFFFF"
-                    android:textSize="14sp"
-                    android:textStyle="bold"/>
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/guard_opens_label"
-                    android:layout_width="match_parent"
+                    <TextView
+                        android:id="@+id/guard_walks"
+                        style="@style/WidgetNumber"
+                        android:text="–"/>
+
+                    <TextView
+                        android:id="@+id/guard_walks_label"
+                        style="@style/WidgetText"
+                        android:text="@string/widget_guard_walks"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="@string/widget_guard_opens"
-                    android:shadowColor="#73000000"
-                    android:shadowRadius="3"
-                    android:textColor="#F2FFFFFF"
-                    android:textSize="10sp"/>
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/guard_opens"
+                        style="@style/WidgetNumber"
+                        android:text="–"/>
+
+                    <TextView
+                        android:id="@+id/guard_opens_label"
+                        style="@style/WidgetText"
+                        android:text="@string/widget_guard_opens"/>
+                </LinearLayout>
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/guard_minor"
+                style="@style/WidgetText"
+                android:layout_marginTop="4dp"/>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

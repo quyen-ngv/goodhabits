@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from .access import Access, Allowance
 from .assistant import Assistant, UnusableAnswer
 from .config import Settings, get_settings
+from .pages import router as pages
 from .schemas import (
     AllowanceResponse,
     ChatRequest,
@@ -52,6 +53,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Companion assistant", lifespan=lifespan)
+app.include_router(pages)
 
 
 def check_chat(body: ChatRequest, settings: Settings) -> None:

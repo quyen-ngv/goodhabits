@@ -6,6 +6,7 @@ import 'package:companion/data/services/surface_service.dart';
 import 'package:companion/domain/models/blocking.dart';
 import 'package:companion/domain/models/chat.dart';
 import 'package:companion/domain/models/expense.dart';
+import 'package:companion/domain/models/schedule.dart';
 import 'package:companion/domain/models/task.dart';
 import 'package:companion/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
@@ -421,5 +422,43 @@ void main() {
       await chat.compactEarlierDays();
       expect(assistant.compactedDay, isNull);
     });
+  });
+
+  test('the model can set an alarm with a message of its own', () async {
+    final (reply, assistant) = await ask([
+      (
+        'add_task',
+        {
+          'title': 'Gym',
+          'kind': 'todo',
+          'reminder_time': '18:00',
+          'alarm': true,
+          'heads_up': 'Shoes on soon?',
+        },
+      ),
+      ('add_task', {'title': 'Nap', 'kind': 'todo', 'alarm': true}),
+      ('update_task', {'task_id': 1, 'alarm': false}),
+    ]);
+
+    final task = (await tasks.itemsFor(now)).single.task;
+    expect(task.reminderMinutes, 18 * 60);
+    expect(task.headsUp, 'Shoes on soon?');
+    expect(task.isAlarm, isFalse);
+    expect(assistant.results.first, contains('as an alarm at 18:00'));
+    expect(assistant.results[1], startsWith('Failed'));
+    expect(reply.actions.first.label, 'Gym · 18:00');
+  });
+
+  test('the model is told which to-dos ring', () async {
+    await tasks.add(
+      title: 'Gym',
+      kind: TaskKind.todo,
+      reminderMinutes: 18 * 60,
+      schedule: const Schedule(isAlarm: true),
+    );
+
+    final (_, assistant) = await ask([]);
+
+    expect(assistant.context, contains('(alarm 18:00)'));
   });
 }

@@ -69,6 +69,20 @@ class SettingsRepository {
   Future<void> setAsksAwake(bool value) =>
       _preferences.setBool('asks_awake', value);
 
+  /// Whether the companion writes shortly before something is due.
+  bool get sendsHeadsUp => _preferences.getBool('heads_up') ?? true;
+
+  Future<void> setSendsHeadsUp(bool value) =>
+      _preferences.setBool('heads_up', value);
+
+  /// Whether the user agreed that what they write to the companion, and
+  /// what it needs to know to answer, is sent to the model. Null until they
+  /// were asked.
+  bool? get allowsAssistant => _preferences.getBool('allows_assistant');
+
+  Future<void> setAllowsAssistant(bool value) =>
+      _preferences.setBool('allows_assistant', value);
+
   /// Whether touches and finished things make a small sound.
   bool get hasSounds => _preferences.getBool('sounds') ?? true;
 

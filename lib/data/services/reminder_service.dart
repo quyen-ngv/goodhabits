@@ -145,6 +145,12 @@ class LocalNotificationReminderService implements ReminderService {
   /// How far ahead single days are set when the schedule has rest days.
   static const _daysAhead = 28;
 
+  /// An iPhone that cannot ring an alarm plays [_alarmSound] (in the app's
+  /// own bundle) with the notification, and shows it again a minute and two
+  /// minutes later, in these slots.
+  static const _alarmSound = 'alarm.caf';
+  static const _againSlots = [41, 42];
+
   /// Notification.FLAG_INSISTENT: the sound repeats until it is cancelled.
   static const _insistent = 4;
 
@@ -318,7 +324,9 @@ class LocalNotificationReminderService implements ReminderService {
               additionalFlags: Int32List.fromList([_insistent]),
             )
           : _nudge(texts.channelName),
-      iOS: const DarwinNotificationDetails(),
+      iOS: DarwinNotificationDetails(
+        sound: schedule.isAlarm ? _alarmSound : null,
+      ),
     );
     Future<void> at(
       int slot,
@@ -335,6 +343,15 @@ class LocalNotificationReminderService implements ReminderService {
       repeat: repeat,
     );
 
+    /// Only for the next time it rings: a repeat would come back a minute
+    /// after the alarm was turned off.
+    Future<void> again(tz.TZDateTime? when) async {
+      if (when == null || !schedule.isAlarm || !_hasSystemAlarms) return;
+      for (final (index, slot) in _againSlots.indexed) {
+        await at(slot, when.add(Duration(minutes: index + 1)));
+      }
+    }
+
     final now = tz.TZDateTime.now(tz.local);
     if (onDay != null) {
       final when = tz.TZDateTime(
@@ -345,7 +362,10 @@ class LocalNotificationReminderService implements ReminderService {
         minutes ~/ 60,
         minutes % 60,
       );
-      if (when.isAfter(now)) await at(_firstSingle, when);
+      if (when.isAfter(now)) {
+        await at(_firstSingle, when);
+        await again(when);
+      }
       return;
     }
     final days = [
@@ -360,6 +380,7 @@ class LocalNotificationReminderService implements ReminderService {
         ),
     ].where((day) => day.isAfter(now)).toList();
 
+    await again(days.where(schedule.isOn).firstOrNull);
     if (schedule.hasSkipFrom(now)) {
       // A repeating reminder cannot leave single dates out. So only the
       // weekdays with a rest day ahead are set one by one, renewed whenever
@@ -487,6 +508,10 @@ class LocalNotificationReminderService implements ReminderService {
     await _plugin.cancel(id: taskId);
     for (var slot = 0; slot <= _firstSingle + _daysAhead; slot++) {
       if (slot > 7 && slot < _firstSingle) continue;
+      await _plugin.cancel(id: _id(taskId, slot));
+    }
+    if (!_hasSystemAlarms) return;
+    for (final slot in _againSlots) {
       await _plugin.cancel(id: _id(taskId, slot));
     }
   }

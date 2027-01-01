@@ -18,7 +18,9 @@ class InMemoryTaskRepository implements TaskRepository {
     }
     return [
       for (final task in _tasks)
-        if (task.isDueOn(day))
+        // Ticked ahead of its day, it is listed on the day of the tick.
+        if (task.isDueOn(day) ||
+            (_doneDays[task.id]?.contains(dayKey(day)) ?? false))
           TodayItem(
             task: task,
             isDone: _doneDays[task.id]?.contains(dayKey(day)) ?? false,
@@ -35,6 +37,7 @@ class InMemoryTaskRepository implements TaskRepository {
     Schedule schedule = const Schedule(),
     DateTime? dueDate,
     int? billId,
+    String? headsUp,
   }) async {
     final task = Task(
       id: _nextId++,
@@ -46,6 +49,7 @@ class InMemoryTaskRepository implements TaskRepository {
       schedule: schedule,
       dueDate: dueDate,
       billId: billId,
+      headsUp: headsUp,
     );
     _tasks.add(task);
     return task;

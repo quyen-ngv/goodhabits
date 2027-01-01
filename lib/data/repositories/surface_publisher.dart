@@ -136,6 +136,7 @@ class SurfacePublisher {
             'todo': l10n.widgetQuickTodo,
             'voice': l10n.widgetQuickVoice,
             'social': l10n.widgetGuardTitle,
+            'spent': l10n.widgetGuardSpent,
             'saved': l10n.widgetGuardSaved,
             'waited': l10n.widgetGuardWaited,
             'walks': l10n.widgetGuardWalks,

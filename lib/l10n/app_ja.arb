@@ -332,7 +332,6 @@
   "calendarUpcoming": "今後の予定",
   "calendarNothing": "まだ何もないよ。＋をタップして大事な日を追加してね。",
   "calendarNoJournal": "この日の記録はないよ。",
-  "calendarDone": "{count, plural, =1{1件完了} other{{count}件完了}}",
   "calendarSpent": "支出 {amount}",
   "calendarFocus": "集中{minutes}分",
   "eventTitleHint": "何の日？おじいちゃんの命日、誕生日…",
@@ -835,5 +834,17 @@
   "billStopHint": "今後の支払いとそのToDoもすべて消えます",
   "billStopped": "{name}の繰り返しを終了しました",
   "muteTitle": "これらのアプリの通知を止める",
-  "muteBody": "Sociusはどのアプリからの通知かだけを見て、内容は読みません。"
+  "muteBody": "Sociusはどのアプリからの通知かだけを見て、内容は読みません。",
+  "widgetGuardSpent": "使った時間",
+  "noticesReadAll": "すべて既読にする",
+  "headsUpOne": "もうすぐ「{title}」だよ（{time}）。何かあったら呼んでね。",
+  "headsUpTwo": "ちょっとお知らせ。{time}に「{title}」だよ。まだ時間はあるよ。",
+  "headsUpThree": "{time}に「{title}」。そろそろ準備しようか？",
+  "settingsHeadsUp": "予定の前にメッセージ",
+  "settingsHeadsUpHint": "やることの15分前と、予定の1時間前に相棒がメッセージを送ります。",
+  "aiConsentTitle": "{name}にメッセージを読ませてもいい？",
+  "aiConsentBody": "{name}は返事にAnthropicのAI「Claude」を使います。メッセージとレシートの写真に加え、返事に必要な情報（やること、支出、カレンダー、{name}に覚えてもらったこと）が送られます。設定でいつでもオフにできます。",
+  "aiConsentAllow": "許可する",
+  "settingsAiUse": "AIの返事",
+  "settingsAiUseHint": "メッセージと返事に必要な情報をAnthropicのClaudeに送ります。"
 }

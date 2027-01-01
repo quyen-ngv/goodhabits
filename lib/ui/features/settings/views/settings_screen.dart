@@ -9,7 +9,10 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../config/app_info.dart';
+import '../../../../config/links.dart';
 import '../../../../data/repositories/credit_repository.dart';
+import '../../../../data/repositories/event_repository.dart';
+import '../../../../data/repositories/task_repository.dart';
 import '../../../../data/repositories/user_data_repository.dart';
 import '../../../core/widgets/app_dialog.dart';
 
@@ -383,6 +386,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onChanged: viewModel.setAsksAwake,
                 ),
                 SwitchListTile(
+                  key: const ValueKey('settings-heads-up'),
+                  title: Text(l10n.settingsHeadsUp),
+                  subtitle: Text(l10n.settingsHeadsUpHint),
+                  value: viewModel.sendsHeadsUp,
+                  onChanged: _setHeadsUp,
+                ),
+                SwitchListTile(
                   title: Text(l10n.settingsSounds),
                   value: viewModel.hasSounds,
                   onChanged: viewModel.setHasSounds,
@@ -512,6 +522,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(Routes.notes),
                 ),
+                if (viewModel.hasAssistantServer)
+                  SwitchListTile(
+                    key: const ValueKey('settings-ai'),
+                    secondary: const Icon(Icons.auto_awesome_outlined),
+                    title: Text(l10n.settingsAiUse),
+                    subtitle: Text(l10n.settingsAiUseHint),
+                    value: viewModel.allowsAssistant,
+                    onChanged: viewModel.setAllowsAssistant,
+                  ),
                 if (widget.userData case final userData?) ...[
                   ListTile(
                     key: const ValueKey('settings-export'),
@@ -531,6 +550,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: () => _deleteAll(userData),
                   ),
                 ],
+                for (final (icon, label, url) in [
+                  (Icons.lock_outline, l10n.planPrivacy, Links.privacy),
+                  (Icons.description_outlined, l10n.planTerms, Links.terms),
+                ])
+                  if (url.isNotEmpty)
+                    ListTile(
+                      leading: Icon(icon),
+                      title: Text(label),
+                      onTap: () => Links.open(url),
+                    ),
                 if (supportEmail.isNotEmpty)
                   ListTile(
                     key: const ValueKey('settings-support'),
@@ -550,6 +579,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ),
     );
+  }
+
+  /// Sets or takes back the messages that are already planned, too.
+  Future<void> _setHeadsUp(bool value) async {
+    final tasks = context.read<TaskRepository?>();
+    final events = context.read<EventRepository?>();
+    await widget.viewModel.setSendsHeadsUp(value);
+    await tasks?.syncReminders();
+    await events?.syncReminders();
   }
 
   Future<void> _export(UserDataRepository userData) async {

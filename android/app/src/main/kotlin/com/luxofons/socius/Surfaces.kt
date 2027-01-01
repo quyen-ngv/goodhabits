@@ -20,6 +20,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.view.View
 import android.widget.RemoteViews
 import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
@@ -301,13 +302,14 @@ class TodayWidgetProvider : AppWidgetProvider() {
             val options = manager.getAppWidgetOptions(id)
             val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110)
             val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, width)
-            val isWide = width >= 250
+            // A big square one has room for the companion on top as well.
+            val isWide = width >= 250 && width > height * 1.2
             val views = RemoteViews(
                 context.packageName,
                 if (isWide) R.layout.widget_guard_wide else R.layout.widget_guard,
             )
             for ((view, key) in listOf(
-                R.id.guard_label to "social",
+                R.id.guard_label to "spent",
                 R.id.guard_saved_label to "saved",
                 R.id.guard_waited_label to "waited",
             )) {
@@ -331,6 +333,13 @@ class TodayWidgetProvider : AppWidgetProvider() {
                 spent.ifEmpty { null },
             ).joinToString("   ·   ")
             views.setTextViewText(R.id.guard_minor, minor)
+
+            // On a low one the companion and the time spent come first.
+            fun show(view: Int, isShown: Boolean) =
+                views.setViewVisibility(view, if (isShown) View.VISIBLE else View.GONE)
+            show(R.id.guard_row, height >= 140)
+            show(R.id.guard_minor, height >= 170)
+            if (isWide) show(R.id.guard_row_more, height >= 190)
 
             // The companion in its scenery, as on the home screen of the app.
             val picture = File(context.filesDir, WidgetStore.read(context).image)

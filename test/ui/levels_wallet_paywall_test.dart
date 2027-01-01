@@ -14,6 +14,7 @@ import 'package:companion/ui/features/blocking/view_models/intercept_view_model.
 import 'package:companion/ui/features/notes/view_models/spending_view_model.dart';
 import 'package:companion/ui/features/notes/view_models/wallet_view_model.dart';
 import 'package:companion/ui/features/notes/views/notes_screen.dart';
+import 'package:companion/ui/features/notices/views/notices_screen.dart';
 import 'package:companion/ui/features/notes/views/spending_tab.dart';
 import 'package:companion/ui/features/plan/view_models/plan_view_model.dart';
 import 'package:companion/ui/features/plan/views/paywall_screen.dart';
@@ -102,6 +103,33 @@ void main() {
   });
 
   group('NoticeRepository', () {
+    testWidgets('a tap on a notice marks only that one as seen', (
+      tester,
+    ) async {
+      final notices = NoticeRepository(preferences, clock: () => now);
+      await notices.add(NoticeKind.quickImported, count: 2);
+      await notices.add(NoticeKind.dodge, label: 'Instagram', count: 2);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: NoticesScreen(notices: notices),
+        ),
+      );
+
+      await tester.tap(find.textContaining('Instagram'));
+      await tester.pumpAndSettle();
+
+      expect(notices.all.first.isRead, isTrue);
+      expect(notices.unread, 1);
+
+      await tester.tap(find.byIcon(Icons.done_all_rounded));
+      await tester.pumpAndSettle();
+      expect(notices.unread, 0);
+      expect(find.byIcon(Icons.done_all_rounded), findsNothing);
+    });
+
     test('keeps the newest first, counts the unread, and clears', () async {
       final notices = NoticeRepository(preferences, clock: () => now);
       var heard = 0;
@@ -115,13 +143,17 @@ void main() {
       expect(notices.all.first.label, 'Instagram');
       expect(notices.unread, 2);
 
+      await notices.markRead(notices.all.last);
+      expect(notices.unread, 1);
+      expect(notices.all.first.isRead, isFalse);
+
       await notices.markAllRead();
       expect(notices.unread, 0);
       expect(notices.all, hasLength(2));
 
       await notices.clear();
       expect(notices.all, isEmpty);
-      expect(heard, 4);
+      expect(heard, 5);
     });
 
     test('drops the oldest beyond what is kept', () async {

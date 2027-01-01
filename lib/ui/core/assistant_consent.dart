@@ -1,0 +1,28 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../data/repositories/settings_repository.dart';
+import '../../l10n/app_localizations.dart';
+import 'widgets/app_dialog.dart';
+
+/// Whether something may be sent to the companion's model. The first time
+/// it says what is sent and to whom, and asks; the answer can be changed in
+/// the settings. Where there is no server nothing is sent, so nothing is
+/// asked.
+Future<bool> mayAskAssistant(BuildContext context) async {
+  final settings = context.read<SettingsRepository?>();
+  if (settings == null || settings.assistantServerUrl.trim().isEmpty) {
+    return true;
+  }
+  if (settings.allowsAssistant ?? false) return true;
+  final l10n = AppLocalizations.of(context);
+  final isAllowed = await showConfirmDialog(
+    context,
+    title: l10n.aiConsentTitle(settings.companionName),
+    message: l10n.aiConsentBody(settings.companionName),
+    confirmLabel: l10n.aiConsentAllow,
+    icon: Icons.auto_awesome_rounded,
+  );
+  if (isAllowed) await settings.setAllowsAssistant(true);
+  return isAllowed;
+}

@@ -12,6 +12,10 @@ import '../../../../domain/models/event.dart';
 import '../../../../domain/models/expense.dart';
 import '../../../../domain/models/task.dart';
 
+/// Something finished, and the day it was ticked off on: the day its tick
+/// is taken back from.
+typedef DoneItem = ({TodayItem item, DateTime day});
+
 /// What the app knows about one day: what was finished, spent, written
 /// down and focused on.
 @immutable
@@ -32,8 +36,9 @@ class DayJournal {
   /// The bills paid on that day that are too far ahead to have a to-do.
   final List<Bill> bills;
 
-  /// Titles of the items finished that day.
-  final List<String> done;
+  /// What was finished that day, and the to-dos for that day that were
+  /// finished today.
+  final List<DoneItem> done;
   final double spent;
 
   /// The notes written that day.
@@ -164,6 +169,15 @@ class CalendarViewModel extends ChangeNotifier {
     ),
   );
 
+  /// Takes the tick of [done] back.
+  Future<void> unfinish(DoneItem done) => _run(
+    () => _taskRepository.setDone(
+      taskId: done.item.task.id,
+      day: done.day,
+      done: false,
+    ),
+  );
+
   Future<void> deleteTask(Task task) =>
       _run(() => _taskRepository.delete(task.id));
 
@@ -219,15 +233,30 @@ class CalendarViewModel extends ChangeNotifier {
   Future<DayJournal> _journalOf(DateTime day, List<Bill> bills) async {
     final now = _clock();
     final daysAhead = daysBetween(now, day);
+    final done = <DoneItem>[
+      if (daysAhead <= 0)
+        for (final item in await _taskRepository.itemsFor(day))
+          if (item.isDone) (item: item, day: day),
+      // Ticked off today for another day: it stays on that day, so a
+      // wrong tap can be taken back where it was made.
+      if (daysAhead != 0)
+        for (final item in await _taskRepository.itemsFor(now))
+          if (item.isDone && item.task.isFor(day)) (item: item, day: now),
+    ];
+    final doneIds = {for (final (:item, day: _) in done) item.task.id};
     final todos = [
       for (final item in await _taskRepository.itemsFor(
         daysAhead < 0 ? now : day,
       ))
-        if (!item.isDone && (daysAhead == 0 || item.task.isFor(day))) item,
+        if (!item.isDone &&
+            !doneIds.contains(item.task.id) &&
+            (daysAhead == 0 || item.task.isFor(day)))
+          item,
     ];
-    // A day still to come has nothing to look back on.
+    // A day still to come has nothing else to look back on.
     if (daysAhead > 0) {
       return DayJournal(
+        done: done,
         todos: todos,
         bills: [
           for (final bill in bills)
@@ -238,10 +267,7 @@ class CalendarViewModel extends ChangeNotifier {
     final key = dayKey(day);
     final focus = await _focusRepository.totalsFor(day);
     return DayJournal(
-      done: [
-        for (final item in await _taskRepository.itemsFor(day))
-          if (item.isDone) item.task.title,
-      ],
+      done: done,
       spent: totalOf(await _expenseRepository.between(day, day)),
       notes: [
         for (final note in await _noteRepository.all())

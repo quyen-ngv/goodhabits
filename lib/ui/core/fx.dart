@@ -5,7 +5,10 @@ import 'package:flutter/services.dart';
 import '../../data/services/sound_service.dart';
 
 /// What a touch feels and sounds like, in one place, so the same kind of
-/// action answers the same way everywhere: a small buzz and a small sound.
+/// action answers the same way everywhere.
+///
+/// The app is quiet in daily use: a touch is only felt. Sound is kept for
+/// the first tour and for the few big moments ([success]).
 ///
 /// Things that repeat many times a second (wheels, stroking the companion)
 /// keep to a buzz alone and do not come through here.
@@ -20,7 +23,11 @@ abstract final class Fx {
     unawaited(sounds.warmUp());
   }
 
+  /// Whether every touch sounds too; only during the first tour.
+  static bool isLively = false;
+
   static void _play(Sfx sound, {double rate = 1}) {
+    if (!isLively && sound != Sfx.success) return;
     if (_isSoundOn()) unawaited(_sounds?.play(sound, rate: rate));
   }
 

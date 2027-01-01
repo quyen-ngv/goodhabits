@@ -1143,7 +1143,7 @@ abstract class AppLocalizations {
   /// Above the icons of the apps the companion steps in front of
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Standing guard at 1 app} other{Standing guard at {count} apps}}'**
+  /// **'{count, plural, =1{Guarding 1 app} other{Guarding {count} apps}}'**
   String appsGuarding(int count);
 
   /// Shown when the search finds no app
@@ -2111,12 +2111,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing was written down on this day.'**
   String get calendarNoJournal;
-
-  /// No description provided for @calendarDone.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 thing done} other{{count} things done}}'**
-  String calendarDone(int count);
 
   /// No description provided for @calendarSpent.
   ///
@@ -5135,6 +5129,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Socius only looks at which app one comes from, never at what it says.'**
   String get muteBody;
+
+  /// Home-screen widget: small label above the time spent on social media today, such as 1h 5m
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get widgetGuardSpent;
+
+  /// Notices, messages before something is due, and the use of AI
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get noticesReadAll;
+
+  /// A notification from the companion 15 minutes before a to-do or an hour before an event
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” is coming up at {time}. I’m here if you need a hand.'**
+  String headsUpOne(String title, String time);
+
+  /// Notices, messages before something is due, and the use of AI
+  ///
+  /// In en, this message translates to:
+  /// **'Just a little heads-up: “{title}” at {time}. You’ve still got time.'**
+  String headsUpTwo(String title, String time);
+
+  /// Notices, messages before something is due, and the use of AI
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” at {time}. Shall we get ready?'**
+  String headsUpThree(String title, String time);
+
+  /// Notices, messages before something is due, and the use of AI
+  ///
+  /// In en, this message translates to:
+  /// **'A message before things are due'**
+  String get settingsHeadsUp;
+
+  /// Notices, messages before something is due, and the use of AI
+  ///
+  /// In en, this message translates to:
+  /// **'Your companion writes 15 minutes before a to-do and an hour before an event.'**
+  String get settingsHeadsUpHint;
+
+  /// Notices, messages before something is due, and the use of AI
+  ///
+  /// In en, this message translates to:
+  /// **'Let {name} read your messages?'**
+  String aiConsentTitle(String name);
+
+  /// Notices, messages before something is due, and the use of AI
+  ///
+  /// In en, this message translates to:
+  /// **'To answer, {name} uses Claude, an AI by Anthropic. Your messages and bill photos are sent there, with what is needed to answer: your to-dos, spending, calendar and what you asked {name} to remember. You can turn this off in Settings.'**
+  String aiConsentBody(String name);
+
+  /// Notices, messages before something is due, and the use of AI
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get aiConsentAllow;
+
+  /// Notices, messages before something is due, and the use of AI
+  ///
+  /// In en, this message translates to:
+  /// **'AI answers'**
+  String get settingsAiUse;
+
+  /// Notices, messages before something is due, and the use of AI
+  ///
+  /// In en, this message translates to:
+  /// **'Sends your messages, and what is needed to answer them, to Claude by Anthropic.'**
+  String get settingsAiUseHint;
 }
 
 class _AppLocalizationsDelegate

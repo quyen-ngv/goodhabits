@@ -1,6 +1,8 @@
+import 'package:companion/data/repositories/event_repository.dart';
 import 'package:companion/data/repositories/sqlite_task_repository.dart';
 import 'package:companion/data/services/database_service.dart';
 import 'package:companion/domain/models/day.dart';
+import 'package:companion/domain/models/event.dart';
 import 'package:companion/domain/models/schedule.dart';
 import 'package:companion/domain/models/task.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -393,5 +395,135 @@ void main() {
     // Ticked off as a to-do, it is gone the day after like any other.
     await repository.setDone(taskId: task.id, day: monday, done: true);
     expect(await repository.itemsFor(tuesday), isEmpty);
+  });
+
+  group('the message before something is due', () {
+    late bool isOn;
+    late DateTime now;
+    late SqliteTaskRepository talking;
+
+    setUp(() {
+      isOn = true;
+      now = monday;
+      talking = SqliteTaskRepository(
+        databaseService: databaseService,
+        reminderService: reminders,
+        headsUp: (task) => isOn
+            ? (title: 'Momo', body: task.headsUp ?? '${task.title} soon')
+            : null,
+        clock: () => now,
+      );
+    });
+
+    test(
+      'comes a quarter of an hour ahead, in the words made for it',
+      () async {
+        await talking.add(
+          title: 'Dentist',
+          kind: TaskKind.todo,
+          reminderMinutes: 15 * 60,
+          headsUp: 'Teeth time, you got this',
+        );
+
+        expect(reminders.events.values.single, DateTime(2026, 3, 9, 14, 45));
+        expect(reminders.bodies.values.single, 'Teeth time, you got this');
+        final kept = (await talking.itemsFor(monday)).single.task;
+        expect(kept.headsUp, 'Teeth time, you got this');
+      },
+    );
+
+    test(
+      'goes once the to-do is done, and with a new name its words',
+      () async {
+        final task = await talking.add(
+          title: 'Dentist',
+          kind: TaskKind.todo,
+          reminderMinutes: 15 * 60,
+          headsUp: 'Teeth time',
+        );
+        await talking.update(
+          task.edited(
+            title: 'Haircut',
+            kind: task.kind,
+            reminderMinutes: task.reminderMinutes,
+            icon: null,
+          ),
+        );
+        expect(reminders.bodies.values.single, 'Haircut soon');
+        expect(reminders.events, hasLength(1));
+
+        await talking.setDone(taskId: task.id, day: monday, done: true);
+        expect(reminders.events, isEmpty);
+      },
+    );
+
+    test(
+      'is on the day of a later to-do, and an alarm there still rings',
+      () async {
+        final task = await talking.add(
+          title: 'Flight',
+          kind: TaskKind.todo,
+          reminderMinutes: 15 * 60,
+          dueDate: wednesday,
+          schedule: const Schedule(isAlarm: true),
+        );
+
+        expect(reminders.events.values, [DateTime(2026, 3, 11, 14, 45)]);
+        expect(reminders.schedules[task.id]!.isAlarm, isTrue);
+        expect(dayKey(reminders.singleDays[task.id]!), dayKey(wednesday));
+      },
+    );
+
+    test('is renewed each day, and not sent when switched off', () async {
+      await talking.add(
+        title: 'Dentist',
+        kind: TaskKind.todo,
+        reminderMinutes: 15 * 60,
+      );
+      now = tuesday;
+      await talking.syncReminders();
+      expect(reminders.events.values.single, DateTime(2026, 3, 10, 14, 45));
+
+      isOn = false;
+      await talking.syncReminders();
+      expect(reminders.events, isEmpty);
+    });
+
+    test('is not written for a habit', () async {
+      await talking.add(
+        title: 'Read',
+        kind: TaskKind.habit,
+        reminderMinutes: 15 * 60,
+      );
+      expect(reminders.events, isEmpty);
+    });
+
+    test('comes an hour before an event with a time', () async {
+      final events = EventRepository(
+        databaseService: databaseService,
+        reminderService: reminders,
+        texts: () => (
+          today: 'Today',
+          inDays: (days) => 'In $days days',
+          date: (event) => 'date',
+        ),
+        headsUp: (event) => (title: 'Momo', body: '${event.title} soon'),
+        clock: () => monday,
+      );
+      await events.add(
+        const LifeEvent(
+          title: 'Lunch',
+          calendar: EventCalendar.solar,
+          day: 11,
+          month: 3,
+          year: 2026,
+          minutes: 12 * 60,
+          remindBefore: 0,
+        ),
+      );
+
+      expect(reminders.events.values.single, DateTime(2026, 3, 11, 11));
+      expect(reminders.bodies.values.single, 'Lunch soon');
+    });
   });
 }

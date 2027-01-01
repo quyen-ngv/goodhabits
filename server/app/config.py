@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     # For callers who have not paid (the free trial), by address.
     free_daily_requests: int = 60
 
+    # Shown on the public pages (terms, privacy, support). The stores ask
+    # for a way to reach somebody.
+    contact_email: str = ""
+
     model: str = "claude-haiku-5-5"
     # A chat answer should come fast; the model still thinks when it has to.
     effort: Literal["low", "medium", "high", "xhigh", "max"] = "low"

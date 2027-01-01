@@ -1,6 +1,7 @@
 "NSAlarmKitUsageDescription" = "Socius fa suonare le tue sveglie anche se il telefono è in silenzioso o in una full immersion.";
 "NSFaceIDUsageDescription" = "Sblocca i documenti che tieni nel portafoglio.";
-"NSCameraUsageDescription" = "Fotografa i documenti da conservare nel portafoglio.";
+"NSCameraUsageDescription" = "Fotografa documenti e scontrini e scansiona il codice che spegne una sveglia.";
+"NSMotionUsageDescription" = "Conta le scosse o i passi per spegnere una sveglia.";
 "NSPhotoLibraryUsageDescription" = "Scegli le foto da conservare nel portafoglio.";
 "NSMicrophoneUsageDescription" = "Detta attività e messaggi invece di scriverli.";
 "NSSpeechRecognitionUsageDescription" = "Trasforma in testo quello che dici.";

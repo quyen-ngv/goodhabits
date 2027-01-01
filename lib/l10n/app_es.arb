@@ -332,7 +332,6 @@
   "calendarUpcoming": "Próximamente",
   "calendarNothing": "Aún no hay nada. Toca + para añadir un día para recordar.",
   "calendarNoJournal": "No se anotó nada este día.",
-  "calendarDone": "{count, plural, =1{1 cosa hecha} other{{count} cosas hechas}}",
   "calendarSpent": "Gastado: {amount}",
   "calendarFocus": "{minutes} min de concentración",
   "eventTitleHint": "¿Qué es? Un aniversario, un cumpleaños…",
@@ -835,5 +834,17 @@
   "billStopHint": "También se borran los próximos pagos y sus tareas",
   "billStopped": "{name} ya no se repite",
   "muteTitle": "Silenciar sus notificaciones",
-  "muteBody": "Socius solo mira de qué app viene, nunca lo que dice."
+  "muteBody": "Socius solo mira de qué app viene, nunca lo que dice.",
+  "widgetGuardSpent": "Usado",
+  "noticesReadAll": "Marcar todo como leído",
+  "headsUpOne": "«{title}» es a las {time}. Aquí estoy si me necesitas.",
+  "headsUpTwo": "Un avisito: «{title}» a las {time}. Aún tienes tiempo.",
+  "headsUpThree": "«{title}» a las {time}. ¿Nos vamos preparando?",
+  "settingsHeadsUp": "Un mensaje antes de cada cosa",
+  "settingsHeadsUpHint": "Tu compañero te escribe 15 minutos antes de una tarea y una hora antes de un evento.",
+  "aiConsentTitle": "¿Dejas que {name} lea tus mensajes?",
+  "aiConsentBody": "Para responder, {name} usa Claude, una IA de Anthropic. Allí se envían tus mensajes y fotos de recibos, con lo necesario para responder: tareas, gastos, calendario y lo que pediste a {name} que recordara. Puedes desactivarlo en Ajustes.",
+  "aiConsentAllow": "Permitir",
+  "settingsAiUse": "Respuestas con IA",
+  "settingsAiUseHint": "Envía tus mensajes, y lo necesario para responderlos, a Claude de Anthropic."
 }
