@@ -573,18 +573,24 @@ class _StageState extends State<_Stage> {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                CompanionCharacter(
-                  mood: widget.mood,
-                  size: size,
-                  growth: 0.35,
-                  cheers: _hops + widget.cheers,
-                  isInteractive: true,
-                  isPettable: true,
-                  colors: sceneCompanionColors(widget.phase),
+                // What it makes lies beside it, not on top of it.
+                Padding(
+                  padding: EdgeInsets.only(
+                    right: widget.craft == null ? 0 : size * 0.3,
+                  ),
+                  child: CompanionCharacter(
+                    mood: widget.mood,
+                    size: size,
+                    growth: 0.35,
+                    cheers: _hops + widget.cheers,
+                    isInteractive: true,
+                    isPettable: true,
+                    colors: sceneCompanionColors(widget.phase),
+                  ),
                 ),
                 if (widget.craft case final thing?)
                   Positioned(
-                    right: -AppSpacing.sm,
+                    right: 0,
                     bottom: 0,
                     child: IgnorePointer(
                       child: Semantics(

@@ -138,6 +138,11 @@ class BlockerRepository {
     await _blockerService.setBlockedPackages(const {});
   }
 
+  /// Whether the chosen apps are kept from notifying while they are shut;
+  /// null where there is nothing to switch.
+  Future<bool?> isMuting() => _blockerService.isMuting();
+  Future<void> setMuting(bool isMuting) => _blockerService.setMuting(isMuting);
+
   bool get isSupported => _blockerService.isSupported;
   Stream<String> get intercepts => _blockerService.intercepts;
 

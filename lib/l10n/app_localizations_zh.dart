@@ -3151,33 +3151,39 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get subsTitle => '订阅';
+  String get billWeekly => '每周';
 
   @override
-  String get subsAdd => '添加订阅';
+  String get billMonthly => '每月';
 
   @override
-  String get subsNameHint => 'Netflix、健身房、话费套餐…';
+  String get billYearly => '每年';
 
   @override
-  String get subsAmountHint => '价格';
+  String get billRepeat => '重复';
 
   @override
-  String get subsWeekly => '每周';
-
-  @override
-  String get subsMonthly => '每月';
-
-  @override
-  String get subsYearly => '每年';
-
-  @override
-  String subsNext(String date) {
-    return '下次：$date';
+  String billPay(String name) {
+    return '支付$name';
   }
 
   @override
-  String subsPerMonth(String amount) {
-    return '$amount / 月';
+  String get billDeleteOne => '仅此一笔';
+
+  @override
+  String get billStop => '停止重复';
+
+  @override
+  String get billStopHint => '之后的付款及其待办也会一并删除';
+
+  @override
+  String billStopped(String name) {
+    return '$name已停止重复';
   }
+
+  @override
+  String get muteTitle => '屏蔽这些应用的通知';
+
+  @override
+  String get muteBody => 'Socius 只看通知来自哪个应用，从不读取内容。';
 }

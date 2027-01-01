@@ -48,6 +48,7 @@ class BlockedAppsViewModel extends ChangeNotifier {
   Set<String> _blocked = const {};
   BlockSelection _selection = const BlockSelection();
   bool _isEnabled = false;
+  bool? _isMuting;
   bool _hasAskedPermission = false;
   bool _isLoading = true;
   bool _hasError = false;
@@ -61,6 +62,9 @@ class BlockedAppsViewModel extends ChangeNotifier {
   BlockSelection get selection => _selection;
   List<BlockTarget> get targets => _targets;
   bool get isPermissionGranted => _isEnabled;
+
+  /// Whether the chosen apps are kept from notifying; null hides the switch.
+  bool? get isMuting => _isMuting;
 
   /// The user was asked for the permission and it is still off.
   bool get isPermissionDenied => _hasAskedPermission && !_isEnabled;
@@ -188,6 +192,7 @@ class BlockedAppsViewModel extends ChangeNotifier {
         _blocked = await _blockerRepository.blockedPackages();
       }
       _isEnabled = await _blockerRepository.isEnabled();
+      _isMuting = await _blockerRepository.isMuting();
       _changes = await _blockerRepository.changes();
       _hasError = false;
     } on Exception catch (error, stackTrace) {
@@ -327,8 +332,18 @@ class BlockedAppsViewModel extends ChangeNotifier {
   /// Call when the user comes back from system settings.
   Future<void> refreshPermission() async {
     final enabled = await _blockerRepository.isEnabled();
-    if (enabled == _isEnabled) return;
+    final muting = await _blockerRepository.isMuting();
+    if (enabled == _isEnabled && muting == _isMuting) return;
     _isEnabled = enabled;
+    _isMuting = muting;
     notifyListeners();
+  }
+
+  /// Keeps the chosen apps from notifying, or lets them again. Without the
+  /// permission the system settings open, and the switch moves when the
+  /// user comes back with it.
+  Future<void> setMuting(bool isMuting) async {
+    await _blockerRepository.setMuting(isMuting);
+    await refreshPermission();
   }
 }

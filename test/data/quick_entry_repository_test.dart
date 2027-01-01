@@ -47,6 +47,8 @@ class _FullDisk extends InMemoryExpenseRepository {
     required DateTime day,
     String? photoPath,
     int? minutes,
+    int? billId,
+    int? taskId,
   }) async => throw Exception('disk full');
 }
 

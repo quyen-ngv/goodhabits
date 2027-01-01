@@ -8,7 +8,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/paint.dart';
 import '../../../core/widgets/wide_layout.dart';
 import '../view_models/spending_view_model.dart';
-import '../view_models/subscriptions_view_model.dart';
 import '../view_models/wallet_view_model.dart';
 import 'spending_tab.dart';
 import 'wallet_tab.dart';
@@ -25,7 +24,6 @@ class WalletScreen extends StatefulWidget {
     super.key,
     required this.spending,
     required this.wallet,
-    this.subscriptions,
     required this.unlock,
     this.setPrivate,
     this.initialTab = 0,
@@ -33,7 +31,6 @@ class WalletScreen extends StatefulWidget {
 
   final SpendingViewModel spending;
   final WalletViewModel wallet;
-  final SubscriptionsViewModel? subscriptions;
 
   /// Asks for the fingerprint, face or screen lock. True when it was given.
   final Future<bool> Function() unlock;
@@ -93,11 +90,7 @@ class _WalletScreenState extends State<WalletScreen> {
       key: _content,
       index: _isPapers ? 1 : 0,
       children: [
-        SpendingTab(
-          viewModel: widget.spending,
-          subscriptions: widget.subscriptions,
-          showsMonthCard: false,
-        ),
+        SpendingTab(viewModel: widget.spending, showsMonthCard: false),
         if (_hasOpenedPapers)
           _Locked(
             unlock: widget.unlock,

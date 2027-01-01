@@ -207,8 +207,9 @@ abstract final class AppTheme {
               : null,
         ),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
+      progressIndicatorTheme: ProgressIndicatorThemeData(
         color: AppColors.meadow,
+        linearTrackColor: scheme.outlineVariant,
       ),
       popupMenuTheme: PopupMenuThemeData(color: scheme.surfaceContainerLow),
       inputDecorationTheme: InputDecorationTheme(

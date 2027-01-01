@@ -3521,52 +3521,58 @@
       }
     }
   },
-  "subsTitle": "Subscriptions",
-  "@subsTitle": {
-    "description": "Heading over what the user pays for again and again"
-  },
-  "subsAdd": "Add a subscription",
-  "@subsAdd": {
-    "description": "Button"
-  },
-  "subsNameHint": "Netflix, gym, phone plan…",
-  "@subsNameHint": {
-    "description": "Example of names"
-  },
-  "subsAmountHint": "Price",
-  "@subsAmountHint": {
-    "description": "Hint of the price field"
-  },
-  "subsWeekly": "Weekly",
-  "@subsWeekly": {
+  "billWeekly": "Weekly",
+  "@billWeekly": {
     "description": "How often it is paid"
   },
-  "subsMonthly": "Monthly",
-  "@subsMonthly": {
+  "billMonthly": "Monthly",
+  "@billMonthly": {
     "description": "How often it is paid"
   },
-  "subsYearly": "Yearly",
-  "@subsYearly": {
+  "billYearly": "Yearly",
+  "@billYearly": {
     "description": "How often it is paid"
   },
-  "subsNext": "Next: {date}",
-  "@subsNext": {
-    "description": "The next day it is paid",
+  "billRepeat": "Repeat",
+  "@billRepeat": {
+    "description": "How often an expense comes back, while it is only once"
+  },
+  "billPay": "Pay {name}",
+  "@billPay": {
+    "description": "Title of the to-do to pay a bill",
     "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "12 Jan 2027"
+      "name": {
+        "type": "String"
       }
     }
   },
-  "subsPerMonth": "{amount} / month",
-  "@subsPerMonth": {
-    "description": "What all of them cost in a month",
+  "billDeleteOne": "Only this one",
+  "@billDeleteOne": {
+    "description": "Deletes one payment of a repeating expense"
+  },
+  "billStop": "Stop repeating",
+  "@billStop": {
+    "description": "Ends a repeating expense"
+  },
+  "billStopHint": "Every coming payment and its to-do go too",
+  "@billStopHint": {
+    "description": "Under the button that ends a repeating expense"
+  },
+  "billStopped": "{name} no longer repeats",
+  "@billStopped": {
+    "description": "Toast after a repeating expense was ended",
     "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "$24.99"
+      "name": {
+        "type": "String"
       }
     }
+  },
+  "muteTitle": "Mute their notifications",
+  "@muteTitle": {
+    "description": "Switch that hides notifications of the apps to cut down"
+  },
+  "muteBody": "Socius only looks at which app one comes from, never at what it says.",
+  "@muteBody": {
+    "description": "Under that switch"
   }
 }

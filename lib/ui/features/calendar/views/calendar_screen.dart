@@ -4,11 +4,14 @@ import '../../../core/fx.dart';
 import '../../../core/widgets/app_toast.dart';
 
 import '../../../core/widgets/steady_dismissible.dart';
+import '../../../../domain/models/bill.dart';
 import '../../../../domain/models/event.dart';
 import '../../../../domain/models/expense.dart';
 import '../../../../domain/models/lunar.dart';
+import '../../../../domain/models/task.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/bill_actions.dart';
 import '../../../core/widgets/wide_layout.dart';
 import '../../../core/widgets/event_text.dart';
 import '../view_models/calendar_view_model.dart';
@@ -67,6 +70,57 @@ class CalendarScreen extends StatelessWidget {
     );
   }
 
+  /// Ticks [item] off. A paid bill goes to what was spent, so say so.
+  Future<void> _finish(BuildContext context, TodayItem item) async {
+    final l10n = AppLocalizations.of(context);
+    final toast = AppToast.of(context);
+    Fx.done();
+    final billId = item.task.billId;
+    final isPayment =
+        billId != null && await viewModel.bills?.find(billId) != null;
+    await viewModel.finish(item);
+    if (isPayment) {
+      toast.show(
+        l10n.quickAddedSpending,
+        tone: ToastTone.good,
+        icon: Icons.payments_rounded,
+      );
+    }
+  }
+
+  /// Opens the bill behind [task], if it still comes back.
+  Future<void> _openTask(BuildContext context, Task task) async {
+    final billId = task.billId;
+    final bill = billId == null ? null : await viewModel.bills?.find(billId);
+    if (bill == null || !context.mounted) return;
+    await _openBill(context, bill, task: task);
+  }
+
+  Future<void> _openBill(BuildContext context, Bill bill, {Task? task}) {
+    final l10n = AppLocalizations.of(context);
+    final toast = AppToast.of(context);
+    return openBill(
+      context,
+      bills: viewModel.bills!,
+      bill: bill,
+      due: task?.dueDate ?? viewModel.selected,
+      today: viewModel.today,
+      reload: viewModel.load,
+      task: task,
+      deleteTask: task == null
+          ? null
+          : () async {
+              await viewModel.deleteTask(task);
+              toast.show(
+                l10n.itemDeleted,
+                icon: Icons.delete_outline_rounded,
+                actionLabel: l10n.undo,
+                onAction: () => viewModel.restoreTask(task),
+              );
+            },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -108,6 +162,9 @@ class CalendarScreen extends StatelessWidget {
                 onEdit: (event) => _edit(context, event: event),
                 onDelete: (event) => _delete(context, event),
                 onAdd: () => _edit(context),
+                onFinish: (item) => _finish(context, item),
+                onOpenTask: (task) => _openTask(context, task),
+                onOpenBill: (bill) => _openBill(context, bill),
               ),
               if (viewModel.upcoming.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.lg),
@@ -421,6 +478,9 @@ class _Day extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
     required this.onAdd,
+    required this.onFinish,
+    required this.onOpenTask,
+    required this.onOpenBill,
   });
 
   final CalendarViewModel viewModel;
@@ -430,6 +490,11 @@ class _Day extends StatelessWidget {
 
   /// Adds something on this day.
   final VoidCallback onAdd;
+  final ValueChanged<TodayItem> onFinish;
+
+  /// Opens a to-do that pays a bill.
+  final ValueChanged<Task> onOpenTask;
+  final ValueChanged<Bill> onOpenBill;
 
   @override
   Widget build(BuildContext context) {
@@ -493,15 +558,27 @@ class _Day extends StatelessWidget {
                 onDelete: () => onDelete(event),
               ),
             ],
-            for (final todo in journal.todos)
-              _JournalLine(
-                icon: todo.isDone
-                    ? Icons.check_circle_rounded
-                    : Icons.radio_button_unchecked_rounded,
-                color: todo.isDone ? AppColors.green : scheme.onSurfaceVariant,
-                title: todo.minutes == null
-                    ? todo.title
-                    : '${TimeOfDay(hour: todo.minutes! ~/ 60, minute: todo.minutes! % 60).format(context)} · ${todo.title}',
+            for (final item in journal.todos)
+              _TodoLine(
+                key: ValueKey('calendar-todo-${item.task.id}'),
+                item: item,
+                onFinish: () => onFinish(item),
+                onOpen: item.task.billId == null
+                    ? null
+                    : () => onOpenTask(item.task),
+              ),
+            for (final bill in journal.bills)
+              _LineTap(
+                key: ValueKey('calendar-bill-${bill.id}'),
+                onTap: () => onOpenBill(bill),
+                leading: Icon(
+                  Icons.event_repeat_rounded,
+                  size: 22,
+                  color: scheme.onSurfaceVariant,
+                ),
+                title:
+                    '${billName(l10n, bill)} · '
+                    '${formatMoney(bill.amount, l10n.localeName, currency)}',
               ),
             const SizedBox(height: AppSpacing.sm),
             if (journal.isEmpty)
@@ -641,6 +718,94 @@ class _DeleteBackground extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Something left to do, with the ring that ticks it off.
+class _TodoLine extends StatelessWidget {
+  const _TodoLine({
+    super.key,
+    required this.item,
+    required this.onFinish,
+    required this.onOpen,
+  });
+
+  final TodayItem item;
+  final VoidCallback onFinish;
+  final VoidCallback? onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final minutes = item.task.reminderMinutes;
+    return _LineTap(
+      onTap: onOpen,
+      leading: IconButton(
+        tooltip: AppLocalizations.of(context).todayDone,
+        icon: Icon(
+          Icons.radio_button_unchecked_rounded,
+          color: scheme.onSurfaceVariant,
+        ),
+        onPressed: onFinish,
+      ),
+      title: item.task.title,
+      trailing: minutes == null
+          ? null
+          : TimeOfDay(
+              hour: minutes ~/ 60,
+              minute: minutes % 60,
+            ).format(context),
+    );
+  }
+}
+
+/// A line of the day that may open something.
+class _LineTap extends StatelessWidget {
+  const _LineTap({
+    super.key,
+    required this.leading,
+    required this.title,
+    this.trailing,
+    this.onTap,
+  });
+
+  final Widget leading;
+  final String title;
+  final String? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppRadius.small),
+      child: Row(
+        children: [
+          SizedBox.square(
+            dimension: kMinInteractiveDimension,
+            child: Center(child: leading),
+          ),
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyLarge,
+            ),
+          ),
+          if (trailing case final trailing?) ...[
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              trailing,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

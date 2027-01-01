@@ -13,6 +13,7 @@ import '../../pet/views/reward_celebration.dart';
 import '../../../core/launch_inbox.dart';
 import '../../../core/fx.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/bill_actions.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -21,6 +22,7 @@ import 'package:provider/provider.dart';
 import '../../../../data/repositories/notice_repository.dart';
 import '../../../../data/services/speech_service.dart';
 
+import '../../../../domain/models/bill.dart';
 import '../../../../domain/models/journey.dart';
 import '../../../../domain/models/expense.dart';
 import '../../../../domain/models/lunar.dart';
@@ -611,7 +613,7 @@ class _HomeScreenState extends State<HomeScreen> {
         isOn: item.task.id == _highlighted,
         child: TodayItemTile(
           item: item,
-          onToggle: () => viewModel.toggle(item),
+          onToggle: () => _toggle(context, item),
           onEdit: () => _openSheet(context, item: item),
           onDelete: () => _delete(context, item),
         ),
@@ -690,8 +692,45 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Opens the sheet to add an item, or to edit [item].
+  /// The payment of a bill goes to what was spent, so say so.
+  Future<void> _toggle(BuildContext context, TodayItem item) async {
+    final toast = AppToast.of(context);
+    final l10n = AppLocalizations.of(context);
+    final isPayment = !item.isDone && await _billOf(item) != null;
+    await viewModel.toggle(item);
+    if (isPayment) {
+      toast.show(
+        l10n.quickAddedSpending,
+        tone: ToastTone.good,
+        icon: Icons.payments_rounded,
+      );
+    }
+  }
+
+  /// The bill [item] is a payment of, while it still comes back.
+  Future<Bill?> _billOf(TodayItem item) async => switch (item.task.billId) {
+    final billId? => await viewModel.bills?.find(billId),
+    null => null,
+  };
+
   Future<void> _openSheet(BuildContext context, {TodayItem? item}) async {
     if (item == null && !mayAdd(context)) return;
+    if (item != null) {
+      final bill = await _billOf(item);
+      if (!context.mounted) return;
+      if (bill != null) {
+        return openBill(
+          context,
+          bills: viewModel.bills!,
+          bill: bill,
+          due: item.task.dueDate ?? viewModel.today,
+          today: viewModel.today,
+          reload: viewModel.load,
+          task: item.task,
+          deleteTask: () => _deleteOne(context, item),
+        );
+      }
+    }
     final result = await showModalBottomSheet<ItemSheetResult>(
       context: context,
       isScrollControlled: true,
@@ -771,12 +810,45 @@ class _HomeScreenState extends State<HomeScreen> {
         day: result.day,
         photoPath: result.photoPath,
         minutes: result.minutes,
+        cycle: result.cycle,
       );
+      if (result.cycle case final cycle? when context.mounted) {
+        showNextPayment(
+          context,
+          Bill(
+            id: 0,
+            name: result.note,
+            amount: result.amount,
+            cycle: cycle,
+            firstDay: result.day,
+          ),
+          viewModel.today,
+        );
+      }
     }
   }
 
-  /// Deleted at once, with a way back, as everywhere in the app.
+  /// One payment of a bill may go alone or with all that are to come.
   Future<void> _delete(BuildContext context, TodayItem item) async {
+    final bill = await _billOf(item);
+    if (!context.mounted) return;
+    if (bill != null) {
+      final which = await askBillDelete(context);
+      if (which == null || !context.mounted) return;
+      if (which == BillDelete.all) {
+        return stopBill(
+          context,
+          bills: viewModel.bills!,
+          bill: bill,
+          reload: viewModel.load,
+        );
+      }
+    }
+    await _deleteOne(context, item);
+  }
+
+  /// Deleted at once, with a way back, as everywhere in the app.
+  Future<void> _deleteOne(BuildContext context, TodayItem item) async {
     final toast = AppToast.of(context);
     final l10n = AppLocalizations.of(context);
     await viewModel.delete(item);

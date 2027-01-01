@@ -1,14 +1,18 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../data/repositories/bill_repository.dart';
 import '../../../../data/repositories/expense_repository.dart';
+import '../../../../domain/models/bill.dart';
 import '../../../../domain/models/expense.dart';
 
 /// One month of spending.
 class SpendingViewModel extends ChangeNotifier {
   SpendingViewModel({
     required ExpenseRepository expenseRepository,
+    BillRepository? billRepository,
     DateTime Function() clock = DateTime.now,
   }) : _expenseRepository = expenseRepository,
+       bills = billRepository,
        _clock = clock {
     final now = clock();
     _month = DateTime(now.year, now.month);
@@ -16,6 +20,13 @@ class SpendingViewModel extends ChangeNotifier {
 
   final ExpenseRepository _expenseRepository;
   final DateTime Function() _clock;
+
+  /// The expenses that come back; null where none can.
+  final BillRepository? bills;
+  Map<int, Bill> _bills = const {};
+
+  /// The bill [expense] is a payment of, while it still comes back.
+  Bill? billOf(Expense expense) => _bills[expense.billId];
 
   late DateTime _month;
   List<Expense> _expenses = const [];
@@ -70,8 +81,27 @@ class SpendingViewModel extends ChangeNotifier {
     DateTime? day,
     String? photoPath,
     int? minutes,
+    BillingCycle? cycle,
   }) {
-    final spentOn = day ?? _clock();
+    final now = _clock();
+    final spentOn = day ?? DateTime(now.year, now.month, now.day);
+    final bills = this.bills;
+    if (cycle != null && bills != null) {
+      return _run(
+        () => bills.add(
+          Bill(
+            id: 0,
+            name: note,
+            amount: amount,
+            category: category,
+            cycle: cycle,
+            firstDay: spentOn,
+            minutes: minutes,
+          ),
+          photoPath: photoPath,
+        ),
+      );
+    }
     // Noted while another month is on show, it would vanish from sight:
     // the month it landed in is shown instead.
     if (spentOn.year != _month.year || spentOn.month != _month.month) {
@@ -116,8 +146,15 @@ class SpendingViewModel extends ChangeNotifier {
     return sums;
   }
 
-  Future<void> update(Expense expense) =>
-      _run(() => _expenseRepository.update(expense));
+  /// Saves [expense], which was [before], and the bill behind it.
+  Future<void> update(
+    Expense expense, {
+    required Expense before,
+    BillingCycle? cycle,
+  }) => _run(() async {
+    await _expenseRepository.update(expense);
+    await bills?.follow(before, expense, cycle);
+  });
 
   Future<void> delete(Expense expense) =>
       _run(() => _expenseRepository.delete(expense.id));
@@ -131,6 +168,8 @@ class SpendingViewModel extends ChangeNotifier {
       category: expense.category,
       day: expense.day,
       minutes: expense.minutes,
+      billId: expense.billId,
+      taskId: expense.taskId,
     ),
   );
 
@@ -143,6 +182,9 @@ class SpendingViewModel extends ChangeNotifier {
           DateTime(_month.year, _month.month + 1, 0),
         ),
       );
+      _bills = {
+        for (final bill in await bills?.all() ?? const <Bill>[]) bill.id: bill,
+      };
       _hasError = false;
     } on Exception catch (error, stackTrace) {
       debugPrint('SpendingViewModel failed: $error\n$stackTrace');

@@ -69,6 +69,14 @@ abstract interface class BlockerService {
   /// Lets every chosen app open freely until [until]; null steps in again at
   /// once. The platform ends it by itself, and goes on counting the use.
   Future<void> setPausedUntil(DateTime? until);
+
+  /// Whether the notifications of the chosen apps are taken away while they
+  /// are kept shut. Null where there is nothing to switch: the system does
+  /// it by itself, or it cannot be done.
+  Future<bool?> isMuting();
+
+  /// Switches that on or off; asks for the permission if it is missing.
+  Future<void> setMuting(bool isMuting);
 }
 
 /// How the platform code is told about [windows]: only those switched on.
@@ -95,6 +103,12 @@ mixin NoSystemShield implements BlockerService {
 
   @override
   Future<void> setPausedUntil(DateTime? until) async {}
+
+  @override
+  Future<bool?> isMuting() async => null;
+
+  @override
+  Future<void> setMuting(bool isMuting) async {}
 
   @override
   Future<BlockSelection> selection() async => const BlockSelection();
@@ -146,6 +160,13 @@ class MethodChannelBlockerService with NoSystemShield {
     'setPausedUntil',
     {'until': until?.millisecondsSinceEpoch ?? 0},
   );
+
+  @override
+  Future<bool?> isMuting() => _channel.invokeMethod<bool>('muting');
+
+  @override
+  Future<void> setMuting(bool isMuting) =>
+      _channel.invokeMethod<void>('setMuting', {'muting': isMuting});
 
   @override
   Future<bool> isEnabled() async =>

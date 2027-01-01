@@ -1,34 +1,44 @@
 import 'package:flutter/foundation.dart';
 
 import 'event.dart';
+import 'expense.dart';
 
-/// How often a subscription is paid.
+/// How often a bill is paid.
 enum BillingCycle { week, month, year }
 
-/// Something paid for again and again, such as a music or storage plan.
+/// An expense that comes back: rent, wifi, a music plan.
 @immutable
-class Subscription {
-  const Subscription({
+class Bill {
+  const Bill({
     required this.id,
     required this.name,
     required this.amount,
     required this.cycle,
     required this.firstDay,
-    this.remindBefore = 1,
+    this.category = ExpenseCategory.bills,
+    this.minutes,
+    this.madeUntil,
   });
 
   final int id;
+
+  /// What it is for; may be empty, as the note of an expense may be.
   final String name;
 
-  /// A plain number in the user's own currency, for one cycle.
+  /// A plain number in the user's own currency, for one payment.
   final double amount;
   final BillingCycle cycle;
 
   /// A day it is paid on; the others are counted from it.
   final DateTime firstDay;
+  final ExpenseCategory category;
 
-  /// How many days ahead to remind; 0 is the morning it is paid.
-  final int remindBefore;
+  /// When to remind on the day, in minutes after midnight; null for the
+  /// usual time.
+  final int? minutes;
+
+  /// The last payment that already has its to-do or was paid at once.
+  final DateTime? madeUntil;
 
   /// The first payment on or after the day of [from].
   DateTime nextOn(DateTime from) {
@@ -55,6 +65,17 @@ class Subscription {
     }
   }
 
+  /// The first payment after the day of [day].
+  DateTime nextAfter(DateTime day) =>
+      nextOn(DateTime(day.year, day.month, day.day + 1));
+
+  /// Whether it is paid on [day] and has no to-do for it yet.
+  bool isAheadOn(DateTime day) {
+    final until = madeUntil;
+    final start = DateTime(day.year, day.month, day.day);
+    return (until == null || until.isBefore(start)) && nextOn(start) == start;
+  }
+
   /// Its day in a month, or the last one of a shorter month.
   DateTime _inMonth(int year, int month) {
     final last = DateTime(year, month + 1, 0);
@@ -63,19 +84,21 @@ class Subscription {
         : DateTime(year, month, firstDay.day);
   }
 
-  /// What it costs in a month on average.
-  double get perMonth => switch (cycle) {
-    BillingCycle.week => amount * 52 / 12,
-    BillingCycle.month => amount,
-    BillingCycle.year => amount / 12,
-  };
-
-  Subscription withId(int id) => Subscription(
+  Bill edited({
+    required String name,
+    required double amount,
+    required ExpenseCategory category,
+    required BillingCycle cycle,
+    DateTime? firstDay,
+    int? minutes,
+  }) => Bill(
     id: id,
     name: name,
     amount: amount,
     cycle: cycle,
-    firstDay: firstDay,
-    remindBefore: remindBefore,
+    firstDay: firstDay ?? this.firstDay,
+    category: category,
+    minutes: minutes ?? this.minutes,
+    madeUntil: madeUntil,
   );
 }

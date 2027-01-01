@@ -5088,59 +5088,71 @@ abstract class AppLocalizations {
   /// **'What {name} planted on the first day is now the tallest tree here. This garden is your doing.'**
   String storyTreeText(String name);
 
-  /// Heading over what the user pays for again and again
-  ///
-  /// In en, this message translates to:
-  /// **'Subscriptions'**
-  String get subsTitle;
-
-  /// Button
-  ///
-  /// In en, this message translates to:
-  /// **'Add a subscription'**
-  String get subsAdd;
-
-  /// Example of names
-  ///
-  /// In en, this message translates to:
-  /// **'Netflix, gym, phone plan…'**
-  String get subsNameHint;
-
-  /// Hint of the price field
-  ///
-  /// In en, this message translates to:
-  /// **'Price'**
-  String get subsAmountHint;
-
   /// How often it is paid
   ///
   /// In en, this message translates to:
   /// **'Weekly'**
-  String get subsWeekly;
+  String get billWeekly;
 
   /// How often it is paid
   ///
   /// In en, this message translates to:
   /// **'Monthly'**
-  String get subsMonthly;
+  String get billMonthly;
 
   /// How often it is paid
   ///
   /// In en, this message translates to:
   /// **'Yearly'**
-  String get subsYearly;
+  String get billYearly;
 
-  /// The next day it is paid
+  /// How often an expense comes back, while it is only once
   ///
   /// In en, this message translates to:
-  /// **'Next: {date}'**
-  String subsNext(String date);
+  /// **'Repeat'**
+  String get billRepeat;
 
-  /// What all of them cost in a month
+  /// Title of the to-do to pay a bill
   ///
   /// In en, this message translates to:
-  /// **'{amount} / month'**
-  String subsPerMonth(String amount);
+  /// **'Pay {name}'**
+  String billPay(String name);
+
+  /// Deletes one payment of a repeating expense
+  ///
+  /// In en, this message translates to:
+  /// **'Only this one'**
+  String get billDeleteOne;
+
+  /// Ends a repeating expense
+  ///
+  /// In en, this message translates to:
+  /// **'Stop repeating'**
+  String get billStop;
+
+  /// Under the button that ends a repeating expense
+  ///
+  /// In en, this message translates to:
+  /// **'Every coming payment and its to-do go too'**
+  String get billStopHint;
+
+  /// Toast after a repeating expense was ended
+  ///
+  /// In en, this message translates to:
+  /// **'{name} no longer repeats'**
+  String billStopped(String name);
+
+  /// Switch that hides notifications of the apps to cut down
+  ///
+  /// In en, this message translates to:
+  /// **'Mute their notifications'**
+  String get muteTitle;
+
+  /// Under that switch
+  ///
+  /// In en, this message translates to:
+  /// **'Socius only looks at which app one comes from, never at what it says.'**
+  String get muteBody;
 }
 
 class _AppLocalizationsDelegate

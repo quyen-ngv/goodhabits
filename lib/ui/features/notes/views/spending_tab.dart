@@ -6,18 +6,18 @@ import 'package:flutter/semantics.dart';
 
 import '../../plan/plan_gate.dart';
 import '../../../core/widgets/steady_dismissible.dart';
+import '../../../../domain/models/bill.dart';
 import '../../../../domain/models/day.dart';
 import '../../../../domain/models/expense.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/bill_actions.dart';
 import '../../../core/widgets/centered_message.dart';
 import '../../../core/widgets/expense_category.dart';
 import '../../../core/widgets/expense_sheet.dart';
 import '../../../core/widgets/paint.dart';
 import '../view_models/spending_view_model.dart';
-import '../view_models/subscriptions_view_model.dart';
-import 'subscriptions_card.dart';
 
 /// A month of spending: the total on a card, the expenses of the day being
 /// looked at, the month as a calendar under them, and the other days below.
@@ -26,14 +26,10 @@ class SpendingTab extends StatefulWidget {
   const SpendingTab({
     super.key,
     required this.viewModel,
-    this.subscriptions,
     this.showsMonthCard = true,
   });
 
   final SpendingViewModel viewModel;
-
-  /// What is paid for again and again; null shows none.
-  final SubscriptionsViewModel? subscriptions;
 
   /// Whether the month's card leads the list; false where the screen shows
   /// it by itself.
@@ -50,6 +46,9 @@ class _SpendingTabState extends State<SpendingTab> {
   /// The category the user tapped for the line being typed, if any.
   ExpenseCategory? _picked;
 
+  /// How often the line being typed comes back, if it does.
+  BillingCycle? _cycle;
+
   SpendingViewModel get viewModel => widget.viewModel;
 
   @override
@@ -64,14 +63,31 @@ class _SpendingTabState extends State<SpendingTab> {
     setState(() => _needsAmount = draft == null);
     if (draft == null || !mayAdd(context)) return;
     final category = _picked ?? draft.category;
+    final cycle = _cycle;
     _input.clear();
-    setState(() => _picked = null);
+    setState(() {
+      _picked = null;
+      _cycle = null;
+    });
+    // Typed while a day's bar is picked, it belongs to that day.
+    final day = viewModel.selectedDay;
     await viewModel.add(
       amount: draft.amount,
       note: draft.note,
       category: category,
-      // Typed while a day's bar is picked, it belongs to that day.
-      day: viewModel.selectedDay,
+      day: day,
+      cycle: cycle,
+    );
+    _tellNext(cycle, day ?? viewModel.today);
+  }
+
+  /// Says when what was just noted is paid next, if it comes back.
+  void _tellNext(BillingCycle? cycle, DateTime firstDay) {
+    if (cycle == null || !mounted) return;
+    showNextPayment(
+      context,
+      Bill(id: 0, name: '', amount: 0, cycle: cycle, firstDay: firstDay),
+      viewModel.today,
     );
   }
 
@@ -91,7 +107,9 @@ class _SpendingTabState extends State<SpendingTab> {
         day: result.day,
         photoPath: result.photoPath,
         minutes: result.minutes,
+        cycle: result.cycle,
       );
+      _tellNext(result.cycle, result.day);
     }
   }
 
@@ -100,6 +118,7 @@ class _SpendingTabState extends State<SpendingTab> {
       context,
       initial: expense,
       today: viewModel.today,
+      cycle: viewModel.billOf(expense)?.cycle,
     );
     switch (result) {
       case SaveExpense():
@@ -113,6 +132,8 @@ class _SpendingTabState extends State<SpendingTab> {
                 minutes: result.minutes,
               )
               .withPhoto(result.photoPath),
+          before: expense,
+          cycle: result.cycle,
         );
       case DeleteExpense():
         await _delete(expense);
@@ -120,8 +141,26 @@ class _SpendingTabState extends State<SpendingTab> {
     }
   }
 
-  /// Deleted at once, with a way back, as in the calendar.
+  /// Deleted at once, with a way back, as in the calendar. One that comes
+  /// back may go alone or with everything still to come.
   Future<void> _delete(Expense expense) async {
+    final bill = viewModel.billOf(expense);
+    if (bill != null) {
+      final which = await askBillDelete(context);
+      if (which == null) return;
+      if (which == BillDelete.all) {
+        await viewModel.delete(expense);
+        if (!mounted) return;
+        return stopBill(
+          context,
+          bills: viewModel.bills!,
+          bill: bill,
+          reload: viewModel.load,
+          onUndo: () => viewModel.restore(expense),
+        );
+      }
+    }
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     final toast = AppToast.of(context);
     await viewModel.delete(expense);
@@ -178,15 +217,27 @@ class _SpendingTabState extends State<SpendingTab> {
                       AppSpacing.lg,
                       AppSpacing.xs,
                     ),
-                    child: Text(
-                      formatMoney(
-                        draft.amount,
-                        l10n.localeName,
-                        currencyOf(context),
-                      ),
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            formatMoney(
+                              draft.amount,
+                              l10n.localeName,
+                              currencyOf(context),
+                            ),
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        if (viewModel.bills != null)
+                          CycleButton(
+                            cycle: _cycle,
+                            onChanged: (cycle) =>
+                                setState(() => _cycle = cycle),
+                          ),
+                      ],
                     ),
                   ),
                   SizedBox(
@@ -345,6 +396,7 @@ class _SpendingTabState extends State<SpendingTab> {
           child: _ExpenseTile(
             key: ValueKey(expense.id),
             expense: expense,
+            repeats: viewModel.billOf(expense) != null,
             onTap: () => _edit(expense),
             onDelete: () => _delete(expense),
           ),
@@ -361,13 +413,6 @@ class _SpendingTabState extends State<SpendingTab> {
               top: widget.showsMonthCard ? AppSpacing.sm + AppSpacing.xs : 0,
             ),
             child: _CategoryStrip(viewModel: viewModel),
-          ),
-        // About now, so not while an earlier month is being read.
-        if (widget.subscriptions case final subscriptions?
-            when viewModel.isCurrentMonth)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: SubscriptionsCard(viewModel: subscriptions),
           ),
         if (viewModel.expenses.isEmpty)
           Padding(
@@ -740,11 +785,15 @@ class _ExpenseTile extends StatelessWidget {
   const _ExpenseTile({
     super.key,
     required this.expense,
+    required this.repeats,
     required this.onTap,
     required this.onDelete,
   });
 
   final Expense expense;
+
+  /// Whether it is a payment of something that comes back.
+  final bool repeats;
   final VoidCallback onTap;
   final VoidCallback onDelete;
 
@@ -764,6 +813,11 @@ class _ExpenseTile extends StatelessWidget {
     return SteadyDismissible(
       key: ValueKey('dismiss-expense-${expense.id}'),
       direction: DismissDirection.endToStart,
+      // One that comes back asks first; the list is rebuilt without it.
+      confirmDismiss: (_) async {
+        if (repeats) onDelete();
+        return !repeats;
+      },
       onDismissed: (_) => onDelete(),
       background: Container(
         alignment: AlignmentDirectional.centerEnd,
@@ -828,6 +882,15 @@ class _ExpenseTile extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(width: AppSpacing.sm),
+                if (repeats) ...[
+                  Icon(
+                    Icons.repeat_rounded,
+                    size: 16,
+                    color: scheme.onSurfaceVariant,
+                    semanticLabel: l10n.billRepeat,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                ],
                 Text(
                   formatMoney(
                     expense.amount,

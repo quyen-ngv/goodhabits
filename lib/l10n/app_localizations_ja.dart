@@ -3180,33 +3180,39 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get subsTitle => 'サブスク';
+  String get billWeekly => '毎週';
 
   @override
-  String get subsAdd => 'サブスクを追加';
+  String get billMonthly => '毎月';
 
   @override
-  String get subsNameHint => 'Netflix、ジム、携帯料金…';
+  String get billYearly => '毎年';
 
   @override
-  String get subsAmountHint => '金額';
+  String get billRepeat => '繰り返し';
 
   @override
-  String get subsWeekly => '毎週';
-
-  @override
-  String get subsMonthly => '毎月';
-
-  @override
-  String get subsYearly => '毎年';
-
-  @override
-  String subsNext(String date) {
-    return '次回：$date';
+  String billPay(String name) {
+    return '$nameを支払う';
   }
 
   @override
-  String subsPerMonth(String amount) {
-    return '$amount / 月';
+  String get billDeleteOne => 'この1件だけ';
+
+  @override
+  String get billStop => '繰り返しをやめる';
+
+  @override
+  String get billStopHint => '今後の支払いとそのToDoもすべて消えます';
+
+  @override
+  String billStopped(String name) {
+    return '$nameの繰り返しを終了しました';
   }
+
+  @override
+  String get muteTitle => 'これらのアプリの通知を止める';
+
+  @override
+  String get muteBody => 'Sociusはどのアプリからの通知かだけを見て、内容は読みません。';
 }

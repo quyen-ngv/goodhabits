@@ -3365,33 +3365,40 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get subsTitle => 'Подписки';
+  String get billWeekly => 'Неделя';
 
   @override
-  String get subsAdd => 'Добавить подписку';
+  String get billMonthly => 'Месяц';
 
   @override
-  String get subsNameHint => 'Netflix, спортзал, связь…';
+  String get billYearly => 'Год';
 
   @override
-  String get subsAmountHint => 'Цена';
+  String get billRepeat => 'Повторять';
 
   @override
-  String get subsWeekly => 'Неделя';
-
-  @override
-  String get subsMonthly => 'Месяц';
-
-  @override
-  String get subsYearly => 'Год';
-
-  @override
-  String subsNext(String date) {
-    return 'Далее: $date';
+  String billPay(String name) {
+    return 'Оплатить: $name';
   }
 
   @override
-  String subsPerMonth(String amount) {
-    return '$amount / мес.';
+  String get billDeleteOne => 'Только этот';
+
+  @override
+  String get billStop => 'Больше не повторять';
+
+  @override
+  String get billStopHint => 'Все будущие платежи и их задачи тоже исчезнут';
+
+  @override
+  String billStopped(String name) {
+    return '$name больше не повторяется';
   }
+
+  @override
+  String get muteTitle => 'Отключить их уведомления';
+
+  @override
+  String get muteBody =>
+      'Socius видит только, от какого приложения уведомление, и не читает его.';
 }

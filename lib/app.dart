@@ -10,7 +10,7 @@ import 'data/repositories/chat_repository.dart';
 import 'data/repositories/notice_repository.dart';
 import 'domain/models/notice.dart';
 import 'data/repositories/quick_entry_repository.dart';
-import 'data/repositories/subscription_repository.dart';
+import 'data/repositories/bill_repository.dart';
 import 'data/repositories/task_repository.dart';
 import 'data/services/reminder_service.dart';
 import 'data/services/surface_service.dart';
@@ -210,10 +210,10 @@ class _CompanionAppState extends State<CompanionApp> {
 
   Future<void> _syncReminders(TaskRepository tasks) async {
     if (!mounted) return;
-    final subscriptions = context.read<SubscriptionRepository>();
+    final bills = context.read<BillRepository>();
     try {
       await tasks.syncReminders();
-      await subscriptions.syncReminders();
+      await bills.sync();
     } on Exception catch (error) {
       debugPrint('Renewing reminders failed: $error');
     }

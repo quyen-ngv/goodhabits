@@ -3298,33 +3298,41 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get subsTitle => 'Abbonamenti';
+  String get billWeekly => 'Settimana';
 
   @override
-  String get subsAdd => 'Aggiungi abbonamento';
+  String get billMonthly => 'Mese';
 
   @override
-  String get subsNameHint => 'Netflix, palestra, telefono…';
+  String get billYearly => 'Anno';
 
   @override
-  String get subsAmountHint => 'Prezzo';
+  String get billRepeat => 'Ripeti';
 
   @override
-  String get subsWeekly => 'Settimana';
-
-  @override
-  String get subsMonthly => 'Mese';
-
-  @override
-  String get subsYearly => 'Anno';
-
-  @override
-  String subsNext(String date) {
-    return 'Prossimo: $date';
+  String billPay(String name) {
+    return 'Paga $name';
   }
 
   @override
-  String subsPerMonth(String amount) {
-    return '$amount / mese';
+  String get billDeleteOne => 'Solo questo';
+
+  @override
+  String get billStop => 'Non ripetere più';
+
+  @override
+  String get billStopHint =>
+      'Spariscono anche i prossimi pagamenti e le loro attività';
+
+  @override
+  String billStopped(String name) {
+    return '$name non si ripete più';
   }
+
+  @override
+  String get muteTitle => 'Silenzia le loro notifiche';
+
+  @override
+  String get muteBody =>
+      'Socius guarda solo da quale app arriva, mai cosa dice.';
 }

@@ -10,7 +10,8 @@ abstract interface class TaskRepository {
 
   /// Adds a task at the end of the list. With [reminderMinutes] (minutes
   /// after midnight) it also gets a daily reminder. A to-do with a
-  /// [dueDate] waits out of sight until that day.
+  /// [dueDate] waits out of sight until that day. [billId] is the bill it is
+  /// a payment of.
   Future<Task> add({
     required String title,
     required TaskKind kind,
@@ -18,6 +19,7 @@ abstract interface class TaskRepository {
     String? icon,
     Schedule schedule,
     DateTime? dueDate,
+    int? billId,
   });
 
   /// The task with [id], or null when it is gone.
@@ -38,6 +40,8 @@ abstract interface class TaskRepository {
   /// Puts the tasks in the order of [taskIds].
   Future<void> reorder(List<int> taskIds);
 
+  /// Ticks the task off or opens it again. The payment of a bill is noted
+  /// as an expense with it, and taken back with it.
   Future<void> setDone({
     required int taskId,
     required DateTime day,

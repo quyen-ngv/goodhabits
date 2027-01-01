@@ -35,7 +35,7 @@ import '../data/repositories/pet_repository.dart';
 import '../data/repositories/quick_entry_repository.dart';
 import '../data/repositories/receipt_repository.dart';
 import '../data/repositories/settings_repository.dart';
-import '../data/repositories/subscription_repository.dart';
+import '../data/repositories/bill_repository.dart';
 import '../data/repositories/shield_content_publisher.dart';
 import '../data/repositories/sqlite_task_repository.dart';
 import '../data/repositories/surface_publisher.dart';
@@ -56,6 +56,7 @@ import '../data/services/surface_service.dart';
 import '../domain/models/notice.dart';
 import '../domain/models/quote.dart';
 import '../l10n/app_localizations.dart';
+import '../ui/core/widgets/bill_actions.dart';
 import '../ui/core/widgets/companion_picture.dart';
 import '../ui/core/widgets/day_scene.dart';
 import '../ui/core/launch_inbox.dart';
@@ -170,18 +171,6 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
       );
     },
   ),
-  Provider<SubscriptionRepository>(
-    create: (context) {
-      final settings = context.read<SettingsRepository>();
-      return SubscriptionRepository(
-        databaseService: context.read<DatabaseService>(),
-        reminderService: context.read<ReminderService>(),
-        text: (amount, daysLeft) =>
-            '${_money(settings, amount)} · '
-            '${eventWhenText(_l10n(settings.localeCode), daysLeft)}',
-      );
-    },
-  ),
   Provider<UserDataRepository>(
     create: (context) => UserDataRepository(
       databaseService: context.read<DatabaseService>(),
@@ -197,6 +186,22 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
     create: (context) => SqliteExpenseRepository(
       databaseService: context.read<DatabaseService>(),
     ),
+  ),
+  Provider<BillRepository>(
+    create: (context) {
+      final settings = context.read<SettingsRepository>();
+      return BillRepository(
+        databaseService: context.read<DatabaseService>(),
+        taskRepository: context.read<TaskRepository>(),
+        expenseRepository: context.read<ExpenseRepository>(),
+        reminderService: context.read<ReminderService>(),
+        taskTitle: (bill) {
+          final l10n = _l10n(settings.localeCode);
+          return '${l10n.billPay(billName(l10n, bill))} · '
+              '${_money(settings, bill.amount)}';
+        },
+      );
+    },
   ),
   Provider<MemoryRepository>(
     create: (context) => SqliteMemoryRepository(
@@ -388,6 +393,7 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
       expenseRepository: context.read<ExpenseRepository>(),
       eventRepository: context.read<EventRepository>(),
       journeyRepository: context.read<JourneyRepository>(),
+      billRepository: context.read<BillRepository>(),
     )..load(),
   ),
   Provider<QuickEntryRepository>(

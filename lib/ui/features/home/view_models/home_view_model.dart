@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../../data/repositories/journey_repository.dart';
+import '../../../../data/repositories/bill_repository.dart';
 import '../../../../data/repositories/event_repository.dart';
 import '../../../../data/repositories/expense_repository.dart';
 import '../../../../data/repositories/garden_repository.dart';
 import '../../../../data/repositories/task_repository.dart';
+import '../../../../domain/models/bill.dart';
 import '../../../../domain/models/companion_mood.dart';
 import '../../../../domain/models/event.dart';
 import '../../../../domain/models/expense.dart';
@@ -20,8 +22,10 @@ class HomeViewModel extends ChangeNotifier {
     required ExpenseRepository expenseRepository,
     EventRepository? eventRepository,
     JourneyRepository? journeyRepository,
+    BillRepository? billRepository,
     DateTime Function() clock = DateTime.now,
   }) : _eventRepository = eventRepository,
+       bills = billRepository,
        _journeyRepository = journeyRepository,
        _taskRepository = taskRepository,
        _gardenRepository = gardenRepository,
@@ -34,6 +38,9 @@ class HomeViewModel extends ChangeNotifier {
   final EventRepository? _eventRepository;
   final JourneyRepository? _journeyRepository;
   final DateTime Function() _clock;
+
+  /// The expenses that come back; null where none can.
+  final BillRepository? bills;
 
   /// How far ahead the scene looks for a day to remember.
   static const _eventDays = 30;
@@ -77,7 +84,7 @@ class HomeViewModel extends ChangeNotifier {
   /// celebrate exactly once per finish.
   int get celebrations => _celebrations;
 
-  Future<void> load() => _run(() async {});
+  Future<void> load() => _run(() async => bills?.sync());
 
   Future<void> add(
     String title,
@@ -186,16 +193,32 @@ class HomeViewModel extends ChangeNotifier {
     required DateTime day,
     String? photoPath,
     int? minutes,
-  }) => _run(
-    () => _expenseRepository.add(
+    BillingCycle? cycle,
+  }) => _run(() async {
+    final bills = this.bills;
+    if (cycle != null && bills != null) {
+      return bills.add(
+        Bill(
+          id: 0,
+          name: note,
+          amount: amount,
+          category: category,
+          cycle: cycle,
+          firstDay: DateTime(day.year, day.month, day.day),
+          minutes: minutes,
+        ),
+        photoPath: photoPath,
+      );
+    }
+    await _expenseRepository.add(
       amount: amount,
       note: note,
       category: category,
       day: day,
       photoPath: photoPath,
       minutes: minutes,
-    ),
-  );
+    );
+  });
 
   Future<void> delete(TodayItem item) =>
       _run(() => _taskRepository.delete(item.task.id));

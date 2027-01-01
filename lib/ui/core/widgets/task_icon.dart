@@ -51,6 +51,8 @@ const taskIcons = <String, (IconData, Color)>{
 (IconData, Color) taskIconFor(String? icon, TaskKind kind) =>
     taskIcons[icon] ??
     switch (kind) {
+      // The to-do of a bill; not one to pick.
+      _ when icon == 'money' => (Icons.payments_rounded, _amber),
       TaskKind.habit => (Icons.autorenew_rounded, _green),
       TaskKind.todo => (Icons.task_alt_rounded, _sky),
     };

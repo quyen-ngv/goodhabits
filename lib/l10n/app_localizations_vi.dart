@@ -3210,33 +3210,40 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get subsTitle => 'Gói đăng ký';
+  String get billWeekly => 'Hằng tuần';
 
   @override
-  String get subsAdd => 'Thêm gói đăng ký';
+  String get billMonthly => 'Hằng tháng';
 
   @override
-  String get subsNameHint => 'Netflix, phòng gym, gói cước…';
+  String get billYearly => 'Hằng năm';
 
   @override
-  String get subsAmountHint => 'Giá tiền';
+  String get billRepeat => 'Lặp lại';
 
   @override
-  String get subsWeekly => 'Hằng tuần';
-
-  @override
-  String get subsMonthly => 'Hằng tháng';
-
-  @override
-  String get subsYearly => 'Hằng năm';
-
-  @override
-  String subsNext(String date) {
-    return 'Kỳ tới: $date';
+  String billPay(String name) {
+    return 'Thanh toán $name';
   }
 
   @override
-  String subsPerMonth(String amount) {
-    return '$amount / tháng';
+  String get billDeleteOne => 'Chỉ khoản này';
+
+  @override
+  String get billStop => 'Dừng lặp lại';
+
+  @override
+  String get billStopHint => 'Xóa luôn các kỳ sau và việc cần làm của chúng';
+
+  @override
+  String billStopped(String name) {
+    return '$name đã dừng lặp lại';
   }
+
+  @override
+  String get muteTitle => 'Chặn thông báo của các app này';
+
+  @override
+  String get muteBody =>
+      'Socius chỉ xem thông báo đến từ app nào, không đọc nội dung.';
 }

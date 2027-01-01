@@ -178,11 +178,7 @@ class _Guarded extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.shield_moon_rounded,
-                size: 18,
-                color: scheme.onPrimary,
-              ),
+              Icon(Icons.shield_moon_rounded, size: 18, color: Colors.white),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
@@ -190,7 +186,7 @@ class _Guarded extends StatelessWidget {
                       ? l10n.appsGuardingNone
                       : l10n.appsGuarding(chosen.length),
                   style: theme.textTheme.titleSmall?.copyWith(
-                    color: scheme.onPrimary,
+                    color: Colors.white,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -207,7 +203,7 @@ class _Guarded extends StatelessWidget {
                 child: Text(
                   l10n.appsGuardingHint,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onPrimary.withValues(alpha: 0.82),
+                    color: Colors.white.withValues(alpha: 0.82),
                     height: 1.35,
                   ),
                 ),

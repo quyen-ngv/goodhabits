@@ -75,6 +75,7 @@ countries you sell in.
 | `USE_EXACT_ALARM` | App content → Exact alarms | Alarm clock is a core function: the user sets alarms that must ring at the exact minute. If Play refuses, switch to `SCHEDULE_EXACT_ALARM` (the code asks for the permission at run time). |
 | `USE_FULL_SCREEN_INTENT` | App content → Full-screen intent | Used only for a ringing alarm the user set. |
 | `PACKAGE_USAGE_STATS` (usage access) | Permissions declaration form | To notice when one of the apps the user chose is opened, so the pause screen can be shown. Read on the device only, never sent. |
+| `BIND_NOTIFICATION_LISTENER_SERVICE` (notification access) | Data safety form and listing | Optional switch. Hides notifications of the apps the user chose while they are blocked. Goes by app and type only; the text is never read, kept or sent. |
 | `SYSTEM_ALERT_WINDOW` | Permissions declaration form | To draw the pause screen over an app the user chose to pause. |
 | Foreground service, `specialUse` | App content → Foreground service types | "Watches for the apps the user asked to pause, to show a pause screen." Needs a short screen recording of: choosing an app, opening it, the pause screen appearing. |
 | Foreground service, `systemExempted` | same | Ringing alarm. |

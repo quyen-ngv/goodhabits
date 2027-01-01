@@ -8,7 +8,7 @@ class DatabaseService {
       _path = path;
 
   static const _fileName = 'companion.db';
-  static const _version = 14;
+  static const _version = 15;
 
   final DatabaseFactory _factory;
   final String? _path;
@@ -228,6 +228,20 @@ class DatabaseService {
           created_at INTEGER NOT NULL
         )
       ''');
+    }
+    if (from < 15) {
+      // They became expenses that come back: `made_until` is the last
+      // payment that has its to-do, and to-dos and expenses name the bill
+      // (and the expense its to-do) they came from.
+      await db.execute(
+        "ALTER TABLE subscriptions ADD COLUMN category TEXT NOT NULL "
+        "DEFAULT 'bills'",
+      );
+      await db.execute('ALTER TABLE subscriptions ADD COLUMN minutes INTEGER');
+      await db.execute('ALTER TABLE subscriptions ADD COLUMN made_until TEXT');
+      await db.execute('ALTER TABLE tasks ADD COLUMN bill_id INTEGER');
+      await db.execute('ALTER TABLE expenses ADD COLUMN bill_id INTEGER');
+      await db.execute('ALTER TABLE expenses ADD COLUMN task_id INTEGER');
     }
   }
 

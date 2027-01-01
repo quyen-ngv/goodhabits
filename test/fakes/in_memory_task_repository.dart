@@ -34,6 +34,7 @@ class InMemoryTaskRepository implements TaskRepository {
     String? icon,
     Schedule schedule = const Schedule(),
     DateTime? dueDate,
+    int? billId,
   }) async {
     final task = Task(
       id: _nextId++,
@@ -44,6 +45,7 @@ class InMemoryTaskRepository implements TaskRepository {
       icon: icon,
       schedule: schedule,
       dueDate: dueDate,
+      billId: billId,
     );
     _tasks.add(task);
     return task;

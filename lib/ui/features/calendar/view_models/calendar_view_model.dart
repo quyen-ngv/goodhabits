@@ -1,13 +1,16 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../data/repositories/bill_repository.dart';
 import '../../../../data/repositories/event_repository.dart';
 import '../../../../data/repositories/expense_repository.dart';
 import '../../../../data/repositories/focus_repository.dart';
 import '../../../../data/repositories/note_repository.dart';
 import '../../../../data/repositories/task_repository.dart';
+import '../../../../domain/models/bill.dart';
 import '../../../../domain/models/day.dart';
 import '../../../../domain/models/event.dart';
 import '../../../../domain/models/expense.dart';
+import '../../../../domain/models/task.dart';
 
 /// What the app knows about one day: what was finished, spent, written
 /// down and focused on.
@@ -19,11 +22,15 @@ class DayJournal {
     this.notes = const [],
     this.focusMinutes = 0,
     this.todos = const [],
+    this.bills = const [],
   });
 
-  /// The to-dos that are for that day, done or not.
-  /// [minutes] is the time one is set for, as minutes after midnight.
-  final List<({String title, bool isDone, int? minutes})> todos;
+  /// What is still to do: for today everything left on its list, for any
+  /// other day the to-dos that are for that day.
+  final List<TodayItem> todos;
+
+  /// The bills paid on that day that are too far ahead to have a to-do.
+  final List<Bill> bills;
 
   /// Titles of the items finished that day.
   final List<String> done;
@@ -36,6 +43,7 @@ class DayJournal {
   bool get isEmpty =>
       done.isEmpty &&
       todos.isEmpty &&
+      bills.isEmpty &&
       spent == 0 &&
       notes.isEmpty &&
       focusMinutes == 0;
@@ -50,12 +58,14 @@ class CalendarViewModel extends ChangeNotifier {
     required ExpenseRepository expenseRepository,
     required NoteRepository noteRepository,
     required FocusRepository focusRepository,
+    BillRepository? billRepository,
     DateTime Function() clock = DateTime.now,
   }) : _eventRepository = eventRepository,
        _taskRepository = taskRepository,
        _expenseRepository = expenseRepository,
        _noteRepository = noteRepository,
        _focusRepository = focusRepository,
+       bills = billRepository,
        _clock = clock {
     final now = clock();
     _selected = DateTime(now.year, now.month, now.day);
@@ -72,6 +82,9 @@ class CalendarViewModel extends ChangeNotifier {
   final NoteRepository _noteRepository;
   final FocusRepository _focusRepository;
   final DateTime Function() _clock;
+
+  /// The expenses that come back; null where none can.
+  final BillRepository? bills;
 
   late DateTime _month;
   late DateTime _selected;
@@ -91,7 +104,7 @@ class CalendarViewModel extends ChangeNotifier {
   /// The days of the month on show that have something to remember.
   Set<int> get eventDays => _eventDays;
 
-  /// The days of the month on show that an open to-do is for.
+  /// The days of the month on show that an open to-do or a bill is for.
   Set<int> get todoDays => _todoDays;
 
   /// What is to remember on the day picked.
@@ -142,9 +155,27 @@ class CalendarViewModel extends ChangeNotifier {
   Future<void> delete(LifeEvent event) =>
       _run(() => _eventRepository.delete(event.id));
 
+  /// Ticks [item] off; it counts for today, whichever day is on show.
+  Future<void> finish(TodayItem item) => _run(
+    () => _taskRepository.setDone(
+      taskId: item.task.id,
+      day: _clock(),
+      done: true,
+    ),
+  );
+
+  Future<void> deleteTask(Task task) =>
+      _run(() => _taskRepository.delete(task.id));
+
+  /// Takes back the last [deleteTask].
+  Future<void> restoreTask(Task task) =>
+      _run(() => _taskRepository.restore(task.id));
+
   Future<void> _run(Future<void> Function() change) async {
     try {
       await change();
+      await this.bills?.sync();
+      final bills = await this.bills?.all() ?? const <Bill>[];
       _events = await _eventRepository.all();
       final lastDay = DateTime(_month.year, _month.month + 1, 0).day;
       _eventDays = {
@@ -155,19 +186,28 @@ class CalendarViewModel extends ChangeNotifier {
             day,
       };
       final monthEnd = DateTime(_month.year, _month.month, lastDay);
+      final now = _clock();
+      // Asked as of today for a month gone by: what was finished after it
+      // is not open any more.
+      final asOf = monthEnd.isBefore(now) ? now : monthEnd;
       _todoDays = {
-        for (final item in await _taskRepository.itemsFor(monthEnd))
+        for (final item in await _taskRepository.itemsFor(asOf))
           if (item.task.dueDate case final due?
               when !item.isDone &&
                   due.year == _month.year &&
                   due.month == _month.month)
             due.day,
+        for (var day = 1; day <= lastDay; day++)
+          if (bills.any(
+            (bill) => bill.isAheadOn(DateTime(_month.year, _month.month, day)),
+          ))
+            day,
       };
       _upcoming = (await _eventRepository.upcoming(
         _clock(),
         within: _upcomingDays,
       )).take(_maxUpcoming).toList();
-      _journal = await _journalOf(_selected);
+      _journal = await _journalOf(_selected, bills);
       _hasError = false;
     } on Exception catch (error, stackTrace) {
       debugPrint('CalendarViewModel failed: $error\n$stackTrace');
@@ -176,18 +216,25 @@ class CalendarViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<DayJournal> _journalOf(DateTime day) async {
+  Future<DayJournal> _journalOf(DateTime day, List<Bill> bills) async {
+    final now = _clock();
+    final daysAhead = daysBetween(now, day);
     final todos = [
-      for (final item in await _taskRepository.itemsFor(day))
-        if (item.task.isFor(day))
-          (
-            title: item.task.title,
-            isDone: item.isDone,
-            minutes: item.task.reminderMinutes,
-          ),
+      for (final item in await _taskRepository.itemsFor(
+        daysAhead < 0 ? now : day,
+      ))
+        if (!item.isDone && (daysAhead == 0 || item.task.isFor(day))) item,
     ];
     // A day still to come has nothing to look back on.
-    if (daysBetween(_clock(), day) > 0) return DayJournal(todos: todos);
+    if (daysAhead > 0) {
+      return DayJournal(
+        todos: todos,
+        bills: [
+          for (final bill in bills)
+            if (bill.isAheadOn(day)) bill,
+        ],
+      );
+    }
     final key = dayKey(day);
     final focus = await _focusRepository.totalsFor(day);
     return DayJournal(

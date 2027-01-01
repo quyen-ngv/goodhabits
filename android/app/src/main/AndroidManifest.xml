@@ -207,6 +207,17 @@
                 android:value="Pauses the user in front of apps they chose to use less"/>
         </service>
 
+        <!-- Takes away the notifications of the apps the user chose to keep
+             shut. It goes by the app alone and never reads what they say. -->
+        <service
+            android:name=".MuteService"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService"/>
+            </intent-filter>
+        </service>
+
         <!-- An alarm set on an item: rings until the puzzles are solved, and
              is set again after the phone restarts. -->
         <service

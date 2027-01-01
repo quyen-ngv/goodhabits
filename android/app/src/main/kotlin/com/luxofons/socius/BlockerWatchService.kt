@@ -116,11 +116,8 @@ class BlockerWatchService : Service() {
     }
 
     private fun evaluate(pkg: String) {
-        if (BlockerStore.isSuspended(this)) return
-        if (pkg !in BlockerStore.blocked(this)) return
         val now = System.currentTimeMillis()
-        if (BlockerStore.isPaused(this, now)) return
-        if (!BlockerStore.hasPass(this, pkg, now)) intercept(pkg, now)
+        if (BlockerStore.isShut(this, pkg, now)) intercept(pkg, now)
     }
 
     private fun intercept(pkg: String, now: Long) {

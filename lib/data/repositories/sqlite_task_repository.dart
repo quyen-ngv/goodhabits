@@ -32,6 +32,7 @@ class SqliteTaskRepository implements TaskRepository {
     'alarm_mission',
     'alarm_code',
     'due_day',
+    'bill_id',
   ];
 
   /// Reminders of dated to-dos share the events' numbers, far above any
@@ -98,6 +99,7 @@ class SqliteTaskRepository implements TaskRepository {
     String? icon,
     Schedule schedule = const Schedule(),
     DateTime? dueDate,
+    int? billId,
   }) async {
     final db = await _databaseService.database;
     final due = kind == TaskKind.todo ? dueDate : null;
@@ -113,6 +115,7 @@ class SqliteTaskRepository implements TaskRepository {
       'icon': icon,
       ..._scheduleRow(schedule),
       'due_day': due == null ? null : dayKey(due),
+      'bill_id': billId,
       'sort_order': (last.single['n']! as int) + 1,
     });
     final task = Task(
@@ -124,6 +127,7 @@ class SqliteTaskRepository implements TaskRepository {
       icon: icon,
       schedule: schedule,
       dueDate: due,
+      billId: billId,
     );
     await _scheduleReminder(task);
     return task;
@@ -233,6 +237,7 @@ class SqliteTaskRepository implements TaskRepository {
             icon: edited.icon,
             schedule: edited.schedule,
             dueDate: edited.dueDate,
+            billId: edited.billId,
           )
         : edited;
     await db.update(
@@ -302,6 +307,9 @@ class SqliteTaskRepository implements TaskRepository {
     if (rows.isEmpty) return;
     final task = _toTask(rows.single);
     if (task.kind != TaskKind.todo) return;
+    if (task.billId case final billId?) {
+      await _notePayment(db, task, billId, day: key, done: done);
+    }
     if (done) {
       // The question "are you up?" that its alarm left behind still comes.
       await _cancelReminder(taskId, keepsCheck: true);
@@ -309,6 +317,48 @@ class SqliteTaskRepository implements TaskRepository {
       await _scheduleReminder(task);
     }
   }
+
+  /// Notes the bill [billId] as paid on [day], once however often [task]
+  /// is ticked, or takes that back.
+  Future<void> _notePayment(
+    Database db,
+    Task task,
+    int billId, {
+    required String day,
+    required bool done,
+  }) => db.transaction((transaction) async {
+    final bills = await transaction.query(
+      'subscriptions',
+      where: 'id = ?',
+      whereArgs: [billId],
+    );
+    // Of a bill that was stopped, what was paid stays paid.
+    if (bills.isEmpty) return;
+    if (!done) {
+      await transaction.delete(
+        'expenses',
+        where: 'task_id = ?',
+        whereArgs: [task.id],
+      );
+      return;
+    }
+    final noted = await transaction.query(
+      'expenses',
+      columns: ['id'],
+      where: 'task_id = ?',
+      whereArgs: [task.id],
+    );
+    if (noted.isNotEmpty) return;
+    await transaction.insert('expenses', {
+      'amount': bills.single['amount'],
+      'note': bills.single['name'],
+      'category': bills.single['category'],
+      'day': day,
+      'created_at': _clock().millisecondsSinceEpoch,
+      'bill_id': billId,
+      'task_id': task.id,
+    });
+  });
 
   @override
   Future<void> delete(int taskId) async {
@@ -418,6 +468,7 @@ class SqliteTaskRepository implements TaskRepository {
       final String key when key.isNotEmpty => DateTime.tryParse(key),
       _ => null,
     },
+    billId: row['bill_id'] as int?,
   );
 
   Map<String, Object?> _scheduleRow(Schedule schedule) => {

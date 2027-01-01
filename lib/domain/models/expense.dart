@@ -15,6 +15,8 @@ class Expense {
     required this.createdAt,
     this.photoPath,
     this.minutes,
+    this.billId,
+    this.taskId,
   });
 
   final int id;
@@ -35,6 +37,12 @@ class Expense {
   /// user set one.
   final int? minutes;
 
+  /// The bill it is a payment of, if it comes back.
+  final int? billId;
+
+  /// The to-do that noted it when it was ticked off.
+  final int? taskId;
+
   /// The time of day to show: the one the user set, else when it was noted.
   int get timeMinutes => minutes ?? createdAt.hour * 60 + createdAt.minute;
 
@@ -48,6 +56,22 @@ class Expense {
     createdAt: createdAt,
     photoPath: photoPath,
     minutes: minutes,
+    billId: billId,
+    taskId: taskId,
+  );
+
+  /// The same expense as a payment of the bill [billId].
+  Expense withBill(int billId) => Expense(
+    id: id,
+    amount: amount,
+    note: note,
+    category: category,
+    day: day,
+    createdAt: createdAt,
+    photoPath: photoPath,
+    minutes: minutes,
+    billId: billId,
+    taskId: taskId,
   );
 
   Expense edited({
@@ -65,6 +89,8 @@ class Expense {
     createdAt: createdAt,
     photoPath: photoPath,
     minutes: minutes ?? this.minutes,
+    billId: billId,
+    taskId: taskId,
   );
 }
 

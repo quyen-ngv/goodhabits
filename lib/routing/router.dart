@@ -11,7 +11,7 @@ import '../ui/features/notices/views/notices_screen.dart';
 import '../data/repositories/penalty_repository.dart';
 import '../data/repositories/event_repository.dart';
 import '../data/repositories/expense_repository.dart';
-import '../data/repositories/subscription_repository.dart';
+import '../data/repositories/bill_repository.dart';
 import '../data/repositories/focus_repository.dart';
 import '../data/repositories/garden_repository.dart';
 import '../data/repositories/journey_repository.dart';
@@ -48,7 +48,6 @@ import '../ui/features/home/view_models/home_view_model.dart';
 import '../ui/features/home/views/home_screen.dart';
 import '../ui/features/memory/memories_sheet.dart';
 import '../ui/features/notes/view_models/spending_view_model.dart';
-import '../ui/features/notes/view_models/subscriptions_view_model.dart';
 import '../ui/features/notes/view_models/wallet_view_model.dart';
 import '../ui/features/notes/views/notes_screen.dart';
 import '../ui/features/onboarding/views/onboarding_screen.dart';
@@ -194,6 +193,7 @@ GoRouter createRouter(
             expenseRepository: context.read<ExpenseRepository>(),
             noteRepository: context.read<NoteRepository>(),
             focusRepository: context.read<FocusRepository>(),
+            billRepository: context.read<BillRepository>(),
           )..load(),
           builder: (context, viewModel) {
             final settings = context.read<SettingsViewModel>();
@@ -228,28 +228,21 @@ GoRouter createRouter(
         builder: (context, state) => _Scoped<SpendingViewModel>(
           create: (context) => SpendingViewModel(
             expenseRepository: context.read<ExpenseRepository>(),
+            billRepository: context.read<BillRepository>(),
           )..load(),
-          builder: (context, spending) => _Scoped<SubscriptionsViewModel>(
-            create: (context) => SubscriptionsViewModel(
-              repository: context.read<SubscriptionRepository>(),
+          builder: (context, spending) => _Scoped<WalletViewModel>(
+            create: (context) => WalletViewModel(
+              walletRepository: context.read<WalletRepository>(),
+              photoPickerService: context.read<PhotoPickerService>(),
             )..load(),
-            builder: (context, subscriptions) => _Scoped<WalletViewModel>(
-              create: (context) => WalletViewModel(
-                walletRepository: context.read<WalletRepository>(),
-                photoPickerService: context.read<PhotoPickerService>(),
-              )..load(),
-              builder: (context, wallet) => WalletScreen(
-                spending: spending,
-                subscriptions: subscriptions,
-                wallet: wallet,
-                unlock: () => context.read<DeviceAuthService>().authenticate(
-                  AppLocalizations.of(context).walletUnlockTitle,
-                ),
-                setPrivate: context.read<DeviceAuthService>().setScreenPrivate,
-                initialTab: state.uri.queryParameters['tab'] == 'papers'
-                    ? 1
-                    : 0,
+            builder: (context, wallet) => WalletScreen(
+              spending: spending,
+              wallet: wallet,
+              unlock: () => context.read<DeviceAuthService>().authenticate(
+                AppLocalizations.of(context).walletUnlockTitle,
               ),
+              setPrivate: context.read<DeviceAuthService>().setScreenPrivate,
+              initialTab: state.uri.queryParameters['tab'] == 'papers' ? 1 : 0,
             ),
           ),
         ),

@@ -3168,33 +3168,39 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get subsTitle => '구독';
+  String get billWeekly => '매주';
 
   @override
-  String get subsAdd => '구독 추가';
+  String get billMonthly => '매월';
 
   @override
-  String get subsNameHint => '넷플릭스, 헬스장, 휴대폰 요금…';
+  String get billYearly => '매년';
 
   @override
-  String get subsAmountHint => '금액';
+  String get billRepeat => '반복';
 
   @override
-  String get subsWeekly => '매주';
-
-  @override
-  String get subsMonthly => '매월';
-
-  @override
-  String get subsYearly => '매년';
-
-  @override
-  String subsNext(String date) {
-    return '다음: $date';
+  String billPay(String name) {
+    return '$name 결제하기';
   }
 
   @override
-  String subsPerMonth(String amount) {
-    return '$amount / 월';
+  String get billDeleteOne => '이것만';
+
+  @override
+  String get billStop => '반복 중지';
+
+  @override
+  String get billStopHint => '앞으로의 결제와 할 일도 함께 삭제돼요';
+
+  @override
+  String billStopped(String name) {
+    return '$name 반복을 중지했어요';
   }
+
+  @override
+  String get muteTitle => '이 앱들의 알림 끄기';
+
+  @override
+  String get muteBody => 'Socius는 어느 앱의 알림인지만 보고 내용은 읽지 않아요.';
 }

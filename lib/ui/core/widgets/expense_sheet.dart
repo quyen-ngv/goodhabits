@@ -7,9 +7,11 @@ import 'package:provider/provider.dart';
 import '../../../data/repositories/receipt_repository.dart';
 import '../../../data/services/assistant_service.dart';
 import '../../../data/services/photo_picker_service.dart';
+import '../../../domain/models/bill.dart';
 import '../../../domain/models/expense.dart';
 import '../../../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
+import 'bill_actions.dart';
 import 'expense_category.dart';
 import 'mic_button.dart';
 import 'photo_view.dart';
@@ -27,6 +29,7 @@ class SaveExpense extends ExpenseSheetResult {
     required this.day,
     this.photoPath,
     this.minutes,
+    this.cycle,
   });
 
   final double amount;
@@ -39,6 +42,9 @@ class SaveExpense extends ExpenseSheetResult {
 
   /// The time of day in minutes after midnight, when the user set one.
   final int? minutes;
+
+  /// How often it comes back; null for once.
+  final BillingCycle? cycle;
 }
 
 class DeleteExpense extends ExpenseSheetResult {
@@ -47,12 +53,15 @@ class DeleteExpense extends ExpenseSheetResult {
 
 /// Opens the sheet that notes a new expense or changes [initial], with
 /// the camera and the bill reader of this app wired in. With [scansFirst]
-/// it starts by asking for a photo of the bill.
+/// it starts by asking for a photo of the bill. [cycle] is how often
+/// [initial] comes back, and [isAhead] says it is a payment not made yet.
 Future<ExpenseSheetResult?> showExpenseSheet(
   BuildContext context, {
   Expense? initial,
   required DateTime today,
   bool scansFirst = false,
+  BillingCycle? cycle,
+  bool isAhead = false,
 }) {
   T? find<T>() {
     try {
@@ -74,6 +83,8 @@ Future<ExpenseSheetResult?> showExpenseSheet(
       pickPhoto: picker?.pick,
       receipts: receipts,
       scansFirst: scansFirst,
+      cycle: cycle,
+      isAhead: isAhead,
     ),
   );
 }
@@ -90,6 +101,8 @@ class ExpenseSheet extends StatefulWidget {
     this.pickPhoto,
     this.receipts,
     this.scansFirst = false,
+    this.cycle,
+    this.isAhead = false,
   });
 
   final Expense? initial;
@@ -101,6 +114,11 @@ class ExpenseSheet extends StatefulWidget {
   /// Reads bills; without it the sheet cannot scan.
   final ReceiptRepository? receipts;
   final bool scansFirst;
+  final BillingCycle? cycle;
+
+  /// Whether [initial] is still to be paid: it may move to a later day, and
+  /// there is no photo of it yet.
+  final bool isAhead;
 
   @override
   State<ExpenseSheet> createState() => _ExpenseSheetState();
@@ -129,6 +147,7 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
   /// The time of day the user set; null keeps the one it has, which for a
   /// new expense is the moment it is saved.
   int? _minutes;
+  late BillingCycle? _cycle = widget.cycle;
   bool _isScanning = false;
 
   /// What went wrong with the last scan, in words.
@@ -182,9 +201,21 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
         day: _day,
         photoPath: _photoPath,
         minutes: _minutes,
+        cycle: _cycle,
       ),
     );
   }
+
+  /// The last day that can be picked: money is noted once it is spent, and
+  /// only what comes back can start later.
+  DateTime get _lastDay => _cycle != null && (_isNew || widget.isAhead)
+      ? DateTime(widget.today.year + 5, 12, 31)
+      : widget.today;
+
+  void _setCycle(BillingCycle? cycle) => setState(() {
+    _cycle = cycle;
+    if (_day.isAfter(_lastDay)) _day = widget.today;
+  });
 
   /// The time of day on show, in minutes after midnight.
   int get _shownMinutes {
@@ -210,7 +241,7 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
       context: context,
       initialDate: _day,
       firstDate: DateTime(widget.today.year - 5),
-      lastDate: widget.today,
+      lastDate: _lastDay,
     );
     if (picked != null) setState(() => _day = picked);
   }
@@ -494,7 +525,8 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
                           ),
                         ),
                       ),
-                      if (widget.pickPhoto != null) ...[
+                      CycleButton(cycle: _cycle, onChanged: _setCycle),
+                      if (widget.pickPhoto != null && !widget.isAhead) ...[
                         TextButton.icon(
                           onPressed: _isScanning
                               ? null

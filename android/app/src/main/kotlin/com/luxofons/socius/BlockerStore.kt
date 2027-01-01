@@ -18,6 +18,7 @@ object BlockerStore {
     private const val KEY_GRANTED_PREFIX = "granted_at_"
     private const val KEY_WINDOWS = "windows"
     private const val KEY_PAUSED = "paused_until"
+    private const val KEY_MUTING = "muting"
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -101,6 +102,18 @@ object BlockerStore {
         if (passUntil(context, pkg) <= now || now < focusUntil(context)) return false
         val began = windowBegan(context, now) ?: return true
         return prefs(context).getLong(KEY_GRANTED_PREFIX + pkg, 0L) >= began
+    }
+
+    /** Whether [pkg] is kept shut at [now]: chosen, and nothing lets it open. */
+    fun isShut(context: Context, pkg: String, now: Long): Boolean =
+        !isSuspended(context) && pkg in blocked(context) &&
+            !isPaused(context, now) && !hasPass(context, pkg, now)
+
+    /** Whether the notifications of the apps kept shut are taken away. */
+    fun isMuting(context: Context): Boolean = prefs(context).getBoolean(KEY_MUTING, false)
+
+    fun setMuting(context: Context, muting: Boolean) {
+        prefs(context).edit().putBoolean(KEY_MUTING, muting).apply()
     }
 
     /** When the newest of the quiet hours running at [now] began, or null. */

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:companion/data/repositories/chat_repository.dart';
+import 'package:companion/data/repositories/bill_repository.dart';
 import 'package:companion/data/repositories/expense_repository.dart';
 import 'package:companion/data/repositories/garden_repository.dart';
 import 'package:companion/data/repositories/memory_repository.dart';
@@ -15,6 +16,7 @@ import 'package:companion/data/services/reminder_service.dart';
 import 'package:companion/domain/models/block_window.dart';
 import 'package:companion/domain/models/blocking.dart';
 import 'package:companion/domain/models/day.dart';
+import 'package:companion/domain/models/bill.dart';
 import 'package:companion/domain/models/expense.dart';
 import 'package:companion/domain/models/memory.dart';
 import 'package:companion/domain/models/note.dart';
@@ -125,6 +127,15 @@ class FakeBlockerService with NoSystemShield {
   @override
   Future<void> setWindows(List<BlockWindow> windows) async =>
       this.windows = windows;
+
+  /// Null hides the switch, as where the system does it by itself.
+  bool? muting;
+
+  @override
+  Future<bool?> isMuting() async => muting;
+
+  @override
+  Future<void> setMuting(bool isMuting) async => muting = isMuting;
 
   /// Until when blocking was last switched off.
   DateTime? pausedUntil;
@@ -293,10 +304,14 @@ class InMemoryExpenseRepository implements ExpenseRepository {
     required DateTime day,
     String? photoPath,
     int? minutes,
+    int? billId,
+    int? taskId,
   }) async {
     final expense = Expense(
       photoPath: photoPath,
       minutes: minutes,
+      billId: billId,
+      taskId: taskId,
       id: _nextId++,
       amount: amount,
       note: note,
@@ -316,6 +331,56 @@ class InMemoryExpenseRepository implements ExpenseRepository {
   @override
   Future<void> delete(int expenseId) async =>
       _expenses.removeWhere((expense) => expense.id == expenseId);
+}
+
+/// Bills without their to-dos and expenses, which the tests of the real
+/// repository cover.
+class InMemoryBillRepository implements BillRepository {
+  final saved = <Bill>[];
+  Bill? _stopped;
+
+  @override
+  Future<List<Bill>> all() async => [...saved];
+
+  @override
+  Future<Bill?> find(int id) async =>
+      saved.where((bill) => bill.id == id).firstOrNull;
+
+  @override
+  Future<void> add(Bill bill, {String? photoPath}) async => saved.add(
+    Bill(
+      id: saved.length + 1,
+      name: bill.name,
+      amount: bill.amount,
+      cycle: bill.cycle,
+      firstDay: bill.firstDay,
+      category: bill.category,
+      minutes: bill.minutes,
+    ),
+  );
+
+  @override
+  Future<void> update(Bill bill, {int? movedTaskId}) async =>
+      saved[saved.indexWhere((old) => old.id == bill.id)] = bill;
+
+  @override
+  Future<void> follow(
+    Expense before,
+    Expense after,
+    BillingCycle? cycle,
+  ) async {}
+
+  @override
+  Future<void> stop(int id) async {
+    _stopped = await find(id);
+    saved.removeWhere((bill) => bill.id == id);
+  }
+
+  @override
+  Future<void> resume(int id) async => saved.add(_stopped!);
+
+  @override
+  Future<void> sync() async {}
 }
 
 /// Keeps wallet photos as rows only; no file is copied.

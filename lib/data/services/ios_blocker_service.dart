@@ -41,6 +41,13 @@ class IosBlockerService implements BlockerService {
     {'until': until?.millisecondsSinceEpoch ?? 0},
   );
 
+  /// An app behind the shield sends nothing: Screen Time sees to it.
+  @override
+  Future<bool?> isMuting() async => null;
+
+  @override
+  Future<void> setMuting(bool isMuting) async {}
+
   @override
   Future<bool> isEnabled() async =>
       await _channel.invokeMethod<bool>('isAuthorized') ?? false;

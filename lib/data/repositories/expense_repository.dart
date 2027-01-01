@@ -13,7 +13,8 @@ abstract interface class ExpenseRepository {
 
   Future<Expense?> find(int expenseId);
 
-  /// [photoPath] is a photo of the bill to keep a copy of.
+  /// [photoPath] is a photo of the bill to keep a copy of. [billId] and
+  /// [taskId] name what it is a payment of.
   Future<Expense> add({
     required double amount,
     required String note,
@@ -21,6 +22,8 @@ abstract interface class ExpenseRepository {
     required DateTime day,
     String? photoPath,
     int? minutes,
+    int? billId,
+    int? taskId,
   });
 
   /// Saves [expense] as it is now. A photo it no longer has is deleted,
@@ -49,6 +52,8 @@ class SqliteExpenseRepository implements ExpenseRepository {
     'created_at',
     'photo',
     'minutes',
+    'bill_id',
+    'task_id',
   ];
 
   final DatabaseService _databaseService;
@@ -116,6 +121,8 @@ class SqliteExpenseRepository implements ExpenseRepository {
     required DateTime day,
     String? photoPath,
     int? minutes,
+    int? billId,
+    int? taskId,
   }) async {
     final db = await _databaseService.database;
     final createdAt = _clock();
@@ -128,6 +135,8 @@ class SqliteExpenseRepository implements ExpenseRepository {
       'day': dayKey(day),
       'created_at': createdAt.millisecondsSinceEpoch,
       'minutes': minutes,
+      'bill_id': billId,
+      'task_id': taskId,
     });
     return Expense(
       id: id,
@@ -138,6 +147,8 @@ class SqliteExpenseRepository implements ExpenseRepository {
       createdAt: createdAt,
       photoPath: photo == null ? null : p.join(await _directory(), photo),
       minutes: minutes,
+      billId: billId,
+      taskId: taskId,
     );
   }
 
@@ -163,6 +174,7 @@ class SqliteExpenseRepository implements ExpenseRepository {
         'category': expense.category.name,
         'day': dayKey(expense.day),
         'minutes': expense.minutes,
+        'bill_id': expense.billId,
       },
       where: 'id = ?',
       whereArgs: [expense.id],
@@ -201,5 +213,7 @@ class SqliteExpenseRepository implements ExpenseRepository {
           _ => null,
         },
         minutes: row['minutes'] as int?,
+        billId: row['bill_id'] as int?,
+        taskId: row['task_id'] as int?,
       );
 }

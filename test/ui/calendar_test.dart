@@ -187,7 +187,7 @@ void main() {
       expect(calendar.journal.todos, isEmpty);
 
       await calendar.select(DateTime(2026, 3, 25));
-      expect(calendar.journal.todos.single.title, 'Pay rent');
+      expect(calendar.journal.todos.single.task.title, 'Pay rent');
       expect(calendar.journal.done, isEmpty);
       expect(calendar.journal.focusMinutes, 0);
     });

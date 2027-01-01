@@ -16,6 +16,7 @@ class Task {
     this.icon,
     this.schedule = const Schedule(),
     this.dueDate,
+    this.billId,
   });
 
   final int id;
@@ -36,6 +37,9 @@ class Task {
   /// The day a to-do is for, or null for one that is simply open. It stays
   /// out of the list until that day and shows on it in the calendar.
   final DateTime? dueDate;
+
+  /// The bill this to-do is a payment of. Ticking it off notes the expense.
+  final int? billId;
 
   /// Whether the phone rings at [reminderMinutes] until puzzles are solved.
   bool get isAlarm => schedule.isAlarm && reminderMinutes != null;
@@ -72,6 +76,7 @@ class Task {
     icon: icon,
     schedule: schedule,
     dueDate: dueDate,
+    billId: billId,
   );
 
   /// The same task with what the user can edit replaced. Without
@@ -92,6 +97,7 @@ class Task {
     schedule: schedule ?? this.schedule,
     // A habit has no day of its own.
     dueDate: kind == TaskKind.todo ? dueDate : null,
+    billId: billId,
   );
 }
 

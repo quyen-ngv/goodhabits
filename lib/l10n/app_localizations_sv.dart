@@ -3289,33 +3289,41 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get subsTitle => 'Prenumerationer';
+  String get billWeekly => 'Varje vecka';
 
   @override
-  String get subsAdd => 'Lägg till prenumeration';
+  String get billMonthly => 'Varje månad';
 
   @override
-  String get subsNameHint => 'Netflix, gym, mobil…';
+  String get billYearly => 'Varje år';
 
   @override
-  String get subsAmountHint => 'Pris';
+  String get billRepeat => 'Upprepa';
 
   @override
-  String get subsWeekly => 'Varje vecka';
-
-  @override
-  String get subsMonthly => 'Varje månad';
-
-  @override
-  String get subsYearly => 'Varje år';
-
-  @override
-  String subsNext(String date) {
-    return 'Nästa: $date';
+  String billPay(String name) {
+    return 'Betala $name';
   }
 
   @override
-  String subsPerMonth(String amount) {
-    return '$amount / månad';
+  String get billDeleteOne => 'Bara den här';
+
+  @override
+  String get billStop => 'Sluta upprepa';
+
+  @override
+  String get billStopHint =>
+      'Alla kommande betalningar och deras uppgifter försvinner också';
+
+  @override
+  String billStopped(String name) {
+    return '$name upprepas inte längre';
   }
+
+  @override
+  String get muteTitle => 'Tysta deras aviseringar';
+
+  @override
+  String get muteBody =>
+      'Socius ser bara vilken app en avisering kommer från, aldrig vad den säger.';
 }

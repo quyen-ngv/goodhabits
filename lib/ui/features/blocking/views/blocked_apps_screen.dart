@@ -42,6 +42,22 @@ class BlockedAppsScreen extends StatelessWidget {
             if (viewModel.isSupported && !viewModel.isLoading) ...[
               if (viewModel.hasChosen) ...[
                 BreakSection(viewModel: viewModel),
+                if (viewModel.isMuting case final isMuting?) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Material(
+                    color: Theme.of(context).colorScheme.surfaceContainer,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    clipBehavior: Clip.antiAlias,
+                    child: SwitchListTile(
+                      key: const ValueKey('mute-notifications'),
+                      secondary: const Icon(Icons.notifications_off_rounded),
+                      title: Text(l10n.muteTitle),
+                      subtitle: Text(l10n.muteBody),
+                      value: isMuting,
+                      onChanged: viewModel.setMuting,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.lg),
               ],
               QuietHoursSection(viewModel: viewModel),

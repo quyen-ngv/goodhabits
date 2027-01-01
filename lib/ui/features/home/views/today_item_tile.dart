@@ -62,7 +62,12 @@ class _TodayItemTileState extends State<TodayItemTile> {
       // To the left deletes, with a way back; to the right opens the item to
       // change it and leaves it where it is.
       confirmDismiss: (direction) async {
-        if (direction == DismissDirection.endToStart) return true;
+        if (direction == DismissDirection.endToStart) {
+          if (item.task.billId == null) return true;
+          // It asks first; the list is rebuilt without the row if it goes.
+          widget.onDelete();
+          return false;
+        }
         widget.onEdit();
         return false;
       },
