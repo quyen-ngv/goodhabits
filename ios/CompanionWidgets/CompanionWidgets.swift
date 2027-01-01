@@ -13,10 +13,6 @@ struct CompanionWidgets: WidgetBundle {
     PassLiveActivity()
     DayLiveActivity()
     FocusLiveActivity()
-    SpendWidget()
-    if #available(iOS 17.0, *) {
-      QuickWidget()
-    }
     if #available(iOS 18.0, *) {
       ExpenseControl()
       TodoControl()
@@ -83,9 +79,9 @@ struct CompanionWidget: Widget {
       CompanionWidgetView(entry: entry)
     }
     .configurationDisplayName("Socius")
-    .description("Today, with your companion.")
+    .description(SurfaceStore.label("social", "Social media today"))
     .supportedFamilies([
-      .systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryCircular,
+      .systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular,
     ])
     .contentMarginsDisabled()
   }
@@ -96,17 +92,19 @@ struct CompanionWidgetView: View {
   let entry: CompanionEntry
 
   var body: some View {
+    let numbers = GuardNumbers(at: entry.date)
     switch family {
     case .systemMedium:
-      MediumView(entry: entry).widgetBackground(Scenery(date: entry.date))
-    case .systemLarge:
-      LargeView(entry: entry).widgetBackground(Scenery(date: entry.date))
+      MediumView(numbers: numbers, image: entry.image)
+        .widgetBackground(DimmedScenery(date: entry.date))
     case .accessoryRectangular:
-      RectangularView(snapshot: entry.snapshot).widgetBackground(Color.clear)
+      RectangularView(numbers: numbers).widgetBackground(Color.clear)
     case .accessoryCircular:
-      CircularView(snapshot: entry.snapshot).widgetBackground(Color.clear)
+      CircularView(numbers: numbers).widgetBackground(Color.clear)
     default:
-      SmallView(entry: entry).widgetBackground(Scenery(date: entry.date))
+      GuardBody(numbers: numbers, image: entry.image, showsWalks: true)
+        .padding(12)
+        .widgetBackground(DimmedScenery(date: entry.date))
     }
   }
 }
@@ -240,150 +238,197 @@ struct CompanionPicture: View {
   }
 }
 
-/// What the companion has to say, on a card like a note it holds up.
-struct NoteCard: View {
-  let text: String
-  var lines = 2
+// MARK: The numbers
 
-  var body: some View {
-    Text(text)
-      .font(.system(.caption, design: .rounded).weight(.semibold))
-      .foregroundStyle(Color(red: 0.06, green: 0.09, blue: 0.16))
-      .lineLimit(lines)
-      .multilineTextAlignment(.leading)
-      .padding(.horizontal, 9)
-      .padding(.vertical, 6)
-      .background(
-        RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color.white.opacity(0.94))
-      )
+/// What the widget is about, the same as on Android: what the pause won
+/// back today. Only the time on social media itself is missing: iOS does not
+/// tell an app, so the time saved stands in its place.
+struct GuardNumbers {
+  var savedMinutes = 0
+  var waitedMinutes = 0
+  var walks = 0
+  var opens = 0
+  var openItems = 0
+  var spent = ""
+
+  init(at date: Date) {
+    guard let content = SurfaceStore.load() else { return }
+    let snapshot = content.snapshot(at: date)
+    if snapshot.isNext {
+      // A new day starts from nothing, with every habit open again.
+      openItems = content.habits.count
+      return
+    }
+    let numbers = content.guardNumbers ?? [:]
+    savedMinutes = numbers["savedMinutes"] ?? 0
+    // Any wait at all shows as a minute at least.
+    waitedMinutes = ((numbers["waitedSeconds"] ?? 0) + 59) / 60
+    walks = numbers["walks"] ?? 0
+    opens = numbers["opens"] ?? 0
+    // Less what was ticked off outside the app since it last published.
+    openItems = max(0, (numbers["openItems"] ?? 0) - (snapshot.done - (content.done ?? 0)))
+    spent = content.spendToday ?? ""
+  }
+
+  /// An estimate, and marked as one.
+  var saved: String {
+    savedMinutes > 0 ? "≈" + Self.span(savedMinutes) : Self.span(0)
+  }
+
+  var waited: String { Self.span(waitedMinutes) }
+
+  /// The one small line about everything else.
+  var minor: String {
+    let items = openItems > 0 ? "○ \(openItems)" : "✓"
+    return spent.isEmpty ? items : items + "   ·   " + spent
+  }
+
+  /// "23m", "1h 5m": minutes written short, with the app's own units.
+  static func span(_ minutes: Int) -> String {
+    let minute = SurfaceStore.label("unitMin", "m")
+    let hour = SurfaceStore.label("unitHour", "h")
+    if minutes < 60 { return "\(minutes)\(minute)" }
+    let rest = minutes % 60
+    return "\(minutes / 60)\(hour)" + (rest > 0 ? " \(rest)\(minute)" : "")
   }
 }
 
-private let softShadow = Color.black.opacity(0.28)
-
 // MARK: Home Screen
 
-struct SmallView: View {
-  let entry: CompanionEntry
+/// The scenery, a little darker and more so at the bottom, so white numbers
+/// read on a bright morning sky as well as at night.
+struct DimmedScenery: View {
+  let date: Date
 
   var body: some View {
-    let snapshot = entry.snapshot
-    ZStack(alignment: .bottomLeading) {
-      VStack(alignment: .leading, spacing: 7) {
-        Text(snapshot.title)
-          .font(.system(.subheadline, design: .rounded).weight(.heavy))
-          .foregroundStyle(.white)
-          .shadow(color: softShadow, radius: 3, y: 1)
-          .lineLimit(2)
-          .minimumScaleFactor(0.8)
-        if let first = snapshot.lines.first {
-          NoteCard(text: first)
-        } else if !snapshot.emptyText.isEmpty {
-          NoteCard(text: snapshot.emptyText)
+    Color.clear
+      .overlay(Scenery(date: date))
+      .overlay(
+        LinearGradient(
+          colors: [Color.black.opacity(0.2), Color.black.opacity(0.55)],
+          startPoint: .top, endPoint: .bottom
+        )
+      )
+      .clipped()
+  }
+}
+
+/// One number with its word under it.
+struct GuardStat: View {
+  let value: String
+  let label: String
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Text(value)
+        .font(.system(size: 14, weight: .bold))
+        .foregroundStyle(.white)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+      Text(label)
+        .font(.system(size: 10))
+        .foregroundStyle(.white.opacity(0.95))
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+    }
+    .shadow(color: .black.opacity(0.45), radius: 2)
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+/// The widget's one subject, as big as the room allows, with the companion
+/// beside it. To-dos and spending get one small line at the bottom.
+struct GuardBody: View {
+  let numbers: GuardNumbers
+  let image: UIImage?
+
+  /// The wide widget has its own column for the times walked away.
+  let showsWalks: Bool
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(spacing: 4) {
+        VStack(alignment: .leading, spacing: 0) {
+          Text(SurfaceStore.label("saved", "saved"))
+            .font(.system(size: 11))
+            .foregroundStyle(.white.opacity(0.95))
+            .lineLimit(1)
+          Text(numbers.saved)
+            .font(.system(size: 40, weight: .bold))
+            .foregroundStyle(.white)
+            .lineLimit(1)
+            .minimumScaleFactor(0.35)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
-        Spacer(minLength: 0)
+        .shadow(color: .black.opacity(0.45), radius: 2)
+        CompanionPicture(image: image, size: 56)
       }
-      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-      .padding(14)
-
-      CompanionPicture(image: entry.image, size: 58)
-        .padding(.leading, 12)
-        .padding(.bottom, 9)
-
-      if snapshot.lines.count > 1 {
-        Text("+\(snapshot.lines.count - 1)")
-          .font(.system(.caption, design: .rounded).weight(.bold))
-          .foregroundStyle(.white)
-          .padding(.horizontal, 8)
-          .padding(.vertical, 3)
-          .background(Capsule().fill(Color.black.opacity(0.22)))
-          .frame(maxWidth: .infinity, alignment: .trailing)
-          .padding(.trailing, 12)
-          .padding(.bottom, 12)
+      .frame(maxHeight: .infinity)
+      HStack(spacing: 4) {
+        GuardStat(value: numbers.waited, label: SurfaceStore.label("waited", "waited"))
+        if showsWalks {
+          GuardStat(value: "\(numbers.walks)", label: SurfaceStore.label("walks", "walked away"))
+        }
       }
+      Text(numbers.minor)
+        .font(.system(size: 10))
+        .foregroundStyle(.white.opacity(0.9))
+        .shadow(color: .black.opacity(0.45), radius: 2)
+        .lineLimit(1)
+        .padding(.top, 6)
     }
   }
 }
 
 struct MediumView: View {
-  let entry: CompanionEntry
+  let numbers: GuardNumbers
+  let image: UIImage?
 
   var body: some View {
-    let snapshot = entry.snapshot
-    HStack(alignment: .bottom, spacing: 6) {
-      CompanionPicture(image: entry.image, size: 92)
-        .padding(.leading, 12)
-        .padding(.bottom, 10)
-
-      VStack(alignment: .leading, spacing: 5) {
-        Text(snapshot.title)
-          .font(.system(.headline, design: .rounded).weight(.heavy))
-          .foregroundStyle(.white)
-          .shadow(color: softShadow, radius: 3, y: 1)
-          .lineLimit(1)
-          .minimumScaleFactor(0.8)
-        if snapshot.lines.isEmpty {
-          if !snapshot.emptyText.isEmpty { NoteCard(text: snapshot.emptyText, lines: 3) }
-        } else {
-          ForEach(Array(snapshot.lines.prefix(3).enumerated()), id: \.offset) { _, line in
-            NoteCard(text: line, lines: 1)
-          }
-        }
-        Spacer(minLength: 0)
-        if !snapshot.footer.isEmpty {
-          Text(snapshot.footer)
-            .font(.system(.caption2, design: .rounded).weight(.semibold))
-            .foregroundStyle(.white.opacity(0.92))
-            .shadow(color: softShadow, radius: 2, y: 1)
-            .lineLimit(1)
+    GeometryReader { geometry in
+      HStack(spacing: 12) {
+        GuardBody(numbers: numbers, image: image, showsWalks: false)
+          .frame(width: max(0, (geometry.size.width - 12) * 0.6))
+        VStack(alignment: .leading, spacing: 8) {
+          GuardStat(value: "\(numbers.walks)", label: SurfaceStore.label("walks", "walked away"))
+          GuardStat(value: "\(numbers.opens)", label: SurfaceStore.label("opens", "opened"))
         }
       }
-      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-      .padding(.vertical, 13)
-      .padding(.trailing, 14)
+      .frame(width: geometry.size.width, height: geometry.size.height)
     }
+    .padding(12)
   }
 }
 
 // MARK: Lock Screen
 
 struct RectangularView: View {
-  let snapshot: SurfaceSnapshot
+  let numbers: GuardNumbers
 
   var body: some View {
     VStack(alignment: .leading, spacing: 1) {
-      Label(snapshot.title, systemImage: "leaf.fill")
-        .font(.system(.headline, design: .rounded))
+      Label(numbers.saved, systemImage: "leaf.fill")
+        .font(.headline)
         .lineLimit(1)
         .widgetAccentable()
-      if snapshot.lines.isEmpty {
-        Text(snapshot.emptyText).font(.caption).lineLimit(2)
-      } else {
-        ForEach(Array(snapshot.lines.prefix(2).enumerated()), id: \.offset) { _, line in
-          Text(line).font(.caption).lineLimit(1)
-        }
-      }
+      Text(SurfaceStore.label("saved", "saved")).font(.caption).lineLimit(1)
+      Text("\(numbers.walks) \(SurfaceStore.label("walks", "walked away"))")
+        .font(.caption).lineLimit(1)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 
+/// The times walked away today.
 struct CircularView: View {
-  let snapshot: SurfaceSnapshot
+  let numbers: GuardNumbers
 
   var body: some View {
     ZStack {
       AccessoryWidgetBackground()
-      if snapshot.lines.isEmpty {
-        Image(systemName: "checkmark")
-          .font(.system(.title2, design: .rounded).weight(.bold))
-          .widgetAccentable()
-      } else {
-        VStack(spacing: -1) {
-          Image(systemName: "leaf.fill").font(.caption2).widgetAccentable()
-          Text("\(snapshot.lines.count)")
-            .font(.system(.title2, design: .rounded).weight(.bold))
-        }
+      VStack(spacing: -1) {
+        Image(systemName: "leaf.fill").font(.caption2).widgetAccentable()
+        Text("\(numbers.walks)").font(.system(.title2).weight(.bold))
       }
     }
   }

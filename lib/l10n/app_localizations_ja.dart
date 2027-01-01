@@ -221,9 +221,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gardenRule => 'ひとつ終えるたび、スクロールをやめるたびに、今日の芽が一段育つ。4段で花が咲くよ。';
 
   @override
-  String get interceptPlantHint => '今やめれば、今日の芽が一段育つよ。';
-
-  @override
   String get flowerDaisy => 'デイジー';
 
   @override
@@ -330,11 +327,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get interceptTitleGeneric => 'スクロールする前に…';
-
-  @override
-  String interceptContinueGeneric(String minutes) {
-    return '$minutes分だけ開く';
-  }
 
   @override
   String interceptPassGranted(int minutes) {
@@ -2416,9 +2408,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String shieldLimitReached(String count) {
     return '今日の起動回数（$count回）を使い切りました。明日また開けます。';
   }
-
-  @override
-  String get shieldFocusLocked => '集中セッション中です。終わったらまた開けます。';
 
   @override
   String get liveTick => '完了';

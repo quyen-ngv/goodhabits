@@ -207,8 +207,11 @@
                 android:value="Pauses the user in front of apps they chose to use less"/>
         </service>
 
-        <!-- Takes away the notifications of the apps the user chose to keep
-             shut. It goes by the app alone and never reads what they say. -->
+        <!-- OFF: Play Protect refuses an APK from outside Play that has this
+             service. See MuteService.kt to switch it on again.
+
+             Takes away the notifications of the apps the user chose to keep
+             shut. It goes by the app alone and never reads what they say.
         <service
             android:name=".MuteService"
             android:exported="true"
@@ -216,7 +219,7 @@
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService"/>
             </intent-filter>
-        </service>
+        </service> -->
 
         <!-- An alarm set on an item: rings until the puzzles are solved, and
              is set again after the phone restarts. -->

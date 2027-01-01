@@ -79,6 +79,12 @@ void main() {
     }
   });
 
+  testWidgets('an alarm can be tried out during the walk-through', (
+    tester,
+  ) async {
+    expect(await landing(tester, Routes.alarmTest), Routes.alarmTest);
+  });
+
   testWidgets('afterwards it is not shown again', (tester) async {
     await finishOnboarding();
 

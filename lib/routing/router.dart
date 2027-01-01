@@ -78,7 +78,10 @@ GoRouter createRouter(
       final location = state.matchedLocation;
       final atOnboarding = location == Routes.onboarding;
       if (!settingsRepository.isOnboardingDone) {
-        return atOnboarding ? null : Routes.onboarding;
+        // The walk-through lets the user try an alarm out.
+        return atOnboarding || location == Routes.alarmTest
+            ? null
+            : Routes.onboarding;
       }
       if (atOnboarding) return Routes.home;
       if (!plan.isLocked) {

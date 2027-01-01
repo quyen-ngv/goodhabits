@@ -295,15 +295,17 @@ class MainActivity : FlutterActivity() {
                 result.success(null)
             }
             // On only once the user has allowed it in the system settings.
-            "muting" -> result.success(
-                BlockerStore.isMuting(this) && MuteService.isAllowed(this),
-            )
-            "setMuting" -> {
-                val muting = call.argument<Boolean>("muting") == true
-                BlockerStore.setMuting(this, muting)
-                if (muting && !MuteService.isAllowed(this)) MuteService.openSettings(this)
-                result.success(null)
-            }
+            // OFF, see MuteService.kt. Null hides the switch in the app.
+            "muting" -> result.success(null)
+            // "muting" -> result.success(
+            //     BlockerStore.isMuting(this) && MuteService.isAllowed(this),
+            // )
+            // "setMuting" -> {
+            //     val muting = call.argument<Boolean>("muting") == true
+            //     BlockerStore.setMuting(this, muting)
+            //     if (muting && !MuteService.isAllowed(this)) MuteService.openSettings(this)
+            //     result.success(null)
+            // }
             "usage" -> {
                 val from = call.argument<Number>("from")?.toLong() ?: 0L
                 val to = call.argument<Number>("to")?.toLong() ?: 0L

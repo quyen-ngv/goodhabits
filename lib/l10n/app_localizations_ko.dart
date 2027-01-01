@@ -220,9 +220,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '할 일을 끝내거나 스크롤을 참을 때마다 오늘의 식물이 한 단계 자라요. 네 단계면 꽃이 펴요.';
 
   @override
-  String get interceptPlantHint => '지금 돌아서면 오늘의 식물이 한 단계 자라요.';
-
-  @override
   String get flowerDaisy => '데이지';
 
   @override
@@ -327,11 +324,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get interceptTitleGeneric => '스크롤하기 전에…';
-
-  @override
-  String interceptContinueGeneric(String minutes) {
-    return '$minutes분 열기';
-  }
 
   @override
   String interceptPassGranted(int minutes) {
@@ -2403,9 +2395,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String shieldLimitReached(String count) {
     return '오늘의 열기 횟수 $count회를 모두 썼어요. 내일 다시 열 수 있어요.';
   }
-
-  @override
-  String get shieldFocusLocked => '집중 세션이 진행 중이에요. 세션이 끝나면 다시 열려요.';
 
   @override
   String get liveTick => '완료';

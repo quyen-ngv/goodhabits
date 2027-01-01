@@ -1374,6 +1374,7 @@ class _ChatMode extends StatelessWidget {
                 ),
                 const CreditPill(),
                 PopupMenuButton<VoidCallback>(
+                  icon: const Icon(Icons.more_vert_rounded),
                   tooltip: l10n.chatMenu,
                   onSelected: (open) => open(),
                   itemBuilder: (context) => [

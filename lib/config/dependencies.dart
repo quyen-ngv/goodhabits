@@ -276,8 +276,8 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
       return ShieldContentPublisher(
         blockerService: context.read<BlockerService>(),
         taskRepository: context.read<TaskRepository>(),
-        noteRepository: context.read<NoteRepository>(),
         texts: () => _shieldTexts(settings.localeCode),
+        theme: () => settings.themeName ?? '',
         rules: (today) async {
           final strictness = Strictness.byName(settings.strictnessName);
           final penaltyFactor = context.read<PenaltyRepository>().factor;
@@ -572,16 +572,17 @@ Map<String, String> _shieldTexts(String? chosenCode) {
     'titleGeneric': l10n.interceptTitleGeneric,
     'intro': l10n.interceptSuggest,
     'emptyIntro': l10n.interceptNoSuggestions,
-    'plantHint': l10n.interceptPlantHint,
     'primaryOpen': l10n.shieldSeeList,
     'primaryLeave': l10n.interceptLeave,
     'secondary': l10n.shieldOpenAnyway,
-    'secondaryReady': l10n.interceptContinueGeneric('{minutes}'),
+    'secondaryWaiting': l10n.interceptWaitClock('{time}'),
+    'secondaryReady': l10n.interceptOpenShort(passMinutes),
     'waitHint': l10n.shieldWaitHint('{seconds}', '{minutes}'),
     'nudgeTitle': l10n.shieldNudgeTitle,
     'nudgeBody': l10n.shieldNudgeBody,
     'limitReached': l10n.shieldLimitReached('{count}'),
-    'focusLocked': l10n.shieldFocusLocked,
+    'focusTitle': l10n.interceptFocusTitle,
+    'focusLocked': l10n.interceptFocusing,
     'windowLocked': l10n.blockWindowUntil('{time}'),
   };
 }

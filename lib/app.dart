@@ -318,6 +318,7 @@ class _CompanionAppState extends State<CompanionApp> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: _router,
+      scrollBehavior: const SameScroll(),
       // Every companion on every screen wears the look the user chose.
       builder: (context, child) {
         // A phone stays upright; a tablet or an unfolded phone may turn.

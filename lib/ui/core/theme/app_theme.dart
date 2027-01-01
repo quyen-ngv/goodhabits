@@ -124,6 +124,8 @@ abstract final class AppTheme {
       colorScheme: scheme,
       useMaterial3: true,
       fontFamily: 'Nunito',
+      // The same ripple on every phone; iOS would get a plainer one.
+      splashFactory: InkSparkle.splashFactory,
     );
     final text = base.textTheme;
     final ink = scheme.brightness == Brightness.light
@@ -164,12 +166,18 @@ abstract final class AppTheme {
         foregroundColor: scheme.onSurface,
         elevation: 0,
         scrolledUnderElevation: 0,
+        // iOS would put the title in the middle.
+        centerTitle: false,
         // A see-through bar says nothing about what lies under it.
         systemOverlayStyle:
             (scheme.brightness == Brightness.light
                     ? SystemUiOverlayStyle.dark
                     : SystemUiOverlayStyle.light)
                 .copyWith(statusBarColor: Colors.transparent),
+      ),
+      // One arrow for every phone, not the thin one of iOS.
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => const Icon(Icons.arrow_back_rounded),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -228,7 +236,8 @@ abstract final class AppTheme {
           borderSide: BorderSide(color: scheme.primary, width: 2),
         ),
       ),
-      // Screens fade in while they slide a little, the same on every phone.
+      // iOS keeps its own slide: going back with a swipe from the edge
+      // comes with it.
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: PaintedTransitionsBuilder(
@@ -246,4 +255,13 @@ abstract final class AppTheme {
       ),
     );
   }
+}
+
+/// Lists end the same way on every phone: they stretch a little and do not
+/// bounce, which would tear the full-width scenes off the top on iOS.
+class SameScroll extends MaterialScrollBehavior {
+  const SameScroll();
+
+  @override
+  TargetPlatform getPlatform(BuildContext context) => TargetPlatform.android;
 }

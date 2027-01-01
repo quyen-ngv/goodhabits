@@ -14,6 +14,10 @@ enum BlockerConfig {
 
   static let store = ManagedSettingsStore.Name("companion.blocker")
 
+  /// The user's companion as the widgets show it; `SurfaceConfig.imageFile`
+  /// where the app writes it.
+  static let companionImage = "surfaces_companion.png"
+
   /// Ends when the earliest pass runs out.
   static let passEnd = DeviceActivityName("companion.pass.end")
 
@@ -476,8 +480,10 @@ struct ShieldContent {
   private let day: String?
   private let openItems: [String]
   private let habits: [String]
-  private let storedNote: String?
   private let quotes: [String]
+
+  /// The look chosen in the app: light, dark, or empty for the phone's own.
+  let theme: String
 
   let waitSeconds: Int
   let passMinutes: Int
@@ -495,8 +501,8 @@ struct ShieldContent {
     day = raw["day"] as? String
     openItems = raw["items"] as? [String] ?? []
     habits = raw["habits"] as? [String] ?? []
-    storedNote = raw["note"] as? String
     quotes = raw["quotes"] as? [String] ?? []
+    theme = raw["theme"] as? String ?? ""
     waitSeconds = raw["waitSeconds"] as? Int ?? 5
     passMinutes = raw["passMinutes"] as? Int ?? 5
     waits = (raw["waits"] as? [NSNumber])?.map(\.intValue) ?? []
@@ -517,12 +523,16 @@ struct ShieldContent {
     return waits[min(opened(now: now), waits.count - 1)]
   }
 
+  /// Whether a focus session keeps everything shut.
+  func isFocusing(now: Date = Date()) -> Bool {
+    max(focusUntilAtPublish, BlockerStore.focusUntil(now: now)?.timeIntervalSince1970 ?? 0)
+      > now.timeIntervalSince1970
+  }
+
   /// Why nothing opens right now, in words for the shield, or nil when the
   /// second button may be used.
   func lockText(now: Date = Date()) -> String? {
-    let focusEnds = max(
-      focusUntilAtPublish, BlockerStore.focusUntil(now: now)?.timeIntervalSince1970 ?? 0)
-    if focusEnds > now.timeIntervalSince1970 { return text("focusLocked") }
+    if isFocusing(now: now) { return text("focusLocked") }
     if let window = BlockerStore.window(now: now) {
       let time = DateFormatter.localizedString(from: window.end, dateStyle: .none, timeStyle: .short)
       return text("windowLocked", ["time": time])
@@ -538,12 +548,6 @@ struct ShieldContent {
   /// again and the one-off to-dos are unknown.
   func suggestions(now: Date = Date()) -> [String] {
     day == Self.dayKey(now) ? openItems : habits
-  }
-
-  /// The first line of the newest note, cut to fit the shield.
-  var note: String? {
-    guard let line = storedNote?.split(whereSeparator: \.isNewline).first else { return nil }
-    return line.count > 80 ? String(line.prefix(79)) + "…" : String(line)
   }
 
   /// A saying to read on the shield. It changes every few minutes rather
@@ -571,14 +575,15 @@ struct ShieldContent {
     "titleGeneric": "Before you scroll…",
     "intro": "How about one of these instead?",
     "emptyIntro": "Take a breath. Do you really want to scroll right now?",
-    "plantHint": "Walk away now and today's plant grows a step.",
     "primaryOpen": "See my list",
     "primaryLeave": "I'll skip it",
     "secondary": "Open anyway",
-    "secondaryReady": "Open it for {minutes} min",
+    "secondaryWaiting": "Wait {time}",
+    "secondaryReady": "Open {minutes} min",
     "waitHint": "Take a breath. Tap again in {seconds}s to open it for {minutes} min.",
     "limitReached": "You have used today's {count} openings. It opens again tomorrow.",
-    "focusLocked": "A focus session is running. It opens again when the session is over.",
+    "focusTitle": "This app opens when your session is over",
+    "focusLocked": "In a focus session",
     "windowLocked": "Your paused apps open again at {time}.",
   ]
 

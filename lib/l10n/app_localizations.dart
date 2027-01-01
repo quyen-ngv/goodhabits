@@ -486,12 +486,6 @@ abstract class AppLocalizations {
   /// **'Each thing you finish, and each time you skip the scroll, grows today\'s plant one step. Four steps and it flowers.'**
   String get gardenRule;
 
-  /// Shown on the pause screen as a reason not to open the app
-  ///
-  /// In en, this message translates to:
-  /// **'Walk away now and today\'s plant grows a step.'**
-  String get interceptPlantHint;
-
   /// Name of a flower in the collection
   ///
   /// In en, this message translates to:
@@ -665,12 +659,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Before you scroll…'**
   String get interceptTitleGeneric;
-
-  /// Button to open the paused app anyway when its name is not known
-  ///
-  /// In en, this message translates to:
-  /// **'Open it for {minutes} min'**
-  String interceptContinueGeneric(String minutes);
 
   /// Shown after choosing to open the paused app anyway, where the app cannot be opened for the user (iOS)
   ///
@@ -4031,12 +4019,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have used today\'s {count} openings. It opens again tomorrow.'**
   String shieldLimitReached(String count);
-
-  /// No description provided for @shieldFocusLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'A focus session is running. It opens again when the session is over.'**
-  String get shieldFocusLocked;
 
   /// No description provided for @liveTick.
   ///

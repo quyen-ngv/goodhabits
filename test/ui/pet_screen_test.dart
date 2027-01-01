@@ -2,6 +2,7 @@ import 'package:companion/data/repositories/blocker_repository.dart';
 import 'package:companion/data/repositories/garden_repository.dart';
 import 'package:companion/data/repositories/pet_repository.dart';
 import 'package:companion/data/services/database_service.dart';
+import 'package:companion/domain/models/companion_mood.dart';
 import 'package:companion/l10n/app_localizations.dart';
 import 'package:companion/ui/core/widgets/day_scene.dart';
 import 'package:companion/ui/features/pet/view_models/pet_view_model.dart';
@@ -75,8 +76,12 @@ void main() {
       expect(scene.width, screen.width);
       expect(scene.height, lessThan(screen.height * 0.56));
 
-      // The button shows how many treats there are, without a word.
-      expect(find.text('${viewModel.pet.treats}'), findsOneWidget);
+      // The button shows how many treats there are, without a word; at
+      // night the companion sleeps and is not fed.
+      expect(
+        find.text('${viewModel.pet.treats}'),
+        isBedtime(DateTime.now()) ? findsNothing : findsOneWidget,
+      );
       expect(find.textContaining('·'), findsNothing);
 
       // The words under the bar start below it.

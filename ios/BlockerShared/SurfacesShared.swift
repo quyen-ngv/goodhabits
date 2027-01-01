@@ -59,6 +59,10 @@ struct SurfaceContent: Codable {
   /// Island.
   var live: Bool?
 
+  /// Today's numbers about the paused apps: "walks", "opens",
+  /// "waitedSeconds", "savedMinutes" and "openItems".
+  var guardNumbers: [String: Int]?
+
   init(_ raw: [String: Any]) {
     day = raw["day"] as? String ?? ""
     name = raw["name"] as? String ?? ""
@@ -76,6 +80,9 @@ struct SurfaceContent: Codable {
     done = (raw["done"] as? NSNumber)?.intValue
     total = (raw["total"] as? NSNumber)?.intValue
     live = raw["live"] as? Bool
+    guardNumbers = (raw["guard"] as? [String: Any])?.compactMapValues {
+      ($0 as? NSNumber)?.intValue
+    }
   }
 
   /// What to show at [date]: the day's own list, or the next day's start.

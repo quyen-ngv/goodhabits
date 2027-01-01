@@ -227,10 +227,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Mỗi việc làm xong, và mỗi lần bỏ qua việc lướt, giúp cây hôm nay lớn thêm một nấc. Đủ bốn nấc thì cây nở hoa.';
 
   @override
-  String get interceptPlantHint =>
-      'Bỏ qua lần này, cây hôm nay sẽ lớn thêm một nấc.';
-
-  @override
   String get flowerDaisy => 'Hoa cúc';
 
   @override
@@ -335,11 +331,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get interceptTitleGeneric => 'Trước khi lướt…';
-
-  @override
-  String interceptContinueGeneric(String minutes) {
-    return 'Mở trong $minutes phút';
-  }
 
   @override
   String interceptPassGranted(int minutes) {
@@ -2439,10 +2430,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String shieldLimitReached(String count) {
     return 'Bạn đã dùng hết $count lượt mở hôm nay. Mai mới mở lại được.';
   }
-
-  @override
-  String get shieldFocusLocked =>
-      'Đang trong phiên tập trung. Hết phiên mới mở lại được.';
 
   @override
   String get liveTick => 'Xong';

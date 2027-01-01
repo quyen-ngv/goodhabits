@@ -218,9 +218,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gardenRule => '每完成一件事、每忍住一次不刷，今天的小苗就长一步。长四步就开花。';
 
   @override
-  String get interceptPlantHint => '现在走开，今天的小苗长一步。';
-
-  @override
   String get flowerDaisy => '雏菊';
 
   @override
@@ -324,11 +321,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get interceptTitleGeneric => '开刷之前…';
-
-  @override
-  String interceptContinueGeneric(String minutes) {
-    return '打开 $minutes 分钟';
-  }
 
   @override
   String interceptPassGranted(int minutes) {
@@ -2389,9 +2381,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String shieldLimitReached(String count) {
     return '今天的 $count 次打开机会已用完，明天才能再打开。';
   }
-
-  @override
-  String get shieldFocusLocked => '正在专注中，结束后才能再打开。';
 
   @override
   String get liveTick => '完成';

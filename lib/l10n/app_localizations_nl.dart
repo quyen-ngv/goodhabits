@@ -229,10 +229,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Alles wat je afrondt, en elke keer dat je niet scrolt, laat de plant van vandaag een stap groeien. Na vier stappen bloeit hij.';
 
   @override
-  String get interceptPlantHint =>
-      'Loop nu weg en de plant van vandaag groeit een stap.';
-
-  @override
   String get flowerDaisy => 'Madeliefje';
 
   @override
@@ -339,11 +335,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get interceptTitleGeneric => 'Voordat je gaat scrollen…';
-
-  @override
-  String interceptContinueGeneric(String minutes) {
-    return '$minutes min openen';
-  }
 
   @override
   String interceptPassGranted(int minutes) {
@@ -2496,10 +2487,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String shieldLimitReached(String count) {
     return 'Je hebt het aantal keer openen voor vandaag ($count) opgebruikt. Morgen kan het weer.';
   }
-
-  @override
-  String get shieldFocusLocked =>
-      'Er loopt een focussessie. Daarna kan het weer open.';
 
   @override
   String get liveTick => 'Klaar';

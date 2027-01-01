@@ -4,7 +4,6 @@ import '../../domain/models/blocking.dart';
 import '../../domain/models/day.dart';
 import '../../domain/models/task.dart';
 import '../services/blocker_service.dart';
-import 'note_repository.dart';
 import 'task_repository.dart';
 
 /// Keeps the pause screen the system draws up to date with today's list.
@@ -17,16 +16,16 @@ class ShieldContentPublisher {
   ShieldContentPublisher({
     required BlockerService blockerService,
     required TaskRepository taskRepository,
-    required NoteRepository noteRepository,
     required Map<String, String> Function() texts,
     List<String> Function() quotes = _noQuotes,
+    String Function()? theme,
     Future<ShieldRules> Function(DateTime today)? rules,
     DateTime Function() clock = DateTime.now,
   }) : _blockerService = blockerService,
        _taskRepository = taskRepository,
-       _noteRepository = noteRepository,
        _texts = texts,
        _quotes = quotes,
+       _theme = theme,
        _rules = rules,
        _clock = clock;
 
@@ -35,9 +34,11 @@ class ShieldContentPublisher {
 
   final BlockerService _blockerService;
   final TaskRepository _taskRepository;
-  final NoteRepository _noteRepository;
   final Map<String, String> Function() _texts;
   final List<String> Function() _quotes;
+
+  /// The look the user chose: light, dark, or empty for the phone's own.
+  final String Function()? _theme;
   final Future<ShieldRules> Function(DateTime today)? _rules;
   final DateTime Function() _clock;
 
@@ -46,7 +47,6 @@ class ShieldContentPublisher {
     try {
       final today = _clock();
       final items = await _taskRepository.itemsFor(today);
-      final notes = await _noteRepository.all();
       await _blockerService.syncShieldContent(
         ShieldContent(
           day: dayKey(today),
@@ -54,9 +54,9 @@ class ShieldContentPublisher {
           habits: _titles(
             items.where((item) => item.task.kind == TaskKind.habit),
           ),
-          note: notes.firstOrNull?.body,
           texts: _texts(),
           quotes: _quotes(),
+          theme: _theme?.call() ?? '',
           rules: await _rules?.call(today) ?? const ShieldRules(),
         ),
       );

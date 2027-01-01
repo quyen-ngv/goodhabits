@@ -175,8 +175,8 @@ class ShieldContent {
     required this.items,
     required this.habits,
     required this.texts,
-    this.note,
     this.quotes = const [],
+    this.theme = '',
     this.rules = const ShieldRules(),
   });
 
@@ -192,11 +192,11 @@ class ShieldContent {
   /// Titles of the habits, which are all open again once [day] is over.
   final List<String> habits;
 
-  /// The newest note, if there is one.
-  final String? note;
-
   /// Sayings in the user's language, each ready to show on one line.
   final List<String> quotes;
+
+  /// The look the user chose: light, dark, or empty for the phone's own.
+  final String theme;
 
   /// Texts by the name the platform code looks them up under.
   final Map<String, String> texts;
@@ -205,8 +205,8 @@ class ShieldContent {
     'day': day,
     'items': items,
     'habits': habits,
-    'note': ?note,
     'quotes': quotes,
+    'theme': theme,
     'texts': texts,
     'waitSeconds': interceptWaitSeconds,
     'passMinutes': passMinutes,

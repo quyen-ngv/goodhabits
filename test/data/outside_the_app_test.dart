@@ -117,7 +117,7 @@ void main() {
       await ShieldContentPublisher(
         blockerService: shield,
         taskRepository: tasks,
-        noteRepository: InMemoryNoteRepository(),
+        theme: () => 'dark',
         texts: () => {'limitReached': 'Used {count}'},
         rules: (today) async {
           expect(today, now);
@@ -128,6 +128,7 @@ void main() {
 
       final map = shield.content!.toMap();
       expect(map['items'], ['Water']);
+      expect(map['theme'], 'dark');
       expect(map['opensLimit'], 5);
       expect(map['openedToday'], 5);
       expect((map['waits']! as List).first, 30);

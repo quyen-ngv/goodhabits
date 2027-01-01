@@ -293,10 +293,6 @@
   "@gardenRule": {
     "description": "Explains how the daily plant grows"
   },
-  "interceptPlantHint": "Walk away now and today's plant grows a step.",
-  "@interceptPlantHint": {
-    "description": "Shown on the pause screen as a reason not to open the app"
-  },
   "flowerDaisy": "Daisy",
   "@flowerDaisy": {
     "description": "Name of a flower in the collection"
@@ -401,16 +397,6 @@
   "interceptTitleGeneric": "Before you scroll…",
   "@interceptTitleGeneric": {
     "description": "Title of the pause screen when the name of the app is not known"
-  },
-  "interceptContinueGeneric": "Open it for {minutes} min",
-  "@interceptContinueGeneric": {
-    "description": "Button to open the paused app anyway when its name is not known",
-    "placeholders": {
-      "minutes": {
-        "type": "String",
-        "example": "5"
-      }
-    }
   },
   "interceptPassGranted": "It's open for {minutes} min. Switch back to it when you're ready.",
   "@interceptPassGranted": {
@@ -2564,7 +2550,6 @@
       }
     }
   },
-  "shieldFocusLocked": "A focus session is running. It opens again when the session is over.",
   "liveTick": "Done",
   "journeyWidgetAway": "{name} is out exploring",
   "@journeyWidgetAway": {

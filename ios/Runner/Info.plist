@@ -89,7 +89,9 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Unlock the papers you keep in your wallet.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Take photos of documents to keep in your wallet.</string>
+	<string>Take photos of documents to keep in your wallet, and scan the code that turns an alarm off.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Count your shakes or steps to turn an alarm off.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose photos to keep in your wallet.</string>
 	<key>NSMicrophoneUsageDescription</key>

@@ -231,9 +231,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Каждое сделанное дело и каждый отказ от ленты растят сегодняшний цветок на шаг. Четыре шага, и он расцветает.';
 
   @override
-  String get interceptPlantHint => 'Уйди сейчас, и цветок подрастёт.';
-
-  @override
   String get flowerDaisy => 'Ромашка';
 
   @override
@@ -342,11 +339,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get interceptTitleGeneric => 'Прежде чем листать…';
-
-  @override
-  String interceptContinueGeneric(String minutes) {
-    return 'Открыть на $minutes мин';
-  }
 
   @override
   String interceptPassGranted(int minutes) {
@@ -2534,10 +2526,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String shieldLimitReached(String count) {
     return 'Лимит открытий на сегодня исчерпан ($count). Завтра снова откроется.';
   }
-
-  @override
-  String get shieldFocusLocked =>
-      'Идёт сеанс концентрации. Откроется, когда он закончится.';
 
   @override
   String get liveTick => 'Готово';

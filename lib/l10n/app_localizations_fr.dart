@@ -231,10 +231,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Chaque chose terminée, et chaque fois que tu renonces à scroller, fait grandir la plante du jour d\'un cran. Au bout de quatre, elle fleurit.';
 
   @override
-  String get interceptPlantHint =>
-      'Laisse tomber maintenant et la plante du jour grandit d\'un cran.';
-
-  @override
   String get flowerDaisy => 'Pâquerette';
 
   @override
@@ -341,11 +337,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get interceptTitleGeneric => 'Avant de scroller…';
-
-  @override
-  String interceptContinueGeneric(String minutes) {
-    return 'Ouvrir pendant $minutes min';
-  }
 
   @override
   String interceptPassGranted(int minutes) {
@@ -2507,10 +2498,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String shieldLimitReached(String count) {
     return 'Tu as utilisé les $count ouvertures d’aujourd’hui. Elle rouvrira demain.';
   }
-
-  @override
-  String get shieldFocusLocked =>
-      'Une séance de concentration est en cours. Elle rouvrira à la fin.';
 
   @override
   String get liveTick => 'Fait';

@@ -230,10 +230,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Cada coisa que você termina, e cada vez que deixa de rolar a tela, faz a planta de hoje crescer um passo. Com quatro passos ela floresce.';
 
   @override
-  String get interceptPlantHint =>
-      'Saia agora e a planta de hoje cresce um passo.';
-
-  @override
   String get flowerDaisy => 'Margarida';
 
   @override
@@ -340,11 +336,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get interceptTitleGeneric => 'Antes de rolar a tela…';
-
-  @override
-  String interceptContinueGeneric(String minutes) {
-    return 'Abrir por $minutes min';
-  }
 
   @override
   String interceptPassGranted(int minutes) {
@@ -2495,10 +2486,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String shieldLimitReached(String count) {
     return 'Já usaste as $count aberturas de hoje. Volta a abrir amanhã.';
   }
-
-  @override
-  String get shieldFocusLocked =>
-      'Há uma sessão de concentração em curso. Volta a abrir quando terminar.';
 
   @override
   String get liveTick => 'Feito';
