@@ -103,6 +103,89 @@ void main() {
       expect(service.passes, {instagram: passMinutes});
     });
 
+    test('the overview sets today against yesterday, app by app', () async {
+      // Yesterday: one walk away. Today: one walk away, two openings.
+      now = DateTime(2026, 3, 9, 20);
+      await blocker.resist(instagram);
+      now = DateTime(2026, 3, 10, 9);
+      await blocker.resist(instagram);
+      await blocker.continueTo(instagram);
+      await blocker.continueTo(instagram);
+      service.usageOf = (from, to) {
+        if (from.day == 10) return {instagram: 600};
+        if (from.day == 9) return {instagram: to.day == 9 ? 1200 : 3000};
+        return {};
+      };
+
+      final progress = await blocker.progress();
+
+      expect(progress.hasTimes, isTrue);
+      expect(progress.seconds, 600);
+      // Yesterday up to nine o'clock, not the whole of yesterday.
+      expect(progress.secondsBefore, 1200);
+      expect(progress.change, -600);
+      expect(progress.week, [0, 0, 0, 0, 0, 3000, 600]);
+      expect(progress.averageSeconds, 3000);
+      expect(progress.walks, 1);
+      expect(progress.opens, 2);
+      expect(progress.yesterday.resisted, 1);
+      expect(progress.waitedSeconds, 45);
+      expect(progress.savedSeconds, passMinutes * 60);
+      final app = progress.apps.single;
+      expect(app.label, 'Instagram');
+      expect(
+        (app.seconds, app.secondsBefore, app.walks, app.opens),
+        (600, 1200, 1, 2),
+      );
+
+      // The system forgets old days; what was written down stays.
+      service.usageOf = (from, to) => from.day == 10 ? {instagram: 660} : {};
+      expect((await blocker.progress()).week, [0, 0, 0, 0, 0, 3000, 660]);
+    });
+
+    test('without times from the system only the pauses are shown', () async {
+      await blocker.resist(instagram);
+
+      final progress = await blocker.progress();
+
+      expect(progress.hasTimes, isFalse);
+      expect(progress.secondsBefore, isNull);
+      expect(progress.walks, 1);
+      expect(progress.apps.single.walks, 1);
+    });
+
+    test('skipping again within minutes counts once', () async {
+      await blocker.resist(instagram);
+      now = now.add(const Duration(minutes: 3));
+      await blocker.leave(instagram);
+      expect((await blocker.countsFor(now)).resisted, 1);
+
+      now = now.add(const Duration(minutes: resistWindowMinutes));
+      await blocker.resist(instagram);
+      expect((await blocker.countsFor(now)).resisted, 2);
+    });
+
+    test('the minutes asked for are added up', () async {
+      await blocker.continueTo(instagram, minutes: 1);
+      await blocker.continueTo(instagram, minutes: 15);
+
+      final counts = await blocker.countsFor(now);
+      expect(counts.continued, 2);
+      expect(counts.minutes, 16);
+      expect(service.passes, {instagram: 15});
+    });
+
+    test('a pass that has just run out is told from a fresh visit', () async {
+      await blocker.continueTo(instagram, minutes: 5);
+      expect(await blocker.endedPassMinutes(instagram), isNull);
+
+      now = now.add(const Duration(minutes: 5, seconds: 2));
+      expect(await blocker.endedPassMinutes(instagram), 5);
+
+      now = now.add(const Duration(minutes: 10));
+      expect(await blocker.endedPassMinutes(instagram), isNull);
+    });
+
     test('counts belong to the day they happened on', () async {
       await blocker.resist(instagram);
       final tomorrow = now.add(const Duration(days: 1));

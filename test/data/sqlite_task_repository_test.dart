@@ -1,5 +1,7 @@
 import 'package:companion/data/repositories/sqlite_task_repository.dart';
 import 'package:companion/data/services/database_service.dart';
+import 'package:companion/domain/models/day.dart';
+import 'package:companion/domain/models/schedule.dart';
 import 'package:companion/domain/models/task.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -64,6 +66,43 @@ void main() {
     await repository.setDone(taskId: task.id, day: monday, done: true);
 
     expect((await repository.itemsFor(monday)).single.streak, 1);
+  });
+
+  test('a deleted item comes back in its place with its past and its '
+      'reminder', () async {
+    final read = await repository.add(
+      title: 'Read',
+      kind: TaskKind.habit,
+      reminderMinutes: 480,
+    );
+    await repository.add(title: 'Walk', kind: TaskKind.habit);
+    await repository.setDone(taskId: read.id, day: monday, done: true);
+
+    await repository.delete(read.id);
+    expect(await repository.itemsFor(monday), hasLength(1));
+    expect(reminders.scheduled, isNot(contains(read.id)));
+
+    await repository.restore(read.id);
+
+    final items = await repository.itemsFor(monday);
+    expect(items.map((item) => item.task.title), ['Read', 'Walk']);
+    expect(items.first.task.id, read.id);
+    expect(items.first.isDone, isTrue);
+    expect(reminders.scheduled[read.id], 480);
+  });
+
+  test('only the item deleted last can come back, and only once', () async {
+    final read = await repository.add(title: 'Read', kind: TaskKind.habit);
+    final walk = await repository.add(title: 'Walk', kind: TaskKind.habit);
+    await repository.delete(read.id);
+    await repository.delete(walk.id);
+
+    await repository.restore(read.id);
+    expect(await repository.itemsFor(monday), isEmpty);
+
+    await repository.restore(walk.id);
+    await repository.restore(walk.id);
+    expect(await repository.itemsFor(monday), hasLength(1));
   });
 
   test('an open to-do carries over to the next day', () async {
@@ -217,5 +256,142 @@ void main() {
 
       expect(await repository.itemsFor(monday), hasLength(1));
     });
+  });
+
+  test('a habit is hidden on its rest days and keeps its schedule', () async {
+    await repository.add(
+      title: 'Gym',
+      kind: TaskKind.habit,
+      reminderMinutes: 6 * 60,
+      schedule: Schedule(
+        // Monday and Wednesday.
+        weekdays: 1 | 4,
+        skipDays: {dayKey(wednesday)},
+        isAlarm: true,
+      ),
+    );
+
+    expect(await repository.itemsFor(monday), hasLength(1));
+    expect(await repository.itemsFor(tuesday), isEmpty);
+    expect(await repository.itemsFor(wednesday), isEmpty);
+    final task = (await repository.itemsFor(monday)).single.task;
+    expect(task.isAlarm, isTrue);
+    expect(task.schedule.skipDays, {dayKey(wednesday)});
+  });
+
+  group('alarms', () {
+    const rings = Schedule(isAlarm: true);
+
+    test('renewing reminders leaves the alarm that is ringing alone', () async {
+      final ringing = await repository.add(
+        title: 'Up',
+        kind: TaskKind.habit,
+        reminderMinutes: 6 * 60,
+        schedule: Schedule(isAlarm: true, skipDays: {dayKey(wednesday)}),
+      );
+      final other = await repository.add(
+        title: 'Stretch',
+        kind: TaskKind.habit,
+        reminderMinutes: 7 * 60,
+        schedule: Schedule(skipDays: {dayKey(wednesday)}),
+      );
+      reminders.setCalls.clear();
+      reminders.ringing = ringing.id;
+
+      await repository.syncReminders();
+
+      expect(reminders.setCalls, [other.id]);
+    });
+
+    test('a to-do for a later day with an alarm rings on that day', () async {
+      final task = await repository.add(
+        title: 'Catch the train',
+        kind: TaskKind.todo,
+        reminderMinutes: 5 * 60,
+        schedule: rings,
+        dueDate: wednesday,
+      );
+
+      expect(reminders.schedules[task.id]?.isAlarm, isTrue);
+      expect(reminders.singleDays[task.id], isNotNull);
+      expect(dayKey(reminders.singleDays[task.id]!), dayKey(wednesday));
+      expect(reminders.events, isEmpty);
+    });
+
+    test(
+      'a to-do for a later day without an alarm gets a quiet note',
+      () async {
+        final task = await repository.add(
+          title: 'Buy a card',
+          kind: TaskKind.todo,
+          reminderMinutes: 5 * 60,
+          dueDate: wednesday,
+        );
+
+        expect(reminders.scheduled.containsKey(task.id), isFalse);
+        expect(reminders.events.values.single, DateTime(2026, 3, 11, 5));
+      },
+    );
+
+    test('ticking off a to-do keeps the question its alarm left', () async {
+      final task = await repository.add(
+        title: 'Up',
+        kind: TaskKind.todo,
+        reminderMinutes: 6 * 60,
+        schedule: rings,
+      );
+
+      await repository.silenceAlarm(task.id, asksAgain: true);
+      await repository.setDone(taskId: task.id, day: monday, done: true);
+
+      expect(reminders.awakeChecks, [task.id]);
+      expect(reminders.scheduled.containsKey(task.id), isFalse);
+    });
+
+    test(
+      'silencing the alarm of a finished to-do sets nothing again',
+      () async {
+        final task = await repository.add(
+          title: 'Up',
+          kind: TaskKind.todo,
+          reminderMinutes: 6 * 60,
+          schedule: rings,
+        );
+        await repository.setDone(taskId: task.id, day: monday, done: true);
+
+        await repository.silenceAlarm(task.id, asksAgain: true);
+
+        expect(reminders.scheduled.containsKey(task.id), isFalse);
+        expect(reminders.awakeChecks, isEmpty);
+      },
+    );
+  });
+
+  test('a habit with history that becomes a to-do stays on the list', () async {
+    final task = await repository.add(
+      title: 'Read',
+      kind: TaskKind.habit,
+      reminderMinutes: 20 * 60,
+    );
+    final sunday = DateTime(2026, 3, 8, 9);
+    await repository.setDone(taskId: task.id, day: sunday, done: true);
+
+    await repository.update(
+      task.edited(
+        title: 'Read',
+        kind: TaskKind.todo,
+        reminderMinutes: 20 * 60,
+        icon: null,
+      ),
+    );
+
+    final item = (await repository.itemsFor(monday)).single;
+    expect(item.task.kind, TaskKind.todo);
+    expect(item.isDone, isFalse);
+    expect(reminders.scheduled[task.id], 20 * 60);
+
+    // Ticked off as a to-do, it is gone the day after like any other.
+    await repository.setDone(taskId: task.id, day: monday, done: true);
+    expect(await repository.itemsFor(tuesday), isEmpty);
   });
 }

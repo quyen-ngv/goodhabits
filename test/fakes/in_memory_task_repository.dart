@@ -1,5 +1,6 @@
 import 'package:companion/data/repositories/task_repository.dart';
 import 'package:companion/domain/models/day.dart';
+import 'package:companion/domain/models/schedule.dart';
 import 'package:companion/domain/models/task.dart';
 
 /// In-memory stand-in for the database-backed repository.
@@ -17,10 +18,11 @@ class InMemoryTaskRepository implements TaskRepository {
     }
     return [
       for (final task in _tasks)
-        TodayItem(
-          task: task,
-          isDone: _doneDays[task.id]?.contains(dayKey(day)) ?? false,
-        ),
+        if (task.isDueOn(day))
+          TodayItem(
+            task: task,
+            isDone: _doneDays[task.id]?.contains(dayKey(day)) ?? false,
+          ),
     ];
   }
 
@@ -30,6 +32,8 @@ class InMemoryTaskRepository implements TaskRepository {
     required TaskKind kind,
     int? reminderMinutes,
     String? icon,
+    Schedule schedule = const Schedule(),
+    DateTime? dueDate,
   }) async {
     final task = Task(
       id: _nextId++,
@@ -38,10 +42,35 @@ class InMemoryTaskRepository implements TaskRepository {
       createdAt: DateTime(2026, 1, 1),
       reminderMinutes: reminderMinutes,
       icon: icon,
+      schedule: schedule,
+      dueDate: dueDate,
     );
     _tasks.add(task);
     return task;
   }
+
+  /// Ids of the tasks whose alarm was stopped.
+  final silenced = <int>[];
+
+  @override
+  Future<Task?> find(int id) async {
+    for (final task in _tasks) {
+      if (task.id == id) return task;
+    }
+    return null;
+  }
+
+  @override
+  Future<void> silenceAlarm(int taskId, {bool asksAgain = false}) async {
+    silenced.add(taskId);
+    if (asksAgain) askedAgain.add(taskId);
+  }
+
+  /// Ids of the tasks that asked for an "are you up?" afterwards.
+  final askedAgain = <int>[];
+
+  @override
+  Future<void> syncReminders() async {}
 
   @override
   Future<void> update(Task task) async {
@@ -67,7 +96,18 @@ class InMemoryTaskRepository implements TaskRepository {
 
   @override
   Future<void> delete(int taskId) async {
-    _tasks.removeWhere((task) => task.id == taskId);
-    _doneDays.remove(taskId);
+    final index = _tasks.indexWhere((task) => task.id == taskId);
+    if (index < 0) return;
+    _lastDeleted = (index, _tasks.removeAt(index));
+  }
+
+  (int, Task)? _lastDeleted;
+
+  @override
+  Future<void> restore(int taskId) async {
+    final last = _lastDeleted;
+    if (last == null || last.$2.id != taskId) return;
+    _lastDeleted = null;
+    _tasks.insert(last.$1, last.$2);
   }
 }

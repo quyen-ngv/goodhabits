@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 /// Shared motion timings, so the whole app moves with one rhythm.
 abstract final class AppMotion {
   static const quick = Duration(milliseconds: 140);
+  static const brisk = Duration(milliseconds: 200);
   static const standard = Duration(milliseconds: 260);
   static const entrance = Duration(milliseconds: 420);
 

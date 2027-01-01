@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Companion</string>
-    <string name="accessibility_service_description">Companion nutzt diesen Dienst nur, um zu bemerken, wenn du eine App öffnest, die du reduzieren möchtest, damit es dich kurz anhalten und etwas von deiner Liste vorschlagen kann. Es liest nicht, was auf deinem Bildschirm steht, und nichts verlässt dein Handy.</string>
+    <string name="app_name">Socius</string>
+    <string name="watch_channel_name">Apps im Blick</string>
+    <string name="watch_notification_title">Socius ist bei dir</string>
+    <string name="watch_notification_text">Es meldet sich, wenn du eine App öffnest, die du weniger nutzen willst.</string>
+    <string name="widget_today_name">Weniger Social Media</string>
+    <string name="widget_today_description">Minuten in sozialen Medien heute, gesparte Zeit und Wartezeit. Aufgaben und Ausgaben in einer kleinen Zeile.</string>
+    <string name="widget_quick_name">Schnellnotiz</string>
 </resources>

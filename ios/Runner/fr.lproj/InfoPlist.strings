@@ -1,0 +1,6 @@
+"NSAlarmKitUsageDescription" = "Socius fait sonner vos alarmes même si le téléphone est en silencieux ou en mode de concentration.";
+"NSFaceIDUsageDescription" = "Déverrouillez les papiers rangés dans votre portefeuille.";
+"NSCameraUsageDescription" = "Prenez en photo des documents à garder dans votre portefeuille.";
+"NSPhotoLibraryUsageDescription" = "Choisissez des photos à garder dans votre portefeuille.";
+"NSMicrophoneUsageDescription" = "Dictez vos tâches et vos messages au lieu de les saisir.";
+"NSSpeechRecognitionUsageDescription" = "Transforme vos paroles en texte.";

@@ -1,7 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../../domain/models/alarm_mission.dart';
 import '../../domain/models/day.dart';
+import '../../domain/models/event.dart';
+import '../../domain/models/schedule.dart';
 import '../../domain/models/task.dart';
 import '../services/database_service.dart';
 import '../services/reminder_service.dart';
@@ -23,7 +26,17 @@ class SqliteTaskRepository implements TaskRepository {
     'created_at',
     'reminder_minutes',
     'icon',
+    'weekdays',
+    'skip_days',
+    'is_alarm',
+    'alarm_mission',
+    'alarm_code',
+    'due_day',
   ];
+
+  /// Reminders of dated to-dos share the events' numbers, far above any
+  /// real event's.
+  static const _datedReminderBase = 500000;
 
   final DatabaseService _databaseService;
   final ReminderService _reminderService;
@@ -59,15 +72,17 @@ class SqliteTaskRepository implements TaskRepository {
       final doneDays = doneDaysByTask[task.id] ?? const <String>{};
       final isDone = doneDays.contains(key);
       if (task.kind == TaskKind.todo) {
-        final finishedEarlier = doneDays.isNotEmpty && !isDone;
+        final finishedEarlier = _isFinished(task, doneDays) && !isDone;
         if (finishedEarlier) continue;
+        // One for a later day waits until that day.
+        if (!task.isDueOn(day) && !isDone) continue;
         items.add(TodayItem(task: task, isDone: isDone));
-      } else {
+      } else if (task.isDueOn(day) || isDone) {
         items.add(
           TodayItem(
             task: task,
             isDone: isDone,
-            streak: currentStreak(doneDays, day),
+            streak: currentStreak(doneDays, day, isDue: task.isDueOn),
           ),
         );
       }
@@ -81,8 +96,11 @@ class SqliteTaskRepository implements TaskRepository {
     required TaskKind kind,
     int? reminderMinutes,
     String? icon,
+    Schedule schedule = const Schedule(),
+    DateTime? dueDate,
   }) async {
     final db = await _databaseService.database;
+    final due = kind == TaskKind.todo ? dueDate : null;
     final createdAt = _clock();
     final last = await db.rawQuery(
       'SELECT COALESCE(MAX(sort_order), 0) AS n FROM tasks',
@@ -93,6 +111,8 @@ class SqliteTaskRepository implements TaskRepository {
       'created_at': createdAt.millisecondsSinceEpoch,
       'reminder_minutes': reminderMinutes,
       'icon': icon,
+      ..._scheduleRow(schedule),
+      'due_day': due == null ? null : dayKey(due),
       'sort_order': (last.single['n']! as int) + 1,
     });
     final task = Task(
@@ -102,35 +122,136 @@ class SqliteTaskRepository implements TaskRepository {
       createdAt: createdAt,
       reminderMinutes: reminderMinutes,
       icon: icon,
+      schedule: schedule,
+      dueDate: due,
     );
     await _scheduleReminder(task);
     return task;
   }
 
   @override
-  Future<void> update(Task task) async {
+  Future<Task?> find(int id) async {
     final db = await _databaseService.database;
+    final rows = await db.query(
+      'tasks',
+      columns: _taskColumns,
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    return rows.isEmpty ? null : _toTask(rows.single);
+  }
+
+  @override
+  Future<void> silenceAlarm(int taskId, {bool asksAgain = false}) async {
+    // Cancelling takes the ringing one away and every later one with it,
+    // so the later ones are set again.
+    await _cancelReminder(taskId);
+    final task = await find(taskId);
+    if (task == null) return;
+    final db = await _databaseService.database;
+    // A to-do that is ticked off already has nothing left to ring for.
+    if (task.kind == TaskKind.todo && await _hasFinished(db, task)) return;
+    await _scheduleReminder(task);
+    if (!asksAgain) return;
+    try {
+      await _reminderService.scheduleAwakeCheck(taskId);
+    } on Exception catch (error) {
+      debugPrint('Could not set the awake check for task $taskId: $error');
+    }
+  }
+
+  @override
+  Future<void> syncReminders() async {
+    final db = await _databaseService.database;
+    // Setting an alarm again starts by cancelling it, and cancelling the
+    // one that is ringing makes it quiet before the user has got up.
+    int? ringing;
+    try {
+      ringing = await _reminderService.ringingAlarm();
+    } on Exception catch (error) {
+      debugPrint('Could not tell whether an alarm is ringing: $error');
+    }
+    final rows = await db.query(
+      'tasks',
+      columns: _taskColumns,
+      where:
+          'reminder_minutes IS NOT NULL '
+          "AND (skip_days != '' OR due_day IS NOT NULL)",
+    );
+    final doneDays = <int, Set<String>>{};
+    for (final row in await db.query(
+      'completions',
+      columns: ['task_id', 'day'],
+    )) {
+      doneDays
+          .putIfAbsent(row['task_id']! as int, () => <String>{})
+          .add(row['day']! as String);
+    }
+    for (final row in rows) {
+      final task = _toTask(row);
+      if (task.id == ringing) continue;
+      if (task.kind == TaskKind.todo &&
+          _isFinished(task, doneDays[task.id] ?? const {})) {
+        continue;
+      }
+      await _scheduleReminder(task);
+    }
+  }
+
+  /// Whether a to-do has been ticked off. A habit that became a to-do
+  /// brings its old days along, and those do not finish it.
+  bool _isFinished(Task task, Iterable<String> doneDays) {
+    final since = dayKey(task.createdAt);
+    return doneDays.any((day) => day.compareTo(since) >= 0);
+  }
+
+  Future<bool> _hasFinished(Database db, Task task) async {
+    final rows = await db.query(
+      'completions',
+      columns: ['day'],
+      where: 'task_id = ?',
+      whereArgs: [task.id],
+    );
+    return _isFinished(task, [for (final row in rows) row['day']! as String]);
+  }
+
+  @override
+  Future<void> update(Task edited) async {
+    final db = await _databaseService.database;
+    final before = await find(edited.id);
+    // A habit turned into a to-do starts over as one: the days it was done
+    // as a habit stay on record without counting as the to-do being done.
+    final becomesTodo =
+        before?.kind == TaskKind.habit && edited.kind == TaskKind.todo;
+    final task = becomesTodo
+        ? Task(
+            id: edited.id,
+            title: edited.title,
+            kind: edited.kind,
+            createdAt: _clock(),
+            reminderMinutes: edited.reminderMinutes,
+            icon: edited.icon,
+            schedule: edited.schedule,
+            dueDate: edited.dueDate,
+          )
+        : edited;
     await db.update(
       'tasks',
       {
         'title': task.title,
         'kind': task.kind.name,
+        if (becomesTodo) 'created_at': task.createdAt.millisecondsSinceEpoch,
         'reminder_minutes': task.reminderMinutes,
         'icon': task.icon,
+        ..._scheduleRow(task.schedule),
+        'due_day': task.dueDate == null ? null : dayKey(task.dueDate!),
       },
       where: 'id = ?',
       whereArgs: [task.id],
     );
     await _cancelReminder(task.id);
     // A to-do that is already finished needs no more nudges.
-    final finished = await db.query(
-      'completions',
-      columns: ['day'],
-      where: 'task_id = ?',
-      whereArgs: [task.id],
-      limit: 1,
-    );
-    if (task.kind == TaskKind.habit || finished.isEmpty) {
+    if (task.kind == TaskKind.habit || !await _hasFinished(db, task)) {
       await _scheduleReminder(task);
     }
   }
@@ -182,7 +303,8 @@ class SqliteTaskRepository implements TaskRepository {
     final task = _toTask(rows.single);
     if (task.kind != TaskKind.todo) return;
     if (done) {
-      await _cancelReminder(taskId);
+      // The question "are you up?" that its alarm left behind still comes.
+      await _cancelReminder(taskId, keepsCheck: true);
     } else {
       await _scheduleReminder(task);
     }
@@ -193,8 +315,26 @@ class SqliteTaskRepository implements TaskRepository {
     final db = await _databaseService.database;
     // What was finished stays on record, so removing an item never takes
     // growth or flowers back out of the garden.
+    final rows = await db.query('tasks', where: 'id = ?', whereArgs: [taskId]);
+    _lastDeleted = rows.firstOrNull;
     await db.delete('tasks', where: 'id = ?', whereArgs: [taskId]);
     await _cancelReminder(taskId);
+  }
+
+  /// The row of the task deleted last, for [restore].
+  Map<String, Object?>? _lastDeleted;
+
+  @override
+  Future<void> restore(int taskId) async {
+    final row = _lastDeleted;
+    if (row == null || row['id'] != taskId) return;
+    _lastDeleted = null;
+    final db = await _databaseService.database;
+    await db.insert('tasks', row);
+    final task = await find(taskId);
+    if (task == null) return;
+    if (task.kind == TaskKind.todo && await _hasFinished(db, task)) return;
+    await _scheduleReminder(task);
   }
 
   /// A reminder that cannot be scheduled must not lose the task itself.
@@ -202,19 +342,56 @@ class SqliteTaskRepository implements TaskRepository {
     final minutes = task.reminderMinutes;
     if (minutes == null) return;
     try {
+      final due = task.dueDate;
+      final isAhead = due != null && daysBetween(_clock(), due) > 0;
+      if (isAhead && task.schedule.isAlarm) {
+        // An alarm for a later day rings on that day, not as a quiet note.
+        await _reminderService.cancelEvent(_datedReminderBase + task.id);
+        await _reminderService.scheduleDaily(
+          taskId: task.id,
+          title: task.title,
+          minutes: minutes,
+          schedule: task.schedule,
+          onDay: due,
+        );
+        return;
+      }
+      if (isAhead) {
+        // Its day is still to come: one reminder on that day. The daily one
+        // takes over when the app is next opened on or after it.
+        await _reminderService.scheduleEvent(
+          eventId: _datedReminderBase + task.id,
+          slot: 0,
+          title: task.title,
+          body: '',
+          when: DateTime(
+            due.year,
+            due.month,
+            due.day,
+            minutes ~/ 60,
+            minutes % 60,
+          ),
+        );
+        return;
+      }
+      if (due != null) {
+        await _reminderService.cancelEvent(_datedReminderBase + task.id);
+      }
       await _reminderService.scheduleDaily(
         taskId: task.id,
         title: task.title,
         minutes: minutes,
+        schedule: task.schedule,
       );
     } on Exception catch (error) {
       debugPrint('Could not schedule reminder for task ${task.id}: $error');
     }
   }
 
-  Future<void> _cancelReminder(int taskId) async {
+  Future<void> _cancelReminder(int taskId, {bool keepsCheck = false}) async {
     try {
-      await _reminderService.cancel(taskId);
+      await _reminderService.cancelEvent(_datedReminderBase + taskId);
+      await _reminderService.cancel(taskId, keepsCheck: keepsCheck);
     } on Exception catch (error) {
       debugPrint('Could not cancel reminder for task $taskId: $error');
     }
@@ -227,5 +404,27 @@ class SqliteTaskRepository implements TaskRepository {
     createdAt: DateTime.fromMillisecondsSinceEpoch(row['created_at']! as int),
     reminderMinutes: row['reminder_minutes'] as int?,
     icon: row['icon'] as String?,
+    schedule: Schedule(
+      weekdays: row['weekdays']! as int,
+      skipDays: {
+        for (final day in (row['skip_days']! as String).split(','))
+          if (day.isNotEmpty) day,
+      },
+      isAlarm: row['is_alarm'] == 1,
+      mission: AlarmMission.named(row['alarm_mission'] as String?),
+      scanCode: row['alarm_code'] as String?,
+    ),
+    dueDate: switch (row['due_day']) {
+      final String key when key.isNotEmpty => DateTime.tryParse(key),
+      _ => null,
+    },
   );
+
+  Map<String, Object?> _scheduleRow(Schedule schedule) => {
+    'weekdays': schedule.weekdays,
+    'skip_days': (schedule.skipDays.toList()..sort()).join(','),
+    'is_alarm': schedule.isAlarm ? 1 : 0,
+    'alarm_mission': schedule.mission?.name,
+    'alarm_code': schedule.scanCode,
+  };
 }

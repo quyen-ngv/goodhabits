@@ -5,6 +5,7 @@ import '../services/database_service.dart';
 abstract interface class NoteRepository {
   Future<List<Note>> all();
   Future<Note> add(String body);
+  Future<void> update(int noteId, String body);
   Future<void> delete(int noteId);
 }
 
@@ -51,6 +52,17 @@ class SqliteNoteRepository implements NoteRepository {
       'created_at': createdAt.millisecondsSinceEpoch,
     });
     return Note(id: id, body: body, createdAt: createdAt);
+  }
+
+  @override
+  Future<void> update(int noteId, String body) async {
+    final db = await _databaseService.database;
+    await db.update(
+      'notes',
+      {'body': body},
+      where: 'id = ?',
+      whereArgs: [noteId],
+    );
   }
 
   @override

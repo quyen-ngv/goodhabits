@@ -1,0 +1,6 @@
+"NSAlarmKitUsageDescription" = "Socius lässt deine Wecker klingeln, auch wenn das Telefon stumm oder in einem Fokus ist.";
+"NSFaceIDUsageDescription" = "Entsperre die Dokumente in deiner Brieftasche.";
+"NSCameraUsageDescription" = "Fotografiere Dokumente für deine Brieftasche.";
+"NSPhotoLibraryUsageDescription" = "Wähle Fotos für deine Brieftasche aus.";
+"NSMicrophoneUsageDescription" = "Sprich deine Aufgaben und Nachrichten, statt sie zu tippen.";
+"NSSpeechRecognitionUsageDescription" = "Wandelt Gesprochenes in Text um.";

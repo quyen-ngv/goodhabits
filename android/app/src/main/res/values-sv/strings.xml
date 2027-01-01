@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today_name">Mindre sociala medier</string>
+    <string name="widget_today_description">Minuter på sociala medier i dag, sparad tid och väntetid. Att göra och utgifter på en liten rad.</string>
+    <string name="widget_quick_name">Snabbanteckning</string>
+</resources>

@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Companion</string>
-    <string name="accessibility_service_description">Companion uses this service only to notice when you open an app you chose to cut down on, so it can pause you and suggest something from your list. It does not read what is on your screen and nothing leaves your phone.</string>
+    <string name="app_name">Socius</string>
+    <string name="watch_channel_name">Watching your apps</string>
+    <string name="watch_notification_title">Socius is with you</string>
+    <string name="watch_notification_text">It steps in when you open an app you chose to use less.</string>
+    <string name="widget_today_name">Less social media</string>
+    <string name="widget_today_description">Minutes on social media today, time saved and time waited. To-dos and spending in one small line.</string>
+    <string name="widget_quick_name">Quick note</string>
+    <string name="widget_guard_label">Social media today</string>
+    <string name="widget_guard_saved">saved</string>
+    <string name="widget_guard_waited">waited</string>
+    <string name="widget_guard_walks">walked away</string>
+    <string name="widget_guard_opens">opened</string>
 </resources>

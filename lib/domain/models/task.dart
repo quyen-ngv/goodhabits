@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'schedule.dart';
+
 /// A to-do is done once; a habit comes back every day.
 enum TaskKind { todo, habit }
 
@@ -12,6 +14,8 @@ class Task {
     required this.createdAt,
     this.reminderMinutes,
     this.icon,
+    this.schedule = const Schedule(),
+    this.dueDate,
   });
 
   final int id;
@@ -26,12 +30,58 @@ class Task {
   /// of its kind.
   final String? icon;
 
-  /// The same task with what the user can edit replaced.
+  /// The days it is due on, and whether its time rings as an alarm.
+  final Schedule schedule;
+
+  /// The day a to-do is for, or null for one that is simply open. It stays
+  /// out of the list until that day and shows on it in the calendar.
+  final DateTime? dueDate;
+
+  /// Whether the phone rings at [reminderMinutes] until puzzles are solved.
+  bool get isAlarm => schedule.isAlarm && reminderMinutes != null;
+
+  /// Whether it belongs in the list of [day]. A to-do stays until it is
+  /// done, from its day on if it has one; a habit rests on the days its
+  /// schedule leaves out.
+  bool isDueOn(DateTime day) => switch (kind) {
+    TaskKind.habit => schedule.isOn(day),
+    TaskKind.todo => switch (dueDate) {
+      null => true,
+      final due => !DateTime(
+        day.year,
+        day.month,
+        day.day,
+      ).isBefore(DateTime(due.year, due.month, due.day)),
+    },
+  };
+
+  /// Whether [day] is the day this to-do is for.
+  bool isFor(DateTime day) => switch (dueDate) {
+    null => false,
+    final due =>
+      due.year == day.year && due.month == day.month && due.day == day.day,
+  };
+
+  /// The same task for [dueDate]; null takes the day away.
+  Task withDueDate(DateTime? dueDate) => Task(
+    id: id,
+    title: title,
+    kind: kind,
+    createdAt: createdAt,
+    reminderMinutes: reminderMinutes,
+    icon: icon,
+    schedule: schedule,
+    dueDate: dueDate,
+  );
+
+  /// The same task with what the user can edit replaced. Without
+  /// [schedule] the days stay as they are.
   Task edited({
     required String title,
     required TaskKind kind,
     required int? reminderMinutes,
     required String? icon,
+    Schedule? schedule,
   }) => Task(
     id: id,
     title: title,
@@ -39,6 +89,9 @@ class Task {
     createdAt: createdAt,
     reminderMinutes: reminderMinutes,
     icon: icon,
+    schedule: schedule ?? this.schedule,
+    // A habit has no day of its own.
+    dueDate: kind == TaskKind.todo ? dueDate : null,
   );
 }
 

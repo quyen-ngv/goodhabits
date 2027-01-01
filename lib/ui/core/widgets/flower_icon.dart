@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/models/plant.dart';
 import '../../../l10n/app_localizations.dart';
-import 'companion_art.dart';
+import 'scene_things.dart';
 
 /// The name of [kind] in the user's language.
 String flowerName(AppLocalizations l10n, FlowerKind kind) => switch (kind) {
@@ -14,7 +14,7 @@ String flowerName(AppLocalizations l10n, FlowerKind kind) => switch (kind) {
   FlowerKind.moonflower => l10n.flowerMoonflower,
 };
 
-/// The head of one flower, or a seed with a question mark while [kind] is
+/// One flower, or a seed with a question mark while [kind] is
 /// still unknown.
 class FlowerIcon extends StatelessWidget {
   const FlowerIcon({super.key, required this.kind, this.size = 40});
@@ -24,14 +24,12 @@ class FlowerIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (kind case final kind?) return ThingImage(kind.name, size: size);
     final scheme = Theme.of(context).colorScheme;
     return ExcludeSemantics(
       child: CustomPaint(
         size: Size.square(size),
-        painter: _FlowerPainter(
-          kind: kind,
-          daisy: scheme.tertiary,
-          heart: scheme.surfaceContainer,
+        painter: _SeedPainter(
           seed: scheme.outlineVariant,
           mark: scheme.onSurfaceVariant,
         ),
@@ -40,18 +38,9 @@ class FlowerIcon extends StatelessWidget {
   }
 }
 
-class _FlowerPainter extends CustomPainter {
-  _FlowerPainter({
-    required this.kind,
-    required this.daisy,
-    required this.heart,
-    required this.seed,
-    required this.mark,
-  });
+class _SeedPainter extends CustomPainter {
+  _SeedPainter({required this.seed, required this.mark});
 
-  final FlowerKind? kind;
-  final Color daisy;
-  final Color heart;
   final Color seed;
   final Color mark;
 
@@ -59,18 +48,6 @@ class _FlowerPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final s = size.shortestSide;
     final center = size.center(Offset.zero);
-    final kind = this.kind;
-    if (kind != null) {
-      paintFlower(
-        canvas,
-        center,
-        s * 4.3,
-        kind: kind,
-        daisy: daisy,
-        daisyHeart: heart,
-      );
-      return;
-    }
     // A seed: round at the bottom, pointed at the top.
     final top = center + Offset(0, -s * 0.44);
     final bottom = center + Offset(0, s * 0.44);
@@ -115,10 +92,5 @@ class _FlowerPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FlowerPainter old) =>
-      old.kind != kind ||
-      old.daisy != daisy ||
-      old.heart != heart ||
-      old.seed != seed ||
-      old.mark != mark;
+  bool shouldRepaint(_SeedPainter old) => old.seed != seed || old.mark != mark;
 }

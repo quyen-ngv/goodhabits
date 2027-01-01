@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'day.dart';
+import 'days_off.dart';
 
 /// Good choices it takes for a day's plant to be fully grown and flower.
 const plantFullSteps = 4;
@@ -53,11 +54,18 @@ class DayPlant {
 /// Everything the user has grown so far, seen from [today].
 @immutable
 class Garden {
-  const Garden({required this.stepsByDay, required this.today});
+  const Garden({
+    required this.stepsByDay,
+    required this.today,
+    this.daysOff = const [],
+  });
 
   /// Steps grown on each day that grew at all, keyed by [dayKey].
   final Map<String, int> stepsByDay;
   final DateTime today;
+
+  /// The days the user took off, which leave the streak as it was.
+  final List<DaysOff> daysOff;
 
   DayPlant plantOn(DateTime day) =>
       DayPlant(day: day, steps: stepsByDay[dayKey(day)] ?? 0);
@@ -72,7 +80,28 @@ class Garden {
 
   /// Days with a growing plant in the current run. Today only has to join
   /// in by midnight, and a single missed day in between is forgiven.
-  int get streak => forgivingStreak(stepsByDay.keys.toSet(), today);
+  int get streak =>
+      forgivingStreak(stepsByDay.keys.toSet(), today, isOff: _isOff);
+
+  /// The day a break begins still counts if something grew on it, so that
+  /// taking days off never lowers the number.
+  bool _isOff(DateTime day) {
+    final key = dayKey(day);
+    return daysOff.any(
+      (off) =>
+          off.covers(day) && !(off.from == key && stepsByDay.containsKey(key)),
+    );
+  }
+
+  /// The flower of every day before today that bloomed, oldest first.
+  List<FlowerKind> get blooms {
+    final now = dayKey(today);
+    final days = [
+      for (final MapEntry(key: day, value: steps) in stepsByDay.entries)
+        if (steps >= plantFullSteps && day.compareTo(now) < 0) day,
+    ]..sort();
+    return [for (final day in days) flowerFor(DateTime.parse(day))];
+  }
 
   /// How many times each flower has bloomed. Flowers never found are absent.
   Map<FlowerKind, int> get collection {

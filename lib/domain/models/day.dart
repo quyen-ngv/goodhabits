@@ -13,11 +13,26 @@ DateTime previousDay(DateTime date) =>
 
 /// Number of consecutive days in [doneDays] ending today, or ending yesterday
 /// when today is not done yet (the streak is still alive until midnight).
-int currentStreak(Set<String> doneDays, DateTime today) {
+///
+/// Days for which [isDue] says no are rest days: they neither count nor end
+/// the streak.
+int currentStreak(
+  Set<String> doneDays,
+  DateTime today, {
+  bool Function(DateTime day)? isDue,
+}) {
   var cursor = doneDays.contains(dayKey(today)) ? today : previousDay(today);
   var streak = 0;
-  while (doneDays.contains(dayKey(cursor))) {
-    streak++;
+  // A habit that rests on every day would never end the walk back.
+  for (var rests = 0; rests < 400;) {
+    if (doneDays.contains(dayKey(cursor))) {
+      streak++;
+      rests = 0;
+    } else if (isDue != null && !isDue(cursor)) {
+      rests++;
+    } else {
+      break;
+    }
     cursor = previousDay(cursor);
   }
   return streak;
@@ -27,8 +42,27 @@ int currentStreak(Set<String> doneDays, DateTime today) {
 /// end it. Missing a single day hardly matters for a habit, while losing a
 /// streak makes people give up, so the streak forgives it. Only days in
 /// [doneDays] are counted.
-int forgivingStreak(Set<String> doneDays, DateTime today) {
-  var cursor = doneDays.contains(dayKey(today)) ? today : previousDay(today);
+///
+/// Days for which [isOff] says yes are passed over as if they were not in
+/// the calendar: they neither count, nor end the streak, nor use up the
+/// missed day.
+int forgivingStreak(
+  Set<String> doneDays,
+  DateTime today, {
+  bool Function(DateTime day)? isOff,
+}) {
+  bool isPassedOver(DateTime day) => isOff?.call(day) ?? false;
+  DateTime dayBefore(DateTime day) {
+    var before = previousDay(day);
+    while (isPassedOver(before)) {
+      before = previousDay(before);
+    }
+    return before;
+  }
+
+  var cursor = doneDays.contains(dayKey(today)) && !isPassedOver(today)
+      ? today
+      : dayBefore(today);
   var streak = 0;
   var hasJustSkipped = false;
   while (true) {
@@ -37,11 +71,11 @@ int forgivingStreak(Set<String> doneDays, DateTime today) {
       hasJustSkipped = false;
     } else if (streak > 0 &&
         !hasJustSkipped &&
-        doneDays.contains(dayKey(previousDay(cursor)))) {
+        doneDays.contains(dayKey(dayBefore(cursor)))) {
       hasJustSkipped = true;
     } else {
       return streak;
     }
-    cursor = previousDay(cursor);
+    cursor = dayBefore(cursor);
   }
 }

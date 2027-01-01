@@ -1,12 +1,10 @@
 import 'package:companion/data/repositories/blocker_repository.dart';
 import 'package:companion/data/repositories/garden_repository.dart';
-import 'package:companion/data/repositories/note_repository.dart';
 import 'package:companion/data/services/database_service.dart';
 import 'package:companion/domain/models/blocking.dart';
 import 'package:companion/domain/models/task.dart';
 import 'package:companion/ui/features/blocking/view_models/blocked_apps_view_model.dart';
 import 'package:companion/ui/features/blocking/view_models/intercept_view_model.dart';
-import 'package:companion/ui/features/notes/view_models/notes_view_model.dart';
 import 'package:companion/ui/features/summary/view_models/summary_view_model.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +49,34 @@ void main() {
 
     setUp(() => viewModel = BlockedAppsViewModel(blockerRepository: blocker));
 
+    test('social media is chosen once for someone who never chose', () async {
+      service = FakeBlockerService(
+        installed: const [
+          BlockTarget(package: instagram, label: 'Instagram', isSocial: true),
+          BlockTarget(package: 'com.shop', label: 'Shop', isTempting: true),
+        ],
+      );
+      viewModel = BlockedAppsViewModel(
+        blockerRepository: BlockerRepository(
+          blockerService: service,
+          databaseService: databaseService,
+          clock: () => now,
+        ),
+      );
+      // Asked for while the list is still loading: done when it has loaded.
+      await viewModel.suggestSocial();
+      await viewModel.load();
+
+      expect(viewModel.isBlocked(instagram), isTrue);
+      expect(viewModel.isBlocked('com.shop'), isFalse);
+      expect(viewModel.changes, hasLength(1));
+
+      // Taken off by the user: it stays off.
+      await viewModel.setBlocked(instagram, blocked: false);
+      await viewModel.suggestSocial();
+      expect(viewModel.isBlocked(instagram), isFalse);
+    });
+
     test('loads installed apps with nothing blocked', () async {
       await viewModel.load();
 
@@ -87,6 +113,53 @@ void main() {
       taskRepository: tasks,
       gardenRepository: FakeGardenRepository()..resisted = 2,
       clock: () => now,
+    );
+
+    test(
+      'once the opens of the day are used up, only walking away is left',
+      () async {
+        await blocker.continueTo(instagram);
+        final viewModel = InterceptViewModel(
+          package: instagram,
+          blockerRepository: blocker,
+          taskRepository: tasks,
+          gardenRepository: FakeGardenRepository(),
+          clock: () => now,
+          openLimit: 1,
+        );
+        addTearDown(viewModel.dispose);
+
+        await viewModel.load();
+
+        expect(viewModel.isAtLimit, isTrue);
+        expect(viewModel.canContinue, isFalse);
+      },
+    );
+
+    test(
+      'in a focus session the wait is the time the session has left',
+      () async {
+        await blocker.continueTo(instagram);
+        await blocker.continueTo(instagram);
+        final viewModel = InterceptViewModel(
+          package: instagram,
+          blockerRepository: blocker,
+          taskRepository: tasks,
+          gardenRepository: FakeGardenRepository(),
+          clock: () => now,
+          focusRemaining: const Duration(minutes: 20),
+        );
+        addTearDown(viewModel.dispose);
+
+        await viewModel.load();
+
+        expect(viewModel.isFocus, isTrue);
+        expect(
+          viewModel.secondsLeft,
+          inInclusiveRange(20 * 60 - 2, 20 * 60 + 1),
+        );
+        expect(viewModel.canContinue, isFalse);
+      },
     );
 
     test('suggests up to three open items and skips finished ones', () async {
@@ -163,7 +236,8 @@ void main() {
 
       expect(viewModel.done, 1);
       expect(viewModel.total, 2);
-      expect(viewModel.counts.resisted, 2);
+      // Two skips within minutes of each other are one.
+      expect(viewModel.counts.resisted, 1);
       expect(viewModel.counts.continued, 1);
       expect(viewModel.hasError, isFalse);
     });
@@ -180,31 +254,6 @@ void main() {
       await viewModel.load();
 
       expect(viewModel.hasError, isTrue);
-    });
-  });
-
-  group('NotesViewModel', () {
-    late NotesViewModel viewModel;
-
-    setUp(() {
-      viewModel = NotesViewModel(
-        noteRepository: SqliteNoteRepository(databaseService: databaseService),
-      );
-    });
-
-    test('adds a trimmed note and ignores blank input', () async {
-      await viewModel.add('  remember milk ');
-      await viewModel.add('   ');
-
-      expect(viewModel.notes.single.body, 'remember milk');
-    });
-
-    test('deletes a note', () async {
-      await viewModel.add('remember milk');
-
-      await viewModel.delete(viewModel.notes.single);
-
-      expect(viewModel.notes, isEmpty);
     });
   });
 }

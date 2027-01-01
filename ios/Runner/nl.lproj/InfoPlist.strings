@@ -1,0 +1,6 @@
+"NSAlarmKitUsageDescription" = "Socius laat je wekkers afgaan, ook als je telefoon op stil of in een focus staat.";
+"NSFaceIDUsageDescription" = "Ontgrendel de documenten in je portemonnee.";
+"NSCameraUsageDescription" = "Maak foto's van documenten voor in je portemonnee.";
+"NSPhotoLibraryUsageDescription" = "Kies foto's voor in je portemonnee.";
+"NSMicrophoneUsageDescription" = "Spreek je taken en berichten in, zodat je niet hoeft te typen.";
+"NSSpeechRecognitionUsageDescription" = "Zet wat je zegt om in tekst.";

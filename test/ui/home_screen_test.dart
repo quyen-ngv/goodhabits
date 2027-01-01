@@ -1,6 +1,8 @@
 import 'package:companion/domain/models/task.dart';
 import 'package:companion/l10n/app_localizations.dart';
+import 'package:companion/ui/core/widgets/app_toast.dart';
 import 'package:companion/ui/core/theme/app_theme.dart';
+import 'package:companion/ui/features/chat/view_models/chat_view_model.dart';
 import 'package:companion/ui/features/home/view_models/home_view_model.dart';
 import 'package:companion/ui/features/home/views/home_screen.dart';
 import 'package:flutter/material.dart';
@@ -12,9 +14,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../fakes/fake_services.dart';
 import '../fakes/in_memory_task_repository.dart';
 
+/// The circle that ticks off the item called [title].
+Finder tickOf(HomeViewModel viewModel, String title) => find.byKey(
+  ValueKey(
+    'tick-${viewModel.items.firstWhere((item) => item.task.title == title).task.id}',
+  ),
+);
+
 void main() {
   late HomeViewModel viewModel;
   late SettingsViewModel settings;
+  late ChatViewModel chat;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -23,10 +33,18 @@ void main() {
         await SharedPreferences.getInstance(),
       ),
     );
+    final tasks = InMemoryTaskRepository();
+    final garden = FakeGardenRepository();
     viewModel = HomeViewModel(
-      taskRepository: InMemoryTaskRepository(),
-      gardenRepository: FakeGardenRepository(),
+      taskRepository: tasks,
+      gardenRepository: garden,
+      expenseRepository: InMemoryExpenseRepository(),
       clock: () => DateTime(2026, 3, 10, 9),
+    );
+    chat = await offlineChatViewModel(
+      taskRepository: tasks,
+      gardenRepository: garden,
+      onListChanged: viewModel.load,
     );
   });
 
@@ -35,8 +53,9 @@ void main() {
     Locale locale = const Locale('en'),
   }) async {
     // A tall phone, so the whole list is on screen below the scene.
-    await tester.binding.setSurfaceSize(const Size(420, 1400));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(420, 1400);
+    addTearDown(tester.view.reset);
     await viewModel.load();
     await tester.pumpWidget(
       MaterialApp(
@@ -49,7 +68,7 @@ void main() {
           data: MediaQuery.of(context).copyWith(disableAnimations: true),
           child: child!,
         ),
-        home: HomeScreen(viewModel: viewModel, settings: settings),
+        home: HomeScreen(viewModel: viewModel, settings: settings, chat: chat),
       ),
     );
     await tester.pump();
@@ -59,10 +78,6 @@ void main() {
     await pumpHome(tester);
 
     expect(find.text('Nothing planned yet'), findsOneWidget);
-    expect(
-      find.text('Shall we plan a little something for today?'),
-      findsOneWidget,
-    );
   });
 
   testWidgets('adding through the sheet puts the item in the list', (
@@ -70,28 +85,72 @@ void main() {
   ) async {
     await pumpHome(tester);
 
-    await tester.tap(find.text('Add a task or habit…'));
+    await tester.tap(find.byTooltip('Add'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Call mum');
+    await tester.enterText(find.byType(TextField).last, 'Call mum');
     await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Add').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Call mum'), findsOneWidget);
-    expect(find.text('0 of 1 done'), findsOneWidget);
+    // The sheet closes, and the new item is in the list.
+    expect(find.widgetWithText(FilledButton, 'Add'), findsNothing);
+    expect(viewModel.items.single.task.title, 'Call mum');
+    expect(find.text('0/1'), findsOneWidget);
+    // The light on the new item goes out by itself.
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
   });
 
-  testWidgets('tapping an item marks it done and the companion reacts', (
-    tester,
-  ) async {
+  testWidgets('only the tick marks an item done; the rest of the card opens '
+      'it', (tester) async {
     await viewModel.add('Call mum', TaskKind.todo);
     await pumpHome(tester);
 
     await tester.tap(find.text('Call mum'));
     await tester.pumpAndSettle();
+    expect(viewModel.items.single.isDone, isFalse);
+    expect(find.byType(BottomSheet), findsOneWidget);
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await tester.pumpAndSettle();
 
-    expect(find.text('1 of 1 done'), findsOneWidget);
-    expect(find.text('All done. You showed up today.'), findsOneWidget);
+    await tester.tap(tickOf(viewModel, 'Call mum'));
+    await tester.pumpAndSettle();
+    expect(find.text('1/1'), findsOneWidget);
+  });
+
+  testWidgets('tapping the companion is the way into its room, and the garden '
+      'has its own button', (tester) async {
+    await pumpHome(tester);
+
+    // No button while the companion is simply at home.
+    expect(find.byKey(const ValueKey('home-pet')), findsNothing);
+    final room = find.byKey(const ValueKey('home-companion'));
+    final garden = find.byKey(const ValueKey('home-garden'));
+    expect(
+      find.bySemanticsLabel("${settings.companionName}'s home"),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(RegExp("^Your garden")), findsOneWidget);
+    expect(tester.getSize(room).height, greaterThanOrEqualTo(48));
+    expect(tester.getSize(garden).height, greaterThanOrEqualTo(48));
+  });
+
+  testWidgets('the shortcuts of the message box are there only in the chat', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+    expect(find.byTooltip('Shortcuts'), findsNothing);
+
+    await tester.tap(find.byType(TextField).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Shortcuts'));
+    await tester.pumpAndSettle();
+    expect(find.text('Scan a bill'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Back to today'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Shortcuts'), findsNothing);
+    expect(find.text('Scan a bill'), findsNothing);
   });
 
   testWidgets('renders in German', (tester) async {
@@ -99,27 +158,51 @@ void main() {
     await pumpHome(tester, locale: const Locale('de'));
 
     expect(find.text('Heute'), findsOneWidget);
-    expect(find.text('0 von 1 erledigt'), findsOneWidget);
-    expect(find.text('Jeden Tag'), findsOneWidget);
+    expect(find.text('Gewohnheit'), findsOneWidget);
   });
 
-  testWidgets('habits and to-dos get their own sections', (tester) async {
+  testWidgets('habits and to-dos share one list and carry a tag', (
+    tester,
+  ) async {
     await viewModel.add('Read', TaskKind.habit, icon: 'book');
     await viewModel.add('Call mum', TaskKind.todo);
     await pumpHome(tester);
 
-    expect(find.text('Daily habits'), findsOneWidget);
-    expect(find.text('To-dos'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
+    expect(find.text('0/2'), findsOneWidget);
+    expect(find.text('Habit'), findsOneWidget);
+    expect(find.text('To-do'), findsOneWidget);
     expect(find.byIcon(Icons.menu_book_rounded), findsOneWidget);
+  });
+
+  testWidgets('swiping left deletes, and Undo brings the item back', (
+    tester,
+  ) async {
+    await viewModel.add('Call mum', TaskKind.todo);
+    await pumpHome(tester);
+
+    await tester.drag(find.text('Call mum'), const Offset(-400, 0));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(viewModel.items, isEmpty);
+
+    await tester.tap(find.text('Undo'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(viewModel.items, hasLength(1));
+    expect(find.text('Call mum'), findsOneWidget);
+    AppToast.dismiss();
   });
 
   testWidgets('an item can be renamed from its edit sheet', (tester) async {
     await viewModel.add('Call mum', TaskKind.todo);
     await pumpHome(tester);
 
-    await tester.tap(find.byTooltip('Edit'));
+    await tester.drag(find.text('Call mum'), const Offset(300, 0));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Call dad');
+    await tester.enterText(find.byType(TextField).last, 'Call dad');
     await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
@@ -128,19 +211,63 @@ void main() {
     expect(find.text('Call mum'), findsNothing);
   });
 
-  testWidgets('a quick idea fills the sheet with a ready habit', (
+  testWidgets('what is done folds away into one line that opens on a tap', (
     tester,
   ) async {
+    await viewModel.add('Call mum', TaskKind.todo);
+    await viewModel.add('Buy milk', TaskKind.todo);
+    await pumpHome(tester);
+    expect(find.text('Done'), findsNothing);
+
+    await tester.tap(tickOf(viewModel, 'Call mum'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1/2'), findsOneWidget);
+    expect(find.text('Call mum'), findsNothing);
+    expect(find.text('Buy milk'), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Call mum'), findsOneWidget);
+
+    // Unticking it puts it back among what is still to do.
+    await tester.tap(tickOf(viewModel, 'Call mum'));
+    await tester.pumpAndSettle();
+    expect(find.text('0/2'), findsOneWidget);
+    expect(find.text('Done'), findsNothing);
+    expect(find.text('Call mum'), findsOneWidget);
+  });
+
+  testWidgets('an answer is written out once: the chat opened again shows '
+      'it whole', (tester) async {
     await pumpHome(tester);
 
-    await tester.tap(find.text('Add a task or habit…'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Drink water'));
+    await tester.enterText(find.byType(TextField).last, 'Water the plants');
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+    await tester.tap(find.bySemanticsLabel('Send'));
     await tester.pumpAndSettle();
 
-    expect(viewModel.habits.single.task.title, 'Drink water');
-    expect(viewModel.habits.single.task.icon, 'water');
+    expect(chat.messages, hasLength(2));
+    expect(chat.freshReply, isNull);
+  });
+
+  testWidgets('writing to the companion opens the chat', (tester) async {
+    await pumpHome(tester);
+
+    await tester.enterText(find.byType(TextField).last, 'Water the plants');
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Send'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Water the plants'), findsOneWidget);
+    expect(find.text('Add as a to-do'), findsOneWidget);
+
+    await tester.tap(find.text('Add as a to-do'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Back to today'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('0/1'), findsOneWidget);
   });
 }

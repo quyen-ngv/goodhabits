@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today_name">Minder sociale media</string>
+    <string name="widget_today_description">Minuten op sociale media vandaag, bespaarde tijd en wachttijd. Taken en uitgaven op één kleine regel.</string>
+    <string name="widget_quick_name">Snelle notitie</string>
+</resources>

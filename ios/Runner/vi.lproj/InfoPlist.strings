@@ -1,0 +1,6 @@
+"NSAlarmKitUsageDescription" = "Socius vẫn đổ chuông báo thức kể cả khi điện thoại để im lặng hoặc đang bật chế độ Tập trung.";
+"NSFaceIDUsageDescription" = "Mở khóa giấy tờ bạn cất trong ví.";
+"NSCameraUsageDescription" = "Chụp ảnh giấy tờ để cất vào ví.";
+"NSPhotoLibraryUsageDescription" = "Chọn ảnh để cất vào ví.";
+"NSMicrophoneUsageDescription" = "Nói thay vì gõ việc cần làm và tin nhắn.";
+"NSSpeechRecognitionUsageDescription" = "Chuyển lời bạn nói thành văn bản.";

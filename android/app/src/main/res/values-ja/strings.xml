@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today_name">SNSを減らす</string>
+    <string name="widget_today_description">今日SNSに使った分数、節約した時間、待った時間。やることと支出は小さな1行に。</string>
+    <string name="widget_quick_name">クイック記録</string>
+</resources>

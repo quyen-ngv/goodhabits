@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today_name">Menos redes sociais</string>
+    <string name="widget_today_description">Minutos nas redes sociais hoje, tempo poupado e tempo de espera. Tarefas e gastos numa linha pequena.</string>
+    <string name="widget_quick_name">Nota rápida</string>
+</resources>

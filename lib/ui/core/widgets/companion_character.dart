@@ -1,12 +1,16 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../fx.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../../../domain/models/companion_mood.dart';
+import '../../../domain/models/journey.dart';
+import '../../../domain/models/pet.dart';
 import '../../../domain/models/plant.dart';
 import 'companion_art.dart';
+import 'scene_things.dart';
 
 /// The companion: a single-colour pebble with two eyes and today's plant on
 /// its head. It is drawn in code, so it stays crisp at any size.
@@ -23,6 +27,9 @@ class CompanionCharacter extends StatefulWidget {
     this.flower = FlowerKind.daisy,
     this.cheers = 0,
     this.isInteractive = false,
+    this.isPettable = false,
+    this.treats = 0,
+    this.look,
     this.colors,
   });
 
@@ -42,6 +49,15 @@ class CompanionCharacter extends StatefulWidget {
   /// Whether a tap makes it wiggle.
   final bool isInteractive;
 
+  /// Whether stroking it with a finger makes it purr.
+  final bool isPettable;
+
+  /// Increase each time it is given a treat.
+  final int treats;
+
+  /// Its shape and what it wears; the app's chosen look when null.
+  final PetLook? look;
+
   /// Colours to draw with; the theme's when null.
   final CompanionColors? colors;
 
@@ -60,6 +76,18 @@ class _CompanionCharacterState extends State<CompanionCharacter>
   Duration _last = Duration.zero;
   bool _reduceMotion = false;
 
+  /// Distance stroked since the last tick felt in the hand.
+  double _stroked = 0;
+
+  void _applyLook() {
+    final look =
+        widget.look ?? PetLookScope.maybeOf(context) ?? const PetLook();
+    _rig
+      ..kind = look.kind
+      ..accessory = look.accessory
+      ..stage = look.stage;
+  }
+
   void _onTick(Duration elapsed) {
     final seconds = (elapsed - _last).inMicroseconds / 1e6;
     _last = elapsed;
@@ -70,6 +98,7 @@ class _CompanionCharacterState extends State<CompanionCharacter>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    _applyLook();
     if (_reduceMotion) {
       _ticker.stop();
       _rig.settle();
@@ -87,12 +116,35 @@ class _CompanionCharacterState extends State<CompanionCharacter>
       ..growth = widget.growth
       ..isBloomed = widget.isBloomed
       ..flower = widget.flower;
-    if (widget.isBloomed && !old.isBloomed) HapticFeedback.mediumImpact();
+    _applyLook();
+    if (widget.isBloomed && !old.isBloomed) Fx.success();
     if (_reduceMotion) {
       _rig.settle();
+    } else if (widget.treats > old.treats) {
+      _rig.treat();
     } else if (widget.cheers > old.cheers) {
       _rig.cheer();
     }
+  }
+
+  /// A finger moved over it: [details] says where and how far.
+  void _onStroke(DragUpdateDetails details) {
+    final distance = details.delta.distance;
+    _stroked += distance;
+    if (_stroked > 26) {
+      _stroked = 0;
+      HapticFeedback.selectionClick();
+    }
+    if (_reduceMotion) return;
+    final across = (details.localPosition.dx / widget.size * 2 - 1).clamp(
+      -1.0,
+      1.0,
+    );
+    _rig.pet(
+      across,
+      distance / widget.size,
+      isLow: details.localPosition.dy > widget.size * 0.72,
+    );
   }
 
   @override
@@ -103,7 +155,7 @@ class _CompanionCharacterState extends State<CompanionCharacter>
   }
 
   void _onTap() {
-    HapticFeedback.selectionClick();
+    Fx.tap();
     if (!_reduceMotion) _rig.boop();
   }
 
@@ -119,10 +171,14 @@ class _CompanionCharacterState extends State<CompanionCharacter>
       ),
     );
     return ExcludeSemantics(
-      child: widget.isInteractive
+      child: widget.isInteractive || widget.isPettable
           ? GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: _onTap,
+              onPanUpdate: widget.isPettable ? _onStroke : null,
+              // Up and down too, so a stroke is not taken for scrolling
+              // where it stands in a list.
+              onVerticalDragUpdate: widget.isPettable ? _onStroke : null,
               child: picture,
             )
           : picture,
@@ -131,7 +187,8 @@ class _CompanionCharacterState extends State<CompanionCharacter>
 }
 
 class _CompanionPainter extends CustomPainter {
-  _CompanionPainter(this.rig, this.colors) : super(repaint: rig);
+  _CompanionPainter(this.rig, this.colors)
+    : super(repaint: Listenable.merge([rig, SceneThings.isReady]));
 
   final CompanionRig rig;
   final CompanionColors colors;
@@ -143,6 +200,19 @@ class _CompanionPainter extends CustomPainter {
   @override
   bool shouldRepaint(_CompanionPainter old) =>
       old.rig != rig || old.colors != colors;
+}
+
+/// Hands the look the user chose to every companion drawn below it.
+class PetLookScope extends InheritedWidget {
+  const PetLookScope({super.key, required this.look, required super.child});
+
+  final PetLook look;
+
+  static PetLook? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PetLookScope>()?.look;
+
+  @override
+  bool updateShouldNotify(PetLookScope old) => old.look != look;
 }
 
 /// Moves the companion: turns a mood, a plant size and the passing of time
@@ -164,6 +234,9 @@ class CompanionRig extends ChangeNotifier {
   double growth;
   bool isBloomed;
   FlowerKind flower = FlowerKind.daisy;
+  CompanionKind kind = CompanionKind.pebble;
+  Accessory? accessory;
+  GrowthStage? stage;
 
   final pose = CompanionPose();
   final math.Random _random;
@@ -195,6 +268,15 @@ class CompanionRig extends ChangeNotifier {
   double _glanceEnd = 0;
   Offset _lookAt = Offset.zero;
 
+  // Being stroked: how much it is enjoying it right now, 0..1.
+  double _purr = 0;
+  double _heartClock = 0;
+
+  // How close a tickled belly is to a giggle, 0..1.
+  double _tickle = 0;
+  final _hearts = <HeartParticle>[];
+
+  static const _heartSeconds = 1.5;
   static const _blinkSeconds = 0.16;
   static const _gravity = 6.0;
   static const _jumpSpeed = 1.5;
@@ -219,6 +301,37 @@ class CompanionRig extends ChangeNotifier {
     _joyLeft = math.max(_joyLeft, 0.55);
   }
 
+  /// A finger stroked it. [across] is where, -1..1 over its width, and
+  /// [amount] how far the finger moved, in widths of the companion.
+  ///
+  /// A stroke over the head or the back makes it purr; one low down, on
+  /// the belly, tickles until it giggles and hops ([isLow]).
+  void pet(double across, double amount, {bool isLow = false}) {
+    if (isLow) {
+      _tickle += amount * 0.8;
+      _sway.velocity += (_random.nextBool() ? 1 : -1) * amount * 6;
+      if (_tickle >= 1) {
+        _tickle = 0;
+        boop();
+        cheer();
+      }
+    }
+    _purr = math.min(1, _purr + amount * 0.9);
+    // It leans into the hand and sinks a little under it.
+    _tilt.velocity += across * amount * 2.4;
+    _stretch.velocity -= amount * 0.9;
+    _sway.velocity -= across * amount * 3;
+  }
+
+  /// It was given a treat: a hop and a puff of hearts.
+  void treat() {
+    for (final x in const [-0.5, 0.05, 0.55]) {
+      _hearts.add(HeartParticle(x)..age = (x + 0.5) * 0.12);
+    }
+    _purr = math.max(_purr, 0.6);
+    cheer();
+  }
+
   /// Jumps straight to the resting pose, for reduced motion.
   void settle() {
     final face = _Face.of(mood);
@@ -234,7 +347,16 @@ class CompanionRig extends ChangeNotifier {
     _restingOpen = face.open;
     _wasBloomed = isBloomed;
     _burstStart = -1;
+    _purr = 0;
+    _tickle = 0;
+    _hearts.clear();
     pose
+      ..kind = kind
+      ..accessory = accessory
+      ..stage = stage
+      ..blush = 0
+      ..wag = 0
+      ..hearts = const []
       ..flower = flower
       ..burst = 0
       ..stretch = 1
@@ -270,13 +392,22 @@ class CompanionRig extends ChangeNotifier {
     final burst = _burstStart < 0 ? 0.0 : (_time - _burstStart) / _burstSeconds;
     if (burst >= 1) _burstStart = -1;
 
+    _advancePetting(dt);
     final isAsleep = mood == CompanionMood.sleepy;
     final breath = math.sin(_time * 2 * math.pi / (isAsleep ? 4.6 : 3.2));
     pose
       ..time = _time
+      ..kind = kind
+      ..accessory = accessory
+      ..stage = stage
       ..flower = flower
       ..burst = burst.clamp(0.0, 1.0)
-      ..stretch = 1 + breath * 0.022 + _stretch.value
+      // A purr is a fast, tiny tremble on top of the breath.
+      ..stretch =
+          1 +
+          breath * 0.022 +
+          _stretch.value +
+          math.sin(_time * 42) * 0.006 * _purr
       ..lift = _height
       ..tilt = _tilt.value
       ..sway = _sway.value + math.sin(_time * 0.9) * 0.03
@@ -284,6 +415,28 @@ class CompanionRig extends ChangeNotifier {
       ..bloom = math.max(0, _bloom.value);
     _advanceFace(dt);
     notifyListeners();
+  }
+
+  void _advancePetting(double dt) {
+    // The pleasure fades in a couple of seconds once the hand is gone.
+    _purr = math.max(0, _purr - dt * 0.45);
+    _tickle = math.max(0, _tickle - dt * 0.3);
+    if (_purr > 0.2) _joyLeft = math.max(_joyLeft, 0.3);
+    if (_purr > 0.45) {
+      _heartClock += dt;
+      if (_heartClock > 0.42) {
+        _heartClock = 0;
+        _hearts.add(HeartParticle(_between(-0.75, 0.75)));
+      }
+    }
+    for (final heart in _hearts) {
+      heart.age += dt / _heartSeconds;
+    }
+    _hearts.removeWhere((heart) => heart.age >= 1);
+    pose
+      ..blush += (_purr - pose.blush) * (1 - math.exp(-dt * 8))
+      ..wag = math.sin(_time * (2.2 + 7 * _purr)) * (0.10 + 0.22 * _purr)
+      ..hearts = _hearts;
   }
 
   void _advanceHop(double dt) {

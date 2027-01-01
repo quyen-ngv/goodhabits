@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and earlier, where one set of rules covers the cloud too:
+     photos of papers and bills are left out. -->
+<full-backup-content>
+    <exclude domain="database" path="wallet"/>
+    <exclude domain="database" path="expenses"/>
+</full-backup-content>

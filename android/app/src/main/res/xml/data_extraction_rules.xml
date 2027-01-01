@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later. Photos of papers and bills stay on the phone:
+     they are left out of the copy kept in the cloud. Moving to a new phone
+     by cable or nearby still takes everything along. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="wallet"/>
+        <exclude domain="database" path="expenses"/>
+    </cloud-backup>
+</data-extraction-rules>

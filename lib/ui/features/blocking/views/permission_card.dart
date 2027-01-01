@@ -4,8 +4,9 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../view_models/blocked_apps_view_model.dart';
 
-/// Explains why the accessibility permission is needed, shows whether it is
-/// on, and opens system settings. Re-checks when the user comes back.
+/// Explains why the accessibility permission is needed and opens system
+/// settings. Re-checks when the user comes back; nothing shows while the
+/// permission is on.
 class PermissionCard extends StatefulWidget {
   const PermissionCard({super.key, required this.viewModel});
 
@@ -38,9 +39,10 @@ class _PermissionCardState extends State<PermissionCard> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final viewModel = widget.viewModel;
-    final granted = viewModel.isPermissionGranted;
+    if (viewModel.isPermissionGranted) return const SizedBox.shrink();
 
     return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: scheme.surfaceContainer,
@@ -51,41 +53,34 @@ class _PermissionCardState extends State<PermissionCard> {
         children: [
           Row(
             children: [
-              Icon(
-                granted
-                    ? Icons.check_circle_rounded
-                    : Icons.error_outline_rounded,
-                color: granted ? scheme.secondary : scheme.tertiary,
-              ),
+              Icon(Icons.error_outline_rounded, color: scheme.tertiary),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  granted ? l10n.permissionGranted : l10n.permissionMissing,
+                  l10n.permissionMissing,
                   style: theme.textTheme.titleMedium,
                 ),
               ),
             ],
           ),
-          if (!granted) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.permissionBody,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-                height: 1.5,
-              ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.permissionBody,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+              height: 1.5,
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.permissionSteps,
-              style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            FilledButton(
-              onPressed: viewModel.openPermissionSettings,
-              child: Text(l10n.permissionOpenSettings),
-            ),
-          ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.permissionSteps,
+            style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          FilledButton(
+            onPressed: viewModel.openPermissionSettings,
+            child: Text(l10n.permissionOpenSettings),
+          ),
         ],
       ),
     );

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../../domain/models/task.dart';
+import '../theme/app_theme.dart';
+import 'entrance.dart';
 
-const _green = Color(0xFF10B981);
-const _sky = Color(0xFF0EA5E9);
-const _violet = Color(0xFF8B5CF6);
+const _green = AppColors.emerald;
+const _sky = AppColors.sky;
+const _violet = AppColors.violet;
 const _pink = Color(0xFFEC4899);
 const _orange = Color(0xFFF97316);
-const _amber = Color(0xFFF59E0B);
+const _amber = AppColors.amber;
 const _teal = Color(0xFF14B8A6);
 const _rose = Color(0xFFF43F5E);
 const _indigo = Color(0xFF6366F1);
@@ -80,7 +82,7 @@ class TaskIconBadge extends StatelessWidget {
     final (data, tint) = taskIconFor(icon, kind);
     final color = isDimmed ? scheme.onSurfaceVariant : tint;
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
+      duration: AppMotion.brisk,
       width: size,
       height: size,
       decoration: BoxDecoration(

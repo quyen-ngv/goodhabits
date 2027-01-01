@@ -80,6 +80,8 @@ void main() {
       now = monday;
       for (var i = 0; i < 3; i++) {
         await blocker.leave(instagram);
+        // Skips close together count once, so these are spread out.
+        now = now.add(const Duration(minutes: 20));
       }
 
       final grown = await garden.load(tuesday);

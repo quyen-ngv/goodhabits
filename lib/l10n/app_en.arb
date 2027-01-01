@@ -1,218 +1,3585 @@
 {
   "@@locale": "en",
-  "appTitle": "Companion",
-  "@appTitle": { "description": "Working name of the app" },
+  "appTitle": "Socius",
+  "@appTitle": {
+    "description": "Working name of the app"
+  },
   "todaySectionTitle": "Today",
-  "@todaySectionTitle": { "description": "Heading above today's list of tasks and habits" },
+  "@todaySectionTitle": {
+    "description": "Heading above today's list of tasks and habits"
+  },
   "todayProgress": "{done} of {total} done",
   "@todayProgress": {
     "description": "Progress for today's list",
     "placeholders": {
-      "done": { "type": "int", "example": "2" },
-      "total": { "type": "int", "example": "5" }
+      "done": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "5"
+      }
     }
   },
   "emptyTodayTitle": "Nothing planned yet",
-  "@emptyTodayTitle": { "description": "Empty state title for today's list" },
+  "@emptyTodayTitle": {
+    "description": "Empty state title for today's list"
+  },
   "emptyTodayBody": "Add one small thing you would rather do than scroll.",
-  "@emptyTodayBody": { "description": "Empty state guidance for today's list" },
+  "@emptyTodayBody": {
+    "description": "Empty state guidance for today's list"
+  },
   "addItem": "Add",
-  "@addItem": { "description": "Button that opens the add sheet and confirms adding" },
+  "@addItem": {
+    "description": "Button that opens the add sheet and confirms adding"
+  },
   "addItemHint": "What do you want to do?",
-  "@addItemHint": { "description": "Label of the title field in the add sheet" },
+  "@addItemHint": {
+    "description": "Label of the title field in the add sheet"
+  },
   "kindTodo": "To-do",
-  "@kindTodo": { "description": "A one-off task" },
+  "@kindTodo": {
+    "description": "A one-off task"
+  },
   "kindHabit": "Habit",
-  "@kindHabit": { "description": "A task that repeats every day" },
+  "@kindHabit": {
+    "description": "A task that repeats every day"
+  },
   "habitRepeatsDaily": "Every day",
-  "@habitRepeatsDaily": { "description": "Label shown under a habit" },
+  "@habitRepeatsDaily": {
+    "description": "Label shown under a habit"
+  },
   "streakDays": "{count, plural, =1{1 day in a row} other{{count} days in a row}}",
   "@streakDays": {
     "description": "Current streak of a habit",
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "delete": "Delete",
-  "@delete": { "description": "Delete action for a list item" },
+  "@delete": {
+    "description": "Delete action for a list item"
+  },
   "itemDeleted": "Deleted",
-  "@itemDeleted": { "description": "Confirmation after deleting an item" },
+  "@itemDeleted": {
+    "description": "Confirmation after deleting an item"
+  },
   "loadError": "Something went wrong. Please try again.",
-  "@loadError": { "description": "Generic error when something cannot be loaded or saved" },
+  "@loadError": {
+    "description": "Generic error when something cannot be loaded or saved"
+  },
   "retry": "Try again",
-  "@retry": { "description": "Retry button" },
+  "@retry": {
+    "description": "Retry button"
+  },
   "moodSleepy": "Shall we plan a little something for today?",
-  "@moodSleepy": { "description": "Companion line when nothing is planned" },
+  "@moodSleepy": {
+    "description": "Companion line when nothing is planned"
+  },
   "moodWaiting": "I'm here. Which one first?",
-  "@moodWaiting": { "description": "Companion line when nothing is done yet" },
+  "@moodWaiting": {
+    "description": "Companion line when nothing is done yet"
+  },
   "moodHappy": "Nice. You're moving.",
-  "@moodHappy": { "description": "Companion line when some items are done" },
+  "@moodHappy": {
+    "description": "Companion line when some items are done"
+  },
   "moodProud": "All done. You showed up today.",
-  "@moodProud": { "description": "Companion line when everything is done" },
+  "@moodProud": {
+    "description": "Companion line when everything is done"
+  },
   "settingsTitle": "Settings",
-  "@settingsTitle": { "description": "Title of the settings screen" },
+  "@settingsTitle": {
+    "description": "Title of the settings screen"
+  },
   "language": "Language",
-  "@language": { "description": "Language section in settings" },
+  "@language": {
+    "description": "Language section in settings"
+  },
   "languageSystem": "System default",
-  "@languageSystem": { "description": "Option to follow the device language" },
+  "@languageSystem": {
+    "description": "Option to follow the device language"
+  },
   "settingsApps": "Apps to cut down",
-  "@settingsApps": { "description": "Settings entry that opens the list of apps the companion steps in front of" },
+  "@settingsApps": {
+    "description": "Settings entry that opens the list of apps the companion steps in front of"
+  },
   "settingsCompanionName": "Companion's name",
-  "@settingsCompanionName": { "description": "Label of the field for the companion's name" },
+  "@settingsCompanionName": {
+    "description": "Label of the field for the companion's name"
+  },
   "save": "Save",
-  "@save": { "description": "Save button" },
+  "@save": {
+    "description": "Save button"
+  },
   "next": "Next",
-  "@next": { "description": "Go to the next onboarding step" },
+  "@next": {
+    "description": "Go to the next onboarding step"
+  },
   "notNow": "Not now",
-  "@notNow": { "description": "Skip an optional step" },
+  "@notNow": {
+    "description": "Skip an optional step"
+  },
   "getStarted": "Get started",
-  "@getStarted": { "description": "Finish onboarding" },
+  "@getStarted": {
+    "description": "Finish onboarding"
+  },
   "notesTitle": "Notes",
-  "@notesTitle": { "description": "Title of the quick notes screen" },
+  "@notesTitle": {
+    "description": "Title of the quick notes screen"
+  },
   "notesHint": "Write a quick note…",
-  "@notesHint": { "description": "Placeholder of the note input" },
+  "@notesHint": {
+    "description": "Placeholder of the note input"
+  },
   "notesEmptyTitle": "No notes yet",
-  "@notesEmptyTitle": { "description": "Empty state title for notes" },
+  "@notesEmptyTitle": {
+    "description": "Empty state title for notes"
+  },
   "notesEmptyBody": "Jot down a thought so it stops circling in your head.",
-  "@notesEmptyBody": { "description": "Empty state guidance for notes" },
+  "@notesEmptyBody": {
+    "description": "Empty state guidance for notes"
+  },
   "summaryTitle": "Your day",
-  "@summaryTitle": { "description": "Title of the end-of-day summary screen" },
-  "summaryDoneLabel": "Done today",
-  "@summaryDoneLabel": { "description": "Label under the number of finished items" },
+  "@summaryTitle": {
+    "description": "Title of the end-of-day summary screen"
+  },
   "summaryResistedLabel": "Times you skipped scrolling",
-  "@summaryResistedLabel": { "description": "Label under the number of times the user chose not to open a paused app" },
+  "@summaryResistedLabel": {
+    "description": "Label under the number of times the user chose not to open a paused app"
+  },
   "summaryContinuedLabel": "Times you scrolled anyway",
-  "@summaryContinuedLabel": { "description": "Label under the number of times the user opened a paused app anyway" },
-  "summaryClosing": "You showed up today. That counts.",
-  "@summaryClosing": { "description": "Encouraging closing line of the summary" },
+  "@summaryContinuedLabel": {
+    "description": "Label under the number of times the user opened a paused app anyway"
+  },
   "reminderAdd": "Add a reminder",
-  "@reminderAdd": { "description": "Button that opens the time picker for a daily reminder" },
+  "@reminderAdd": {
+    "description": "Button that opens the time picker for a daily reminder"
+  },
   "reminderAt": "Reminder at {time}",
   "@reminderAt": {
     "description": "Shows the chosen reminder time",
-    "placeholders": { "time": { "type": "String", "example": "18:30" } }
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "18:30"
+      }
+    }
   },
   "reminderRemove": "Remove reminder",
-  "@reminderRemove": { "description": "Clears the chosen reminder time" },
+  "@reminderRemove": {
+    "description": "Clears the chosen reminder time"
+  },
   "reminderBody": "Shall we do this now?",
-  "@reminderBody": { "description": "Text of a reminder notification, in the companion's voice" },
+  "@reminderBody": {
+    "description": "Text of a reminder notification, in the companion's voice"
+  },
   "reminderChannelName": "Reminders",
-  "@reminderChannelName": { "description": "Name of the notification category shown in system settings" },
+  "@reminderChannelName": {
+    "description": "Name of the notification category shown in system settings"
+  },
   "onboardingWelcomeTitle": "Meet your companion",
-  "@onboardingWelcomeTitle": { "description": "Title of the first onboarding step" },
+  "@onboardingWelcomeTitle": {
+    "description": "Title of the first onboarding step"
+  },
   "onboardingWelcomeBody": "It keeps you company while you scroll less and do more of what matters to you.",
-  "@onboardingWelcomeBody": { "description": "Body of the first onboarding step" },
+  "@onboardingWelcomeBody": {
+    "description": "Body of the first onboarding step"
+  },
   "onboardingNameLabel": "Give it a name",
-  "@onboardingNameLabel": { "description": "Label of the companion name field in onboarding" },
+  "@onboardingNameLabel": {
+    "description": "Label of the companion name field in onboarding"
+  },
   "appsTitle": "Which apps do you want to use less?",
-  "@appsTitle": { "description": "Title above the list of apps to cut down" },
+  "@appsTitle": {
+    "description": "Title above the list of apps to cut down"
+  },
   "appsBody": "Your companion will step in when you open them.",
-  "@appsBody": { "description": "Explanation under the apps title" },
+  "@appsBody": {
+    "description": "Explanation under the apps title"
+  },
   "appsNoneInstalled": "None of the supported apps are installed on this phone.",
-  "@appsNoneInstalled": { "description": "Shown when no supported social app is installed" },
+  "@appsNoneInstalled": {
+    "description": "Shown when no supported social app is installed"
+  },
   "blockerUnsupported": "Stepping in front of apps is not available on this device yet.",
-  "@blockerUnsupported": { "description": "Shown on platforms where blocking is not built yet" },
+  "@blockerUnsupported": {
+    "description": "Shown on platforms where blocking is not built yet"
+  },
   "permissionTitle": "Let your companion step in",
-  "@permissionTitle": { "description": "Title of the permission step" },
-  "permissionBody": "To notice when you open those apps, Companion needs the Accessibility permission. It only sees which app is open, never what is on your screen, and nothing leaves your phone.",
-  "@permissionBody": { "description": "Disclosure explaining why the accessibility permission is needed" },
-  "permissionSteps": "In the settings that open, find Companion under installed apps and turn it on.",
-  "@permissionSteps": { "description": "How to grant the accessibility permission" },
+  "@permissionTitle": {
+    "description": "Title of the permission step"
+  },
+  "permissionBody": "To notice when you open those apps, Socius needs two permissions: usage access, to know which app was opened, and display over other apps, to show the pause screen. It never reads what is on your screen, and nothing leaves your phone.",
+  "@permissionBody": {
+    "description": "Disclosure explaining why the permissions is needed"
+  },
+  "permissionSteps": "Tap the button, find Socius and turn it on. Come back and tap once more for the second permission.",
+  "@permissionSteps": {
+    "description": "How to grant the permissions"
+  },
   "permissionOpenSettings": "Open settings",
-  "@permissionOpenSettings": { "description": "Button that opens the system accessibility settings" },
-  "permissionGranted": "Permission is on",
-  "@permissionGranted": { "description": "Status when the accessibility permission is granted" },
+  "@permissionOpenSettings": {
+    "description": "Button that opens the system settings"
+  },
   "permissionMissing": "Permission is off, so your companion cannot step in yet.",
-  "@permissionMissing": { "description": "Status when the accessibility permission is not granted" },
+  "@permissionMissing": {
+    "description": "Status when the permissions is not granted"
+  },
   "interceptTitle": "Before you open {app}…",
   "@interceptTitle": {
     "description": "Title of the screen shown when the user opens a paused app",
-    "placeholders": { "app": { "type": "String", "example": "Instagram" } }
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "Instagram"
+      }
+    }
   },
   "interceptSuggest": "How about one of these instead?",
-  "@interceptSuggest": { "description": "Introduces suggestions from the user's list" },
+  "@interceptSuggest": {
+    "description": "Introduces suggestions from the user's list"
+  },
   "interceptNoSuggestions": "Take a breath. Do you really want to scroll right now?",
-  "@interceptNoSuggestions": { "description": "Shown when there is nothing open on the list to suggest" },
+  "@interceptNoSuggestions": {
+    "description": "Shown when there is nothing open on the list to suggest"
+  },
   "interceptLeave": "I'll skip it",
-  "@interceptLeave": { "description": "Button to not open the paused app" },
+  "@interceptLeave": {
+    "description": "Button to not open the paused app"
+  },
   "interceptContinue": "Open {app} for {minutes} min",
   "@interceptContinue": {
     "description": "Button to open the paused app anyway for a limited time",
     "placeholders": {
-      "app": { "type": "String", "example": "Instagram" },
-      "minutes": { "type": "int", "example": "5" }
+      "app": {
+        "type": "String",
+        "example": "Instagram"
+      },
+      "minutes": {
+        "type": "int",
+        "example": "5"
+      }
     }
   },
   "interceptWait": "Wait {seconds}s",
   "@interceptWait": {
     "description": "Countdown shown before the open-anyway button is available",
-    "placeholders": { "seconds": { "type": "int", "example": "5" } }
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "5"
+      }
+    }
   },
   "gardenTitle": "Your garden",
-  "@gardenTitle": { "description": "Heading above the last four weeks of plants" },
+  "@gardenTitle": {
+    "description": "Heading above the last four weeks of plants"
+  },
   "gardenBloomDays": "{count, plural, =0{No flowers yet} =1{1 day in flower} other{{count} days in flower}}",
   "@gardenBloomDays": {
     "description": "How many of the shown days grew a flower",
-    "placeholders": { "count": { "type": "int", "example": "3" } }
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
   },
   "gardenRule": "Each thing you finish, and each time you skip the scroll, grows today's plant one step. Four steps and it flowers.",
-  "@gardenRule": { "description": "Explains how the daily plant grows" },
+  "@gardenRule": {
+    "description": "Explains how the daily plant grows"
+  },
   "interceptPlantHint": "Walk away now and today's plant grows a step.",
-  "@interceptPlantHint": { "description": "Shown on the pause screen as a reason not to open the app" },
+  "@interceptPlantHint": {
+    "description": "Shown on the pause screen as a reason not to open the app"
+  },
   "flowerDaisy": "Daisy",
-  "@flowerDaisy": { "description": "Name of a flower in the collection" },
+  "@flowerDaisy": {
+    "description": "Name of a flower in the collection"
+  },
   "flowerCosmos": "Cosmos",
   "flowerTulip": "Tulip",
   "flowerForgetMeNot": "Forget-me-not",
   "flowerSunflower": "Sunflower",
   "flowerMoonflower": "Moonflower",
-  "seedMystery": "Mystery seed",
-  "@seedMystery": { "description": "Today's plant before it flowers: which flower it will be is unknown" },
   "seedStepsLeft": "{count, plural, =1{1 more step and it flowers} other{{count} more steps and it flowers}}",
   "@seedStepsLeft": {
     "description": "How far today's plant is from flowering",
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "seedBloomed": "In flower today",
-  "@seedBloomed": { "description": "Shown under the flower's name once today's plant has flowered" },
-  "seedNew": "New in your collection",
-  "@seedNew": { "description": "Shown when today's flower is one the user had never grown" },
-  "summaryStreakLabel": "Days in a row with a growing plant",
-  "@summaryStreakLabel": { "description": "Label of the streak number on the summary screen" },
+  "@seedBloomed": {
+    "description": "Shown under the flower's name once today's plant has flowered"
+  },
   "collectionTitle": "Collection",
-  "@collectionTitle": { "description": "Heading above the flowers the user has grown" },
+  "@collectionTitle": {
+    "description": "Heading above the flowers the user has grown"
+  },
   "collectionCount": "{found} of {total}",
   "@collectionCount": {
     "description": "How many kinds of flower have been found",
-    "placeholders": { "found": { "type": "int" }, "total": { "type": "int" } }
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "collectionHint": "Each day hides a seed. Let it flower to see what it is.",
-  "@collectionHint": { "description": "Explains the flower collection" },
+  "@collectionHint": {
+    "description": "Explains the flower collection"
+  },
   "greetingMorning": "Good morning",
-  "@greetingMorning": { "description": "Greeting at the top of the home screen, 5 to 11" },
+  "@greetingMorning": {
+    "description": "Greeting at the top of the home screen, 5 to 11"
+  },
   "greetingDay": "Good afternoon",
-  "@greetingDay": { "description": "Greeting at the top of the home screen, 11 to 17" },
+  "@greetingDay": {
+    "description": "Greeting at the top of the home screen, 11 to 17"
+  },
   "greetingEvening": "Good evening",
-  "@greetingEvening": { "description": "Greeting at the top of the home screen, evening and night" },
-  "sectionHabits": "Daily habits",
-  "@sectionHabits": { "description": "Heading above the habits that come back every day" },
-  "sectionTodos": "To-dos",
-  "@sectionTodos": { "description": "Heading above the one-off tasks" },
+  "@greetingEvening": {
+    "description": "Greeting at the top of the home screen, evening and night"
+  },
   "composerHint": "Add a task or habit…",
-  "@composerHint": { "description": "Placeholder of the bar at the bottom that opens the add sheet" },
+  "@composerHint": {
+    "description": "Placeholder of the bar at the bottom that opens the add sheet"
+  },
   "editItem": "Edit",
-  "@editItem": { "description": "Opens the sheet that edits a task or habit" },
+  "@editItem": {
+    "description": "Opens the sheet that edits a task or habit"
+  },
   "saveItem": "Save",
-  "@saveItem": { "description": "Confirms the edits to a task or habit" },
+  "@saveItem": {
+    "description": "Confirms the edits to a task or habit"
+  },
   "iconLabel": "Icon",
-  "@iconLabel": { "description": "Heading above the icon picker" },
+  "@iconLabel": {
+    "description": "Heading above the icon picker"
+  },
   "ideasLabel": "Quick ideas",
-  "@ideasLabel": { "description": "Heading above ready-made habits the user can pick" },
+  "@ideasLabel": {
+    "description": "Heading above ready-made habits the user can pick"
+  },
   "presetWater": "Drink water",
-  "@presetWater": { "description": "A ready-made habit" },
+  "@presetWater": {
+    "description": "A ready-made habit"
+  },
   "presetRead": "Read 10 minutes",
   "presetWalk": "Go for a walk",
   "presetCalm": "Breathe for 5 minutes",
   "presetSleep": "In bed by 11",
   "presetPhone": "30 minutes without my phone",
-  "listHint": "Tap to tick off. Hold and drag to reorder.",
-  "@listHint": { "description": "Short hint under the list about ticking and reordering" }
+  "appsChoose": "Choose apps",
+  "@appsChoose": {
+    "description": "Button that opens the system's own app picker (iOS)"
+  },
+  "appsChosenCount": "{count, plural, =0{Nothing chosen yet} =1{1 app or group chosen} other{{count} apps or groups chosen}}",
+  "@appsChosenCount": {
+    "description": "How many apps, app categories and websites are chosen in the system's picker (iOS)",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "appsSystemPickerBody": "Your iPhone will ask for Screen Time access, then show its own list. Socius only learns how many you picked, never which ones.",
+  "@appsSystemPickerBody": {
+    "description": "Explains the system picker and its privacy (iOS)"
+  },
+  "screenTimeDenied": "Screen Time access is off, so your companion cannot step in yet. Tap Choose apps again to allow it.",
+  "@screenTimeDenied": {
+    "description": "Shown after the user declined Screen Time access (iOS)"
+  },
+  "interceptTitleGeneric": "Before you scroll…",
+  "@interceptTitleGeneric": {
+    "description": "Title of the pause screen when the name of the app is not known"
+  },
+  "interceptContinueGeneric": "Open it for {minutes} min",
+  "@interceptContinueGeneric": {
+    "description": "Button to open the paused app anyway when its name is not known",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "interceptPassGranted": "It's open for {minutes} min. Switch back to it when you're ready.",
+  "@interceptPassGranted": {
+    "description": "Shown after choosing to open the paused app anyway, where the app cannot be opened for the user (iOS)",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "shieldSeeList": "See my list",
+  "@shieldSeeList": {
+    "description": "Main button on the system's pause screen: opens Companion (iOS)"
+  },
+  "shieldOpenAnyway": "Open anyway",
+  "@shieldOpenAnyway": {
+    "description": "Second button on the system's pause screen (iOS)"
+  },
+  "shieldWaitHint": "Take a breath. Tap again in {seconds}s to open it for {minutes} min.",
+  "@shieldWaitHint": {
+    "description": "Shown on the system's pause screen after the first tap on open anyway (iOS)",
+    "placeholders": {
+      "seconds": {
+        "type": "String",
+        "example": "5"
+      },
+      "minutes": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "shieldNudgeTitle": "Your list is waiting",
+  "@shieldNudgeTitle": {
+    "description": "Title of the notification sent after the user skipped a paused app (iOS)"
+  },
+  "shieldNudgeBody": "Nice one. Tap to pick something from today.",
+  "@shieldNudgeBody": {
+    "description": "Text of the notification sent after the user skipped a paused app (iOS)"
+  },
+  "chatHint": "Ask {name} or plan something…",
+  "@chatHint": {
+    "description": "Hint in the message box at the bottom of Home",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Momo"
+      }
+    }
+  },
+  "chatOpen": "Chat with {name}",
+  "@chatOpen": {
+    "description": "Label of the action that opens the chat",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Momo"
+      }
+    }
+  },
+  "chatBack": "Back to today",
+  "@chatBack": {
+    "description": "Button that leaves the chat and shows today again"
+  },
+  "chatSend": "Send",
+  "@chatSend": {
+    "description": "Send button of the message box"
+  },
+  "chatClear": "Clear chat",
+  "@chatClear": {
+    "description": "Menu action that deletes the conversation"
+  },
+  "chatEmptyTitle": "Hi, I'm {name}",
+  "@chatEmptyTitle": {
+    "description": "Heading of the empty chat",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Momo"
+      }
+    }
+  },
+  "chatEmptyBody": "I keep your to-dos and habits, note what you spend, remember dates and things about you, and chat about your day. Code, homework and long writing are not my thing.",
+  "@chatEmptyBody": {
+    "description": "Text under the heading of the empty chat"
+  },
+  "chatStarterPlan": "Plan my day",
+  "@chatStarterPlan": {
+    "description": "Ready-made message: ask for a plan of the day"
+  },
+  "chatStarterUrge": "I feel like scrolling",
+  "@chatStarterUrge": {
+    "description": "Ready-made message: the user feels like scrolling"
+  },
+  "chatStarterCheer": "How am I doing?",
+  "@chatStarterCheer": {
+    "description": "Ready-made message: ask how one is doing"
+  },
+  "chatThinking": "{name} is thinking",
+  "@chatThinking": {
+    "description": "Screen reader label while the companion writes",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Momo"
+      }
+    }
+  },
+  "chatErrorNetwork": "I couldn't answer just now. Check the connection and try again.",
+  "@chatErrorNetwork": {
+    "description": "Chat message when the answer could not be fetched"
+  },
+  "chatErrorKey": "The AI server said no. Check the server address in Settings.",
+  "@chatErrorKey": {
+    "description": "Chat message when the AI key was refused"
+  },
+  "chatOfflineReply": "I can't chat freely yet: AI isn't connected (Settings). I can put this on your list, though.",
+  "@chatOfflineReply": {
+    "description": "Companion's answer to free text when no AI is connected"
+  },
+  "chatOfferAdd": "Add as a to-do",
+  "@chatOfferAdd": {
+    "description": "Button under a chat message that adds the text as a to-do"
+  },
+  "chatActionAdded": "Added: {title}",
+  "@chatActionAdded": {
+    "description": "Card in the chat: the companion added this item",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Read 10 pages"
+      }
+    }
+  },
+  "chatActionDone": "Done: {title}",
+  "@chatActionDone": {
+    "description": "Card in the chat: the companion ticked this item",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Read 10 pages"
+      }
+    }
+  },
+  "chatActionNote": "Note saved: {title}",
+  "@chatActionNote": {
+    "description": "Card in the chat: the companion saved this note",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Read 10 pages"
+      }
+    }
+  },
+  "chatPlanEmpty": "Your list is empty. Tell me one small thing you'd rather do than scroll and I'll add it.",
+  "@chatPlanEmpty": {
+    "description": "On-device answer to 'Plan my day' with an empty list"
+  },
+  "chatPlanIntro": "Here's what's still open today:",
+  "@chatPlanIntro": {
+    "description": "On-device answer to 'Plan my day': line above the open items"
+  },
+  "chatPlanFirst": "Start with “{title}”. Just the first two minutes.",
+  "@chatPlanFirst": {
+    "description": "On-device answer to 'Plan my day': which item to start with",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Read 10 pages"
+      }
+    }
+  },
+  "chatUrgeIntro": "That pull passes in a few minutes. Breathe out slowly, once.",
+  "@chatUrgeIntro": {
+    "description": "On-device answer to 'I feel like scrolling'"
+  },
+  "chatUrgeTask": "Then give “{title}” two minutes instead.",
+  "@chatUrgeTask": {
+    "description": "On-device answer to 'I feel like scrolling': an item to do instead",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Read 10 pages"
+      }
+    }
+  },
+  "chatCheerLevel": "You're level {level}, {days, plural, =0{and today can start a new streak} =1{with a streak of 1 day} other{with a streak of {days} days}}.",
+  "@chatCheerLevel": {
+    "description": "On-device answer to 'How am I doing?'",
+    "placeholders": {
+      "level": {
+        "type": "int",
+        "example": "3"
+      },
+      "days": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "levelShort": "Lv {level}",
+  "@levelShort": {
+    "description": "Short level badge",
+    "placeholders": {
+      "level": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "levelRankSeed": "Seed",
+  "@levelRankSeed": {
+    "description": "Name of the first rank"
+  },
+  "levelRankSprout": "Sprout",
+  "@levelRankSprout": {
+    "description": "Name of the second rank"
+  },
+  "levelRankBud": "Bud",
+  "@levelRankBud": {
+    "description": "Name of the third rank"
+  },
+  "levelRankGardener": "Gardener",
+  "@levelRankGardener": {
+    "description": "Name of the fourth rank"
+  },
+  "levelRankKeeper": "Forest keeper",
+  "@levelRankKeeper": {
+    "description": "Name of the fifth rank"
+  },
+  "xpGain": "+{xp} XP",
+  "@xpGain": {
+    "description": "Experience just earned",
+    "placeholders": {
+      "xp": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "levelUp": "Level {level}!",
+  "@levelUp": {
+    "description": "Shown when a new level is reached",
+    "placeholders": {
+      "level": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "settingsAiTitle": "AI companion",
+  "@settingsAiTitle": {
+    "description": "Heading of the AI section in settings"
+  },
+  "settingsAiHelp": "Your data stays on this device. To answer, your messages and what the companion needs to know go to this server.",
+  "@settingsAiHelp": {
+    "description": "Explanation under the AI key field"
+  },
+  "petOpen": "{name}'s home",
+  "@petOpen": {
+    "description": "Label of the companion on Home; it opens the companion's room",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "petFeed": "Feed",
+  "@petFeed": {
+    "description": "Button that gives the companion a treat"
+  },
+  "petTreats": "Treats: {count}",
+  "@petTreats": {
+    "description": "How many treats are left",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "petNoTreats": "No treats left. Each thing you finish gives one.",
+  "@petNoTreats": {
+    "description": "Shown when no treat is left"
+  },
+  "petSectionCharacter": "Character",
+  "@petSectionCharacter": {
+    "description": "Heading above the characters to choose from"
+  },
+  "petSectionOutfit": "Outfit",
+  "@petSectionOutfit": {
+    "description": "Heading above the things the companion can wear"
+  },
+  "petSectionHome": "Home",
+  "@petSectionHome": {
+    "description": "Heading above the homes"
+  },
+  "petSectionMissions": "Missions",
+  "@petSectionMissions": {
+    "description": "Heading above the missions"
+  },
+  "petNone": "None",
+  "@petNone": {
+    "description": "Choice that wears nothing or has no home"
+  },
+  "petKindPebble": "Pebble",
+  "@petKindPebble": {
+    "description": "Character name"
+  },
+  "petKindCat": "Cat",
+  "@petKindCat": {
+    "description": "Character name"
+  },
+  "petKindBunny": "Bunny",
+  "@petKindBunny": {
+    "description": "Character name"
+  },
+  "petKindBear": "Bear",
+  "@petKindBear": {
+    "description": "Character name"
+  },
+  "petKindChick": "Chick",
+  "@petKindChick": {
+    "description": "Character name"
+  },
+  "accScarf": "Scarf",
+  "@accScarf": {
+    "description": "Thing to wear"
+  },
+  "accBowTie": "Bow tie",
+  "@accBowTie": {
+    "description": "Thing to wear"
+  },
+  "accGlasses": "Glasses",
+  "@accGlasses": {
+    "description": "Thing to wear"
+  },
+  "accRibbon": "Ribbon",
+  "@accRibbon": {
+    "description": "Thing to wear"
+  },
+  "accCrown": "Crown",
+  "@accCrown": {
+    "description": "Thing to wear"
+  },
+  "accPartyHat": "Party hat",
+  "@accPartyHat": {
+    "description": "Thing to wear"
+  },
+  "homeTent": "Tent",
+  "@homeTent": {
+    "description": "A home"
+  },
+  "homeMushroom": "Mushroom house",
+  "@homeMushroom": {
+    "description": "A home"
+  },
+  "homeCabin": "Cabin",
+  "@homeCabin": {
+    "description": "A home"
+  },
+  "missionWalkAways": "{count, plural, =1{Walk away from scrolling once} other{Walk away from scrolling {count} times}}",
+  "@missionWalkAways": {
+    "description": "Mission: walk away from an app the user wants to use less",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missionQuietDays": "{count, plural, =1{A whole day without opening a blocked app} other{{count} whole days without opening a blocked app}}",
+  "@missionQuietDays": {
+    "description": "Mission: whole days without opening a blocked app",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missionBlooms": "{count, plural, =1{Grow a flower} other{Grow {count} flowers}}",
+  "@missionBlooms": {
+    "description": "Mission: days whose plant flowered",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missionItemsDone": "{count, plural, =1{Finish one thing} other{Finish {count} things}}",
+  "@missionItemsDone": {
+    "description": "Mission: items finished",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missionStreak": "{count, plural, other{Keep going {count} days in a row}}",
+  "@missionStreak": {
+    "description": "Mission: days in a row",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missionNeedsBlocker": "Choose apps to pause first; then quiet days count.",
+  "@missionNeedsBlocker": {
+    "description": "Under a quiet-day mission when no app is chosen to block yet"
+  },
+  "rewardTreats": "{count, plural, =1{1 treat} other{{count} treats}}",
+  "@rewardTreats": {
+    "description": "A reward of treats",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "petLockedBy": "Mission to unlock: {mission}",
+  "@petLockedBy": {
+    "description": "Shown when a locked item is tapped",
+    "placeholders": {
+      "mission": {
+        "type": "String"
+      }
+    }
+  },
+  "petRewardNew": "New",
+  "@petRewardNew": {
+    "description": "Badge on a mission finished since the last visit"
+  },
+  "interceptAttempt": "Attempt {count} today",
+  "@interceptAttempt": {
+    "description": "On the pause screen: how many times today the user came to a paused app, this one included",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "interceptLate": "It is late. {name} is going to sleep, and so could you.",
+  "@interceptLate": {
+    "description": "On the pause screen late at night",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "breatheIn": "Breathe in",
+  "@breatheIn": {
+    "description": "Under the breathing ring on the pause screen"
+  },
+  "breatheOut": "Breathe out",
+  "@breatheOut": {
+    "description": "Under the breathing ring on the pause screen"
+  },
+  "petSleeping": "{name} is asleep. See you tomorrow.",
+  "@petSleeping": {
+    "description": "Hint over the companion in its room at night",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appsSearch": "Search apps",
+  "@appsSearch": {
+    "description": "Hint in the search box above the list of installed apps"
+  },
+  "appsSectionTempting": "Easy to lose time in",
+  "@appsSectionTempting": {
+    "description": "Heading above the apps that are easy to lose time in"
+  },
+  "appsSectionAll": "All other apps",
+  "@appsSectionAll": {
+    "description": "Heading above every other installed app"
+  },
+  "appsGuarding": "{count, plural, =1{Standing guard at 1 app} other{Standing guard at {count} apps}}",
+  "@appsGuarding": {
+    "description": "Above the icons of the apps the companion steps in front of",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appsNoMatch": "No app by that name.",
+  "@appsNoMatch": {
+    "description": "Shown when the search finds no app"
+  },
+  "widgetOpen": "{count, plural, =1{1 thing still open} other{{count} things still open}}",
+  "@widgetOpen": {
+    "description": "Home-screen widget headline: items still open today",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetAllDone": "All done for today",
+  "@widgetAllDone": {
+    "description": "Home-screen widget headline when everything is done"
+  },
+  "widgetEmpty": "Nothing planned yet",
+  "@widgetEmpty": {
+    "description": "Home-screen widget headline when nothing is planned"
+  },
+  "widgetAddHint": "Tap to add one small thing.",
+  "@widgetAddHint": {
+    "description": "Home-screen widget line when nothing is planned"
+  },
+  "widgetRest": "Time to rest. The phone can wait.",
+  "@widgetRest": {
+    "description": "Home-screen widget line when everything is done"
+  },
+  "widgetWalked": "{count, plural, =1{Walked away once today} other{Walked away {count} times today}}",
+  "@widgetWalked": {
+    "description": "Home-screen widget small line: times the user walked away from a paused app today",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passTitle": "{name} is keeping time",
+  "@passTitle": {
+    "description": "Title of the countdown shown while a paused app is open for a few minutes",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "passBody": "When the time is up, {name} comes back.",
+  "@passBody": {
+    "description": "Text of that countdown",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "passChannel": "Countdown after opening anyway",
+  "@passChannel": {
+    "description": "Name of the notification category for that countdown"
+  },
+  "petKindPuppy": "Puppy",
+  "@petKindPuppy": {
+    "description": "Character name"
+  },
+  "petKindFox": "Fox",
+  "@petKindFox": {
+    "description": "Character name"
+  },
+  "petKindPenguin": "Penguin",
+  "@petKindPenguin": {
+    "description": "Character name"
+  },
+  "petKindAxolotl": "Axolotl",
+  "@petKindAxolotl": {
+    "description": "Character name"
+  },
+  "petKindCloud": "Cloud",
+  "@petKindCloud": {
+    "description": "Character name"
+  },
+  "petKindGhost": "Ghost",
+  "@petKindGhost": {
+    "description": "Character name"
+  },
+  "petKindDrop": "Droplet",
+  "@petKindDrop": {
+    "description": "Character name"
+  },
+  "obEggTitle": "Choose an egg",
+  "@obEggTitle": {
+    "description": "Title: choose the egg the companion hatches from"
+  },
+  "obEggBody": "Each one hatches into a different friend. You can switch any time.",
+  "@obEggBody": {
+    "description": "Under the egg title"
+  },
+  "obEggCta": "Hatch it",
+  "@obEggCta": {
+    "description": "Button: go on to hatch the chosen egg"
+  },
+  "obHatchTap": "Tap the egg",
+  "@obHatchTap": {
+    "description": "Hint under the egg waiting to hatch"
+  },
+  "obHatched": "{kind} has hatched!",
+  "@obHatched": {
+    "description": "Shown when the egg has hatched; kind is the name of the character, like Cat",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "obFocusAsk": "What would you like more time for?",
+  "@obFocusAsk": {
+    "description": "Question: what the user wants more time for"
+  },
+  "obFocusBody": "Pick as many as you like.",
+  "@obFocusBody": {
+    "description": "Under the question"
+  },
+  "obAreaSleep": "Sleeping well",
+  "@obAreaSleep": {
+    "description": "Answer"
+  },
+  "obAreaMove": "Moving my body",
+  "@obAreaMove": {
+    "description": "Answer"
+  },
+  "obAreaLearn": "Reading and learning",
+  "@obAreaLearn": {
+    "description": "Answer"
+  },
+  "obAreaFocus": "Focused work",
+  "@obAreaFocus": {
+    "description": "Answer"
+  },
+  "obAreaPeople": "People I love",
+  "@obAreaPeople": {
+    "description": "Answer"
+  },
+  "obAreaRest": "Rest and calm",
+  "@obAreaRest": {
+    "description": "Answer"
+  },
+  "obPlanTitle": "A small plan to start",
+  "@obPlanTitle": {
+    "description": "Title of the suggested first habits"
+  },
+  "obPlanBody": "Tiny on purpose. Untick what you don’t want; you can change it any time.",
+  "@obPlanBody": {
+    "description": "Under the plan title"
+  },
+  "obHabitWater": "Drink a glass of water",
+  "@obHabitWater": {
+    "description": "A starter habit"
+  },
+  "obHabitSleep": "Put the phone away before bed",
+  "@obHabitSleep": {
+    "description": "A starter habit"
+  },
+  "obHabitMove": "Walk for 10 minutes",
+  "@obHabitMove": {
+    "description": "A starter habit"
+  },
+  "obHabitLearn": "Read 10 pages",
+  "@obHabitLearn": {
+    "description": "A starter habit"
+  },
+  "obHabitFocus": "25 minutes of focused work",
+  "@obHabitFocus": {
+    "description": "A starter habit"
+  },
+  "obHabitPeople": "Message someone I love",
+  "@obHabitPeople": {
+    "description": "A starter habit"
+  },
+  "obHabitRest": "Breathe slowly for a minute",
+  "@obHabitRest": {
+    "description": "A starter habit"
+  },
+  "obReadyTitle": "{name} is ready",
+  "@obReadyTitle": {
+    "description": "Last screen of the walk-through",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "obReadyBody": "{name} will never send notifications to pull you back in. It only shows up when you open the apps you chose.",
+  "@obReadyBody": {
+    "description": "Last screen: the promise not to nag",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTheme": "Appearance",
+  "@settingsTheme": {
+    "description": "Settings section: light or dark look"
+  },
+  "themeSystem": "System",
+  "@themeSystem": {
+    "description": "Theme choice: follow the device"
+  },
+  "themeLight": "Light",
+  "@themeLight": {
+    "description": "Theme choice"
+  },
+  "themeDark": "Dark",
+  "@themeDark": {
+    "description": "Theme choice"
+  },
+  "settingsCompanion": "Companion",
+  "@settingsCompanion": {
+    "description": "Settings section about the companion"
+  },
+  "settingsChangeLook": "Character, outfits and home",
+  "@settingsChangeLook": {
+    "description": "Settings row that opens the companion's room"
+  },
+  "settingsAiServer": "Server address",
+  "memoriesTitle": "What {name} remembers",
+  "@memoriesTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memoriesEmpty": "Nothing yet. What you share in the chat will show up here, and you can remove any of it.",
+  "chatActionExpense": "Spending noted: {title}",
+  "@chatActionExpense": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "chatActionUpdated": "Changed: {title}",
+  "@chatActionUpdated": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "chatActionDeleted": "Deleted: {title}",
+  "@chatActionDeleted": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "chatActionRemembered": "Remembered: {title}",
+  "@chatActionRemembered": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "chatActionForgot": "Forgotten: {title}",
+  "@chatActionForgot": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "spendingTitle": "Spending",
+  "spendingToday": "Spent today",
+  "spendingHint": "coffee 4.50",
+  "spendingAdd": "Note spending",
+  "spendingNeedAmount": "Write what it was and how much",
+  "spendingEmptyTitle": "Nothing noted this month",
+  "spendingEmptyBody": "Type what you bought and how much, in one line.",
+  "catFood": "Food & drink",
+  "catTransport": "Transport",
+  "catShopping": "Shopping",
+  "catBills": "Bills",
+  "catFun": "Fun",
+  "catHealth": "Health",
+  "catOther": "Other",
+  "walletTitle": "Wallet",
+  "walletEmptyTitle": "Nothing in your wallet yet",
+  "walletEmptyBody": "Keep photos of your ID, tickets or letters here and find them by name.",
+  "walletCamera": "Take photo",
+  "walletGallery": "Choose photo",
+  "walletNameLabel": "Name this photo",
+  "walletNameHint": "ID card, front",
+  "walletSearch": "Search by name",
+  "walletDeleteQuestion": "Delete this photo from the wallet? It cannot be brought back.",
+  "walletPrivate": "Photos stay in this app on this phone. They are never sent to the AI.",
+  "sectionToday": "Today",
+  "tagTodo": "To-do",
+  "voiceStart": "Speak",
+  "voiceListening": "Listening…",
+  "voiceTapToSpeak": "Tap the microphone to speak",
+  "voiceAutoSend": "Sent by itself when you stop speaking",
+  "voiceStop": "Stop listening",
+  "voiceUnavailable": "Voice input isn't available. Check the microphone permission.",
+  "settingsCurrency": "Currency",
+  "settingsCalendar": "Calendar",
+  "settingsLunar": "Show the lunar date",
+  "lunarDate": "{day}/{month} lunar",
+  "@lunarDate": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "lunarLeapMonth": "{month} (leap)",
+  "@lunarLeapMonth": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "expensePhotoAdd": "Add photo",
+  "expensePhotoRemove": "Remove photo",
+  "expenseScan": "Scan a bill",
+  "expenseScanning": "Reading the bill…",
+  "expenseScanFailed": "Could not read the total. Type it in instead.",
+  "expenseScanNoServer": "Scanning needs the AI companion. Connect it in Settings.",
+  "expenseScanError": "Could not reach the AI. The photo is still attached.",
+  "spendingDayEmpty": "nothing spent",
+  "composerShortcuts": "Shortcuts",
+  "chatNewDay": "Today · a new chat starts every day",
+  "voiceNoSpeech": "Heard nothing. Try again.",
+  "voiceNoPermission": "The microphone is not allowed. Turn it on in the phone’s settings.",
+  "voiceLanguage": "This phone has no speech recognition for this language yet.",
+  "voiceNetwork": "Speech recognition needs the network.",
+  "walletCardLocal": "Only on this phone",
+  "settingsScene": "Scenery",
+  "sceneAuto": "Automatic",
+  "sceneHills": "Green hills",
+  "sceneRice": "Rice fields",
+  "sceneBeach": "Beach",
+  "sceneMountains": "Mountains",
+  "sceneCity": "City",
+  "walletCardKeeper": "Kept by {name}",
+  "@walletCardKeeper": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCardCount": "{count, plural, =0{No photos yet} =1{1 photo} other{{count} photos}}",
+  "@walletCardCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryMinutesLabel": "minutes opened",
+  "alarmChip": "Alarm",
+  "alarmBody": "Rings until you do what you chose below.",
+  "alarmChannelName": "Alarms",
+  "alarmDone": "You are awake. Well done!",
+  "alarmContinue": "Start the day",
+  "alarmWrong": "Not that one. Try again.",
+  "repeatEveryDay": "Every day",
+  "repeatRestDays": "Tap a date to rest on it",
+  "focusTitle": "Focus",
+  "focusStart": "Start",
+  "focusStop": "Stop",
+  "focusStopQuestion": "Stop this session?",
+  "focusAgain": "One more",
+  "focusLeftTitle": "The session ended early",
+  "focusPrinciple": "Leaving for another app for more than 15 seconds ends the session. Locking the phone is fine. The apps you pause stay shut until the time is up.",
+  "interceptWaitClock": "Wait {time}",
+  "@interceptWaitClock": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "interceptMinutes": "{minutes} min",
+  "@interceptMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmHint": "{count} right answers stop the ringing",
+  "@alarmHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatRestCount": "{count, plural, =1{1 rest day} other{{count} rest days}}",
+  "@repeatRestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "focusMinutes": "{minutes} min",
+  "@focusMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "focusDoneTitle": "{minutes} minutes of focus, done",
+  "@focusDoneTitle": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "focusToday": "Today: {sessions, plural, =1{1 session} other{{sessions} sessions}} · {minutes} min",
+  "@focusToday": {
+    "placeholders": {
+      "sessions": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "awakeTitle": "Are you up?",
+  "awakeBody": "Tap to say yes. Otherwise the alarm rings once more in 2 minutes.",
+  "awakeAction": "I am up",
+  "alarmTest": "Try it",
+  "alarmTestBanner": "Just trying it out · nothing rings",
+  "alarmEmergency": "Emergency: hold for 5 seconds",
+  "alarmAskLater": "In 5 minutes I will ask whether you are really up.",
+  "settingsLimits": "Limits and alarms",
+  "settingsOpenLimit": "Times a day paused apps may be opened",
+  "settingsOpenLimitOff": "No limit",
+  "settingsAskAwake": "Ask again after an alarm",
+  "settingsAskAwakeHint": "After 5 minutes: \"Are you up?\" With no answer the alarm rings once more.",
+  "interceptTimeUp": "Your {minutes} minutes are up",
+  "@interceptTimeUp": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "interceptLimitReached": "Opened {count} times today, which is the limit you set. See you tomorrow.",
+  "@interceptLimitReached": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "interceptFocusing": "In a focus session",
+  "interceptFocusTitle": "This app opens when your session is over",
+  "interceptBackToFocus": "Back to focus",
+  "calendarTitle": "Calendar",
+  "calendarAdd": "Add a day to remember",
+  "calendarUpcoming": "Coming up",
+  "calendarNothing": "Nothing here yet. Tap + to add a day to remember.",
+  "calendarNoJournal": "Nothing was written down on this day.",
+  "calendarDone": "{count, plural, =1{1 thing done} other{{count} things done}}",
+  "@calendarDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarSpent": "Spent {amount}",
+  "@calendarSpent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarFocus": "{minutes} min of focus",
+  "@calendarFocus": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "eventTitleHint": "What is it? Grandpa's memorial day, a birthday…",
+  "eventSolar": "Solar",
+  "eventLunar": "Lunar",
+  "eventDay": "Day",
+  "eventMonth": "Month",
+  "eventYearly": "Every year",
+  "eventRemind": "Remind me",
+  "eventRemindOnDay": "On the day",
+  "eventRemindDays": "{days, plural, =1{1 day before} other{{days} days before}}",
+  "@eventRemindDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "eventTime": "Time",
+  "eventToday": "Today",
+  "eventTomorrow": "Tomorrow",
+  "eventInDays": "in {days} days",
+  "@eventInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "chatActionEvent": "On the calendar: {label}",
+  "@chatActionEvent": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "interceptEmergency": "{left, plural, =1{Emergency · 1 left today} other{Emergency · {left} left today}}",
+  "@interceptEmergency": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "interceptEmergencyTitle": "Use an emergency pass?",
+  "interceptEmergencyBody": "Emergency passes left today: {left}. Opens right away for {minutes} minutes.",
+  "@interceptEmergencyBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "interceptEmergencyConfirm": "Open now",
+  "interceptOpenShort": "Open {minutes} min",
+  "@interceptOpenShort": {
+    "description": "Short button label: open the paused app for so many minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "interceptEmergencyAdvice": "Is it really urgent? Most things can wait five minutes.|Each shortcut makes the next one easier. Try not to make it a habit.|You set this pause for a reason. Please don't skip it unless you must.|Tomorrow's you would rather you waited.|This door is for real emergencies, not for boredom.|Try the wait instead: it is shorter than it feels.",
+  "@interceptEmergencyAdvice": {
+    "description": "Lines asking the user not to use the emergency pass, separated by |; one is shown each time"
+  },
+  "settingsStrictness": "How strict",
+  "settingsStrictnessHint": "{count, plural, =0{No emergency pass: every opening waits.} =1{1 emergency pass a day opens a paused app at once.} other{{count} emergency passes a day open a paused app at once.}}",
+  "@settingsStrictnessHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "strictnessGentle": "Gentle",
+  "strictnessBalanced": "Balanced",
+  "strictnessStrict": "Strict",
+  "strictnessLocked": "Locked",
+  "undo": "Undo",
+  "eventDeleted": "Deleted “{title}”",
+  "@eventDeleted": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarAddToDay": "Add to this day",
+  "calendarHoldHint": "Hold a day to add something to it",
+  "eventTitleLabel": "Name",
+  "eventYear": "Year",
+  "eventAllDay": "All day",
+  "eventOtherTime": "Other",
+  "eventPassed": "That day has already passed",
+  "eventPresetMemorial": "Memorial day",
+  "eventPresetBirthday": "Birthday",
+  "eventPresetAnniversary": "Anniversary",
+  "eventPresetAppointment": "Appointment",
+  "walletScreenTitle": "Wallet",
+  "walletMoneyTab": "Money",
+  "walletPapersTab": "Documents",
+  "chatMenu": "Chat menu",
+  "@chatMenu": {
+    "description": "Tooltip of the three-dot menu in the chat"
+  },
+  "chatHistory": "Earlier chats",
+  "@chatHistory": {
+    "description": "Menu action and title of the screen with the chats of earlier days"
+  },
+  "chatHistoryEmpty": "No earlier chats yet. Each day's chat is kept here from tomorrow on.",
+  "@chatHistoryEmpty": {
+    "description": "Shown when no earlier chat is kept"
+  },
+  "chatSettings": "Settings",
+  "@chatSettings": {
+    "description": "Menu action in the chat that opens Settings"
+  },
+  "walletEditPhoto": "Crop and rotate",
+  "@walletEditPhoto": {
+    "description": "Button that opens the crop and rotate screen for a wallet photo"
+  },
+  "chatThinkingWords": "Thinking|Musing|Cooking|Pondering|Brewing|Stirring|Noodling|Digging|Simmering|Connecting dots",
+  "@chatThinkingWords": {
+    "description": "Ways to say that the companion is thinking, separated by |, shown one after the other while it works on an answer"
+  },
+  "walletLocked": "Documents are locked",
+  "@walletLocked": {
+    "description": "Shown on the papers tab of the wallet before it is unlocked"
+  },
+  "walletUnlock": "Unlock",
+  "@walletUnlock": {
+    "description": "Button that asks for the fingerprint or screen lock"
+  },
+  "walletUnlockTitle": "Unlock your documents",
+  "@walletUnlockTitle": {
+    "description": "Title of the system prompt that asks for the fingerprint or screen lock"
+  },
+  "voiceMute": "Stop reading aloud",
+  "@voiceMute": {
+    "description": "Button on the voice screen that stops answers being read aloud"
+  },
+  "voiceUnmute": "Read answers aloud",
+  "@voiceUnmute": {
+    "description": "Button on the voice screen that lets answers be read aloud"
+  },
+  "tourDay": "Your day",
+  "@tourDay": {
+    "description": "Plans and free trial text"
+  },
+  "tourDayBody": "To-dos and small habits in one list.",
+  "@tourDayBody": {
+    "description": "Plans and free trial text"
+  },
+  "tourScroll": "Scroll less",
+  "@tourScroll": {
+    "description": "Plans and free trial text"
+  },
+  "tourScrollBody": "A pause before the apps that eat your time.",
+  "@tourScrollBody": {
+    "description": "Plans and free trial text"
+  },
+  "tourMoney": "Money and dates",
+  "@tourMoney": {
+    "description": "Plans and free trial text"
+  },
+  "tourMoneyBody": "Note what you spend. Never miss an important day.",
+  "@tourMoneyBody": {
+    "description": "Plans and free trial text"
+  },
+  "tourChat": "Talk it over",
+  "@tourChat": {
+    "description": "Plans and free trial text"
+  },
+  "tourChatBody": "Ask, plan or keep a diary by chatting.",
+  "@tourChatBody": {
+    "description": "Plans and free trial text"
+  },
+  "obTrialTitle": "{days} days, everything open",
+  "@obTrialTitle": {
+    "description": "Title of the walk-through page about the free trial",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "obTrialBody": "No card. Nothing is charged on its own.",
+  "@obTrialBody": {
+    "description": "Plans and free trial text"
+  },
+  "obTrialCta": "Start my {days} free days",
+  "@obTrialCta": {
+    "description": "Button that starts the free trial",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "obTrialThen": "Then from {price} a month. See plans",
+  "@obTrialThen": {
+    "description": "Quiet line under the trial steps; opens the plans",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "trialToday": "Today",
+  "@trialToday": {
+    "description": "Plans and free trial text"
+  },
+  "trialTodayBody": "Everything is open.",
+  "@trialTodayBody": {
+    "description": "Plans and free trial text"
+  },
+  "trialDay": "Day {day}",
+  "@trialDay": {
+    "description": "Label of a later day on the trial timeline",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "trialNoteBody": "A quiet note inside the app. No notification.",
+  "@trialNoteBody": {
+    "description": "Plans and free trial text"
+  },
+  "trialEndBody": "Choose a plan to keep going, or stop here.",
+  "@trialEndBody": {
+    "description": "Plans and free trial text"
+  },
+  "planTitle": "Your plan",
+  "@planTitle": {
+    "description": "Plans and free trial text"
+  },
+  "planPro": "Socius Pro",
+  "@planPro": {
+    "description": "Plans and free trial text"
+  },
+  "planProBody": "Thank you. Everything is open.",
+  "@planProBody": {
+    "description": "Plans and free trial text"
+  },
+  "planTrialLeft": "{count, plural, =0{Free days are over} =1{Last free day} other{{count} free days left}}",
+  "@planTrialLeft": {
+    "description": "How many free trial days are left",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planTrialBody": "Everything stays open until then. Choose a plan whenever you like.",
+  "@planTrialBody": {
+    "description": "Plans and free trial text"
+  },
+  "planTrialOver": "Your free days are over",
+  "@planTrialOver": {
+    "description": "Plans and free trial text"
+  },
+  "planTrialOverBody": "Everything you saved is still here to read. Choose a plan to add more and to put {name} back in front of your apps.",
+  "@planTrialOverBody": {
+    "description": "Text on the plans screen once the trial is over",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planYearly": "Yearly",
+  "@planYearly": {
+    "description": "Plans and free trial text"
+  },
+  "planMonthly": "Monthly",
+  "@planMonthly": {
+    "description": "Plans and free trial text"
+  },
+  "planPerYear": "{price} a year",
+  "@planPerYear": {
+    "description": "Price of the yearly plan",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "planPerMonth": "{price} a month",
+  "@planPerMonth": {
+    "description": "Price for one month",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "planSave": "Save {percent}%",
+  "@planSave": {
+    "description": "Badge on the yearly plan",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "planContinueYearly": "Continue with yearly",
+  "@planContinueYearly": {
+    "description": "Plans and free trial text"
+  },
+  "planContinueMonthly": "Continue with monthly",
+  "@planContinueMonthly": {
+    "description": "Plans and free trial text"
+  },
+  "planRenewNote": "Renews until you cancel. Cancel any time in the store.",
+  "@planRenewNote": {
+    "description": "Plans and free trial text"
+  },
+  "planRestore": "Restore purchases",
+  "@planRestore": {
+    "description": "Plans and free trial text"
+  },
+  "planRestoreNone": "No purchase was found on this account.",
+  "@planRestoreNone": {
+    "description": "Plans and free trial text"
+  },
+  "planStoreUnavailable": "The store is not available right now.",
+  "@planStoreUnavailable": {
+    "description": "Plans and free trial text"
+  },
+  "planFailed": "The purchase did not go through. Nothing was charged.",
+  "@planFailed": {
+    "description": "Plans and free trial text"
+  },
+  "planSeePlans": "See plans",
+  "@planSeePlans": {
+    "description": "Plans and free trial text"
+  },
+  "quickNoticeTitle": "Quick note",
+  "@quickNoticeTitle": {
+    "description": "Quick note and settings text"
+  },
+  "quickNoticeBody": "Type “coffee 45k” or “call mum tomorrow 9am”",
+  "@quickNoticeBody": {
+    "description": "Quick note and settings text"
+  },
+  "quickNoticeAction": "Write",
+  "@quickNoticeAction": {
+    "description": "Quick note and settings text"
+  },
+  "quickNoticeHint": "Spending or a to-do",
+  "@quickNoticeHint": {
+    "description": "Quick note and settings text"
+  },
+  "settingsQuickNotice": "Quick note in notifications",
+  "@settingsQuickNotice": {
+    "description": "Quick note and settings text"
+  },
+  "settingsQuickNoticeHint": "A quiet pinned line to jot down spending or a to-do without opening the app.",
+  "@settingsQuickNoticeHint": {
+    "description": "Quick note and settings text"
+  },
+  "chatQuickNoted": "Noted.",
+  "@chatQuickNoted": {
+    "description": "Quick note and settings text"
+  },
+  "chatQuickOffline": "I can't get online right now, but I noted it.",
+  "@chatQuickOffline": {
+    "description": "Quick note and settings text"
+  },
+  "settingsGeneral": "General",
+  "@settingsGeneral": {
+    "description": "Quick note and settings text"
+  },
+  "settingsLook": "Look",
+  "@settingsLook": {
+    "description": "Quick note and settings text"
+  },
+  "itemDay": "Day",
+  "@itemDay": {
+    "description": "Quick note and settings text"
+  },
+  "chatQuickKept": "I can't get online right now. I kept this and will look at it once I'm back.",
+  "@chatQuickKept": {
+    "description": "Quick note and settings text"
+  },
+  "levelOpens": "Opens a day: {count}",
+  "@levelOpens": {
+    "description": "Levels, notices and penalty",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "levelOpensNone": "Opens a day: no limit",
+  "@levelOpensNone": {
+    "description": "Levels, notices and penalty"
+  },
+  "levelFirstWait": "First wait: {time}",
+  "@levelFirstWait": {
+    "description": "Levels, notices and penalty",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "levelPasses": "Urgent skips a day: {count}",
+  "@levelPasses": {
+    "description": "Levels, notices and penalty",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "levelWaitGrows": "Every open makes the next wait longer.",
+  "@levelWaitGrows": {
+    "description": "Levels, notices and penalty"
+  },
+  "dodgeRemoveWarning": "{app} is off the list. Putting it back within a day doubles your waits.",
+  "@dodgeRemoveWarning": {
+    "description": "Levels, notices and penalty",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "dodgeCaught": "{app} is back after a break from the list. Waits are ×{factor} for 24 hours.",
+  "@dodgeCaught": {
+    "description": "Levels, notices and penalty",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "factor": {
+        "type": "int"
+      }
+    }
+  },
+  "interceptPenalty": "Waits are ×{factor} for now: a paused app was taken off the list and put back.",
+  "@interceptPenalty": {
+    "description": "Levels, notices and penalty",
+    "placeholders": {
+      "factor": {
+        "type": "int"
+      }
+    }
+  },
+  "noticesTitle": "Notifications",
+  "@noticesTitle": {
+    "description": "Levels, notices and penalty"
+  },
+  "noticesEmpty": "Nothing new.",
+  "@noticesEmpty": {
+    "description": "Levels, notices and penalty"
+  },
+  "noticesClear": "Clear all",
+  "@noticesClear": {
+    "description": "Levels, notices and penalty"
+  },
+  "noticeDodgeTitle": "Waits are ×{factor}",
+  "@noticeDodgeTitle": {
+    "description": "Levels, notices and penalty",
+    "placeholders": {
+      "factor": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeDodgeBody": "{app} was taken off the list and put back. Waits stay longer for 24 hours.",
+  "@noticeDodgeBody": {
+    "description": "Levels, notices and penalty",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeQuickImportedTitle": "Saved from the notification",
+  "@noticeQuickImportedTitle": {
+    "description": "Levels, notices and penalty"
+  },
+  "noticeQuickReviewedTitle": "Offline lines checked",
+  "@noticeQuickReviewedTitle": {
+    "description": "Levels, notices and penalty"
+  },
+  "noticeLines": "Lines: {count}",
+  "@noticeLines": {
+    "description": "Levels, notices and penalty",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appsHistory": "History of the list",
+  "@appsHistory": {
+    "description": "History of the paused apps list"
+  },
+  "appsHistoryAdded": "{app} added",
+  "@appsHistoryAdded": {
+    "description": "History of the paused apps list",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appsHistoryRemoved": "{app} removed",
+  "@appsHistoryRemoved": {
+    "description": "History of the paused apps list",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appsHistoryCount": "Paused items changed to {count}",
+  "@appsHistoryCount": {
+    "description": "History of the paused apps list",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayDone": "Done",
+  "@todayDone": {
+    "description": "Title of the folded group of finished items under today's list"
+  },
+  "appsGuardingNone": "No apps chosen yet",
+  "@appsGuardingNone": {
+    "description": "Card of chosen apps while none is chosen"
+  },
+  "appsGuardingHint": "Switch on the apps you lose time in. They show up here; tap one to let it go.",
+  "@appsGuardingHint": {
+    "description": "Card of chosen apps while none is chosen"
+  },
+  "settingsSounds": "Sounds",
+  "@settingsSounds": {
+    "description": "Settings switch for sound effects"
+  },
+  "settingsSoundsHint": "Small sounds when you tap, tick and finish things.",
+  "@settingsSoundsHint": {
+    "description": "Settings switch for sound effects"
+  },
+  "planHeroTitle": "Take your time back from social media",
+  "@planHeroTitle": {
+    "description": "Plans screen: what the app is for, cutting down on social media"
+  },
+  "planHeroPause": "A pause before every open, so you choose instead of drifting in",
+  "@planHeroPause": {
+    "description": "Plans screen: what the app is for, cutting down on social media"
+  },
+  "planHeroLimit": "A daily limit on opens, and waits that grow each time",
+  "@planHeroLimit": {
+    "description": "Plans screen: what the app is for, cutting down on social media"
+  },
+  "planHeroLevels": "Four levels of strictness, from gentle to locked",
+  "@planHeroLevels": {
+    "description": "Plans screen: what the app is for, cutting down on social media"
+  },
+  "planStatWalks": "times you walked away",
+  "@planStatWalks": {
+    "description": "Plans screen: what the app is for, cutting down on social media"
+  },
+  "planStatQuiet": "days without scrolling",
+  "@planStatQuiet": {
+    "description": "Plans screen: what the app is for, cutting down on social media"
+  },
+  "planAlso": "Also inside: to-dos, habits, spending and your assistant.",
+  "@planAlso": {
+    "description": "Plans screen: what the app is for, cutting down on social media"
+  },
+  "chatErrorLimit": "That's all my AI answers for today. I'll have more tomorrow.",
+  "@chatErrorLimit": {
+    "description": "Chat: the day's allowance of AI answers is used up"
+  },
+  "chatErrorLimitPlans": "See plans for more",
+  "@chatErrorLimitPlans": {
+    "description": "Chat: button under the message that the day's AI answers are used up, for someone without a plan"
+  },
+  "chatErrorEmpty": "I couldn't put an answer together. Try saying it another way.",
+  "@chatErrorEmpty": {
+    "description": "Chat: the AI was reached but gave no usable answer"
+  },
+  "expenseNote": "What it was",
+  "@expenseNote": {
+    "description": "Expense sheet when editing: label of the field for what was bought"
+  },
+  "expenseAmount": "Amount",
+  "@expenseAmount": {
+    "description": "Expense sheet when editing: label of the field for the amount of money"
+  },
+  "planPending": "Your payment is waiting to be confirmed. Pro opens by itself once it goes through.",
+  "planLoading": "Getting prices from the store…",
+  "planPricesFailed": "The prices could not be loaded. Check your connection and try again.",
+  "planRetry": "Try again",
+  "planTerms": "Terms",
+  "planPrivacy": "Privacy",
+  "planManage": "Manage or cancel your plan",
+  "planStartFree": "{n, plural, =1{Start 1 free day} other{Start {n} free days}}",
+  "@planStartFree": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "planPopular": "Most popular",
+  "planNoteTrial": "Free for {n} days. First charge on {date}: {price}. Renews until you cancel. Cancel any time in the store.",
+  "@planNoteTrial": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "planNoteNow": "First charge today: {price}. Renews until you cancel. Cancel any time in the store.",
+  "@planNoteNow": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "planSoFar": "What you have done so far",
+  "planStatDone": "things done",
+  "planStatBlooms": "days in flower",
+  "obOfferTitleApps": "{name} will help you scroll less on {apps} and get things done every day",
+  "@obOfferTitleApps": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "apps": {
+        "type": "String"
+      }
+    }
+  },
+  "obOfferTitle": "{name} will help you scroll less and get things done every day",
+  "@obOfferTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "obOfferTwo": "{first} and {second}",
+  "@obOfferTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "obOfferFree": "Today: free",
+  "obOfferCharge": "{date}: first charge",
+  "@obOfferCharge": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "obOfferNote": "Day {day}: a note in the app",
+  "@obOfferNote": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "obOfferChoose": "Day {day}: choose a plan or stop",
+  "@obOfferChoose": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmMissionTitle": "How to turn it off",
+  "alarmMissionBody": "Choose what you do before the alarm goes quiet. Pick the easy one if puzzles are not for you.",
+  "missionHold": "Press and hold",
+  "missionHoldBody": "Hold one big button for {seconds} seconds. Nothing to think about.",
+  "@missionHoldBody": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "missionShake": "Shake the phone",
+  "missionShakeBody": "Shake it {count} times.",
+  "@missionShakeBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missionSteps": "Walk",
+  "missionStepsBody": "Take {count} steps with the phone in your hand.",
+  "@missionStepsBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missionMatch": "Match the picture",
+  "missionMatchBody": "Tap the picture that is the same, {count} times. No numbers, no words.",
+  "@missionMatchBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missionMath": "Sums",
+  "missionMathBody": "Work out {count} sums. Choose how hard.",
+  "@missionMathBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missionMathEasy": "Easy",
+  "missionMathMedium": "Medium",
+  "missionMathHard": "Hard",
+  "missionScan": "Scan a code",
+  "missionScanBody": "Scan a barcode or QR code you chose, such as the one on your toothpaste. Works without internet.",
+  "missionScanChoose": "Choose the code",
+  "missionScanChange": "Change the code",
+  "missionScanSaved": "Code saved",
+  "missionScanPrompt": "Point the camera at the barcode or QR code you want to use.",
+  "missionScanNoCamera": "The camera cannot be used. Allow it in the phone's settings, or choose another way.",
+  "missionTry": "Try it now",
+  "alarmHoldButton": "Hold to stop",
+  "alarmHoldHint": "Keep your finger on the button until the ring is full",
+  "alarmShakeHint": "Shake your phone",
+  "alarmStepsHint": "Get up and walk",
+  "alarmMatchHint": "Tap the picture that is the same",
+  "alarmScanHint": "Scan the code you chose",
+  "alarmScanWrong": "That is a different code",
+  "alarmCantDo": "I can't do this right now",
+  "alarmFallback": "Changed to matching pictures.",
+  "alarmEased": "Made it a little easier.",
+  "alarmCount": "{done} of {total}",
+  "@alarmCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmRepeatNote": "On this iPhone an alarm reminds you several times in a row instead of ringing without end.",
+  "settingsAlarmMission": "Turning alarms off",
+  "wakeTitle": "Getting up",
+  "wakeStreak": "{count, plural, =0{No days up on time yet} =1{1 day up on time} other{{count} days up on time in a row}}",
+  "@wakeStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wakeEmpty": "Alarms you answer will be listed here.",
+  "wakeUpIn": "Up in {time}",
+  "@wakeUpIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "wakeEmergency": "Stopped as an emergency",
+  "obAlarmTitle": "How do you want to turn alarms off?",
+  "obAlarmBody": "An alarm keeps ringing until you do one small thing. Pick what suits you; you can change it any time.",
+  "widgetSpendToday": "Today",
+  "widgetSpendMonth": "This month",
+  "widgetQuickExpense": "Spending",
+  "widgetQuickTodo": "To-do",
+  "widgetQuickVoice": "Speak",
+  "journeyTitle": "{name}'s journeys",
+  "@journeyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyHomeHint": "Finish today's list, or make the plant flower, and {name} sets off on a trip.",
+  "@journeyHomeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyDoneToday": "{name} has been out today. Another trip tomorrow.",
+  "@journeyDoneToday": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyAway": "{name} is out exploring · back at {time}",
+  "@journeyAway": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyBack": "{name} is back with a story",
+  "@journeyBack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyHear": "Hear the story",
+  "journeyFound": "{name} brought back: {thing}",
+  "@journeyFound": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyJustListen": "Just listen",
+  "journeyStageBaby": "Baby",
+  "journeyStageSmall": "Little one",
+  "journeyStageBig": "Big one",
+  "journeyStageGrown": "Grown-up",
+  "journeyGrow": "{count, plural, =1{1 more trip until {name} grows} other{{count} more trips until {name} grows}}",
+  "@journeyGrow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyGrownUp": "{name} is fully grown",
+  "@journeyGrownUp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyTrips": "{count, plural, =0{No trips yet} =1{1 trip} other{{count} trips}}",
+  "@journeyTrips": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "traitCurious": "Curious",
+  "traitCalm": "Calm",
+  "traitPlayful": "Playful",
+  "traitCaring": "Caring",
+  "traitBrave": "Brave",
+  "journeyCharacter": "Character",
+  "journeyCharacterEmpty": "Answer {name}'s questions and its character takes shape.",
+  "@journeyCharacterEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyBook": "Finds · {count} of {total}",
+  "@journeyBook": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "journeyUnknown": "Not found yet",
+  "journeyEnergy": "Meals for the road · {count} of {max}",
+  "@journeyEnergy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "journeyEnergyHint": "A well-fed {name} goes further and finds rarer things.",
+  "@journeyEnergyHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tale0": "I followed a line of ants all the way to their hill. They carry things ten times their size and never complain.",
+  "tale1": "I sat by the pond until a frog trusted me enough to sit too. Neither of us said a word. It was perfect.",
+  "tale2": "The wind turned me around and I was lost for a while. Then I saw our hill and everything was fine again.",
+  "tale3": "I met a snail going the same way. We raced. I won't say who won.",
+  "tale4": "It rained, so I waited under a big leaf and listened. Rain sounds different on every leaf.",
+  "tale5": "I climbed the highest rock I could find. From up there a whole day looks small and doable.",
+  "tale6": "A bird taught me three notes of its song. I practised the whole way home.",
+  "tale7": "I found a place where the grass is so soft I nearly fell asleep. I am keeping it to show you one day.",
+  "tale8": "I helped a beetle back onto its feet. It walked off without a thank-you, which is fine.",
+  "tale9": "I watched the clouds, and one looked exactly like you finishing your list.",
+  "tale10": "I crossed the stream on stepping stones. The third one wobbled. I went anyway.",
+  "tale11": "I walked until the light turned golden, and then all I wanted was to come home and tell you.",
+  "find0": "A smooth river pebble",
+  "find1": "A feather",
+  "find2": "An acorn",
+  "find3": "A four-leaf clover",
+  "find4": "A seashell",
+  "find5": "A pine cone",
+  "find6": "A red button",
+  "find7": "A dried flower",
+  "find8": "A tiny lantern",
+  "find9": "A map with one corner missing",
+  "find10": "A star-shaped stone",
+  "find11": "A jar of morning mist",
+  "find12": "A silver bell",
+  "find13": "A leaf turned to stone",
+  "find14": "A compass that points home",
+  "find15": "A marble with a galaxy inside",
+  "ask0": "When you find a path you don't know, do you follow it or stop and look first?",
+  "ask0a": "Follow it",
+  "ask0b": "Stop and look",
+  "ask1": "What makes a good day better: a silly game, or doing something kind for someone?",
+  "ask1a": "A silly game",
+  "ask1b": "Something kind",
+  "ask2": "When something feels a little scary, do you go anyway or wait until it feels right?",
+  "ask2a": "Go anyway",
+  "ask2b": "Wait a little",
+  "ask3": "With one free hour, would you learn something new or just play?",
+  "ask3a": "Learn something",
+  "ask3b": "Just play",
+  "ask4": "A friend is having a bad day. Do you stay close, or go and fix what is wrong?",
+  "ask4a": "Stay close",
+  "ask4b": "Go and fix it",
+  "ask5": "How do you like your evenings: quiet, or full of fun?",
+  "ask5a": "Quiet",
+  "ask5b": "Full of fun",
+  "weekTitle": "This week",
+  "weekHint": "Starts again every Monday. What you earned stays.",
+  "weekItems": "Finish {target} items",
+  "@weekItems": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "weekWalks": "Walk away from an app {target} times",
+  "@weekWalks": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "weekBlooms": "Make {target} plants flower",
+  "@weekBlooms": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "weekReward": "+{count} treats",
+  "@weekReward": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guardOffTitle": "Pausing apps has stopped",
+  "guardOffBody": "The permission was switched off. Tap to switch it back on.",
+  "reminderNoPermission": "Saved, but notifications are switched off for this app, so the reminder cannot ring. Switch them on in the phone's settings.",
+  "widgetGuardTitle": "Social media today",
+  "@widgetGuardTitle": {
+    "description": "Home-screen widget about social media use: a label under or beside a number, or a short unit after a number"
+  },
+  "widgetGuardSaved": "saved",
+  "@widgetGuardSaved": {
+    "description": "Home-screen widget about social media use: a label under or beside a number, or a short unit after a number"
+  },
+  "widgetGuardWaited": "waited",
+  "@widgetGuardWaited": {
+    "description": "Home-screen widget about social media use: a label under or beside a number, or a short unit after a number"
+  },
+  "widgetGuardWalks": "walked away",
+  "@widgetGuardWalks": {
+    "description": "Home-screen widget about social media use: a label under or beside a number, or a short unit after a number"
+  },
+  "widgetGuardOpens": "opened",
+  "@widgetGuardOpens": {
+    "description": "Home-screen widget about social media use: a label under or beside a number, or a short unit after a number"
+  },
+  "widgetUnitMin": "m",
+  "@widgetUnitMin": {
+    "description": "Home-screen widget about social media use: a label under or beside a number, or a short unit after a number"
+  },
+  "widgetUnitHour": "h",
+  "@widgetUnitHour": {
+    "description": "Home-screen widget about social media use: a label under or beside a number, or a short unit after a number"
+  },
+  "progressLess": "{time} less than yesterday by this hour",
+  "@progressLess": {
+    "description": "Overview of social media use on the Your day screen",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "progressMore": "{time} more than yesterday by this hour",
+  "@progressMore": {
+    "description": "Overview of social media use on the Your day screen",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "progressSame": "Same as yesterday by this hour",
+  "@progressSame": {
+    "description": "Overview of social media use on the Your day screen"
+  },
+  "rewardNewOutfit": "New outfit",
+  "@rewardNewOutfit": {
+    "description": "The celebration shown when something is earned for the companion"
+  },
+  "rewardNewHome": "New home",
+  "@rewardNewHome": {
+    "description": "The celebration shown when something is earned for the companion"
+  },
+  "rewardTreatsEarned": "Treats earned",
+  "@rewardTreatsEarned": {
+    "description": "The celebration shown when something is earned for the companion"
+  },
+  "rewardWeekDone": "Weekly goal reached",
+  "@rewardWeekDone": {
+    "description": "The celebration shown when something is earned for the companion"
+  },
+  "rewardGrew": "{name} grew",
+  "@rewardGrew": {
+    "description": "The celebration shown when something is earned for the companion",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardOutfitUse": "{name} can wear it right now. Change it any time in its room.",
+  "@rewardOutfitUse": {
+    "description": "The celebration shown when something is earned for the companion",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardHomeUse": "It now stands in {name}'s garden, on the home screen too.",
+  "@rewardHomeUse": {
+    "description": "The celebration shown when something is earned for the companion",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardTreatsUse": "Treats are {name}’s food. Well fed, it sets off on trips and grows.",
+  "@rewardTreatsUse": {
+    "description": "The celebration shown when something is earned for the companion",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardGrewUse": "Every trip makes {name} a little bigger.",
+  "@rewardGrewUse": {
+    "description": "The celebration shown when something is earned for the companion",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardWear": "Wear it now",
+  "@rewardWear": {
+    "description": "The celebration shown when something is earned for the companion"
+  },
+  "rewardMoveIn": "Move in",
+  "@rewardMoveIn": {
+    "description": "The celebration shown when something is earned for the companion"
+  },
+  "rewardFeed": "Feed {name}",
+  "@rewardFeed": {
+    "description": "The celebration shown when something is earned for the companion",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardNice": "Nice!",
+  "@rewardNice": {
+    "description": "The celebration shown when something is earned for the companion"
+  },
+  "settingsLiveDay": "Today in the Dynamic Island",
+  "settingsLiveDayHint": "Keeps what is left today on the Lock Screen and in the Dynamic Island, with buttons to note an expense or add a to-do.",
+  "liveFocusBody": "Phone down. {name} is keeping watch.",
+  "@liveFocusBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "liveFocusDone": "Session finished",
+  "shieldLimitReached": "You have used today's {count} openings. It opens again tomorrow.",
+  "@shieldLimitReached": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "shieldFocusLocked": "A focus session is running. It opens again when the session is over.",
+  "liveTick": "Done",
+  "journeyWidgetAway": "{name} is out exploring",
+  "@journeyWidgetAway": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmKitTitle": "Time to get up",
+  "alarmKitOpen": "Turn off in Socius",
+  "alarmKitUsage": "Socius rings your alarms even when the phone is silent or in a Focus.",
+  "settingsDataTitle": "Your data",
+  "settingsExport": "Export my data",
+  "settingsExportHint": "A file with your list, notes, spending and calendar, to keep or move elsewhere.",
+  "settingsDelete": "Delete all my data",
+  "settingsDeleteHint": "Removes everything this app keeps on this phone.",
+  "settingsDeleteQuestion": "Delete everything?",
+  "settingsDeleteBody": "Your list, notes, spending, calendar, garden and companion are removed from this phone. This cannot be undone. A paid plan is not cancelled by this.",
+  "settingsDeleteConfirm": "Delete everything",
+  "settingsDeleteDone": "Everything is deleted. Close the app and open it again to start fresh.",
+  "settingsSupport": "Contact support",
+  "settingsVersion": "Version {version}",
+  "@settingsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseDeleted": "Expense deleted",
+  "homeAllNotes": "All notes",
+  "notesSearchHint": "Search notes",
+  "notesEmpty": "No notes yet.",
+  "notesNoMatch": "Nothing matches.",
+  "noteDeleted": "Note deleted",
+  "iconNames": "Water|Book|Walk|Run|Calm|Sleep|Less phone|Food|Paw|Rabbit|Bird|Bee|Leaf|Sun|Heart|Star|Study|Writing|Work|Code|Music|Art|Bike|Gym|Cleaning|Shopping|Call|Medicine",
+  "@iconNames": {
+    "description": "Names read by screen readers for the pictures a task can carry. 28 names separated by |, in exactly this order; do not add or remove any.",
+    "placeholders": {}
+  },
+  "blockWindows": "Quiet hours",
+  "@blockWindows": {
+    "description": "Title of the weekly hours in which paused apps stay shut"
+  },
+  "blockWindowsNeedApps": "Choose at least one app first. Right now there is nothing to keep shut.",
+  "@blockWindowsNeedApps": {
+    "description": "Shown when quiet hours are switched on with no app chosen"
+  },
+  "blockWindowSleep": "Bedtime",
+  "@blockWindowSleep": {
+    "description": "Name of the quiet hours for sleeping"
+  },
+  "blockWindowWork": "Work hours",
+  "@blockWindowWork": {
+    "description": "Name of the quiet hours for working"
+  },
+  "blockWindowStudy": "Study time",
+  "@blockWindowStudy": {
+    "description": "Name of the quiet hours for studying"
+  },
+  "blockWindowSleepNow": "{name} is asleep",
+  "@blockWindowSleepNow": {
+    "description": "Title of the pause screen during bedtime",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockWindowWorkNow": "{name} is working",
+  "@blockWindowWorkNow": {
+    "description": "Title of the pause screen during work hours",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockWindowStudyNow": "{name} is studying",
+  "@blockWindowStudyNow": {
+    "description": "Title of the pause screen during study time",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockWindowUntil": "Your paused apps open again at {time}.",
+  "@blockWindowUntil": {
+    "description": "When the quiet hours end",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "blockWindowFrom": "From {time}",
+  "@blockWindowFrom": {
+    "description": "Button with the start time of quiet hours",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "blockWindowTo": "To {time}",
+  "@blockWindowTo": {
+    "description": "Button with the end time of quiet hours",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focusStopKeeps": "These minutes are not counted. What {name} is making stays half done and waits for next time.",
+  "@focusStopKeeps": {
+    "description": "Shown when the user is about to stop a focus session. Calm, no blame: nothing is lost.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "focusLeftKeeps": "You went to another app, so these minutes are not counted. {name} keeps the half-done thing for next time.",
+  "@focusLeftKeeps": {
+    "description": "Shown when a focus session ended because the user went to another app. Calm, no blame.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "craftDone": "{name} made this: {thing}. A bit crooked. Very proud.",
+  "@craftDone": {
+    "description": "Shown after a finished focus session and in its notification. The companion is clumsy at handicraft and proud of it. thing is one of craftNames.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "craftHalfDone": "Half done: {thing}",
+  "@craftHalfDone": {
+    "description": "Names the thing the companion has not finished yet. thing is one of craftNames.",
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "craftShelfTitle": "Made by {name}",
+  "@craftShelfTitle": {
+    "description": "Title of the collection of things the companion made, and name of the button that opens it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "craftShelfHint": "{name} finishes one thing in each focus session.",
+  "@craftShelfHint": {
+    "description": "One line under the title of the collection.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "craftUnknown": "Not made yet",
+  "@craftUnknown": {
+    "description": "An empty place in the collection of things the companion made."
+  },
+  "craftTimes": "{thing}, {count, plural, =1{made once} other{made {count} times}}",
+  "@craftTimes": {
+    "description": "Read by screen readers for a thing in the collection. thing is its name and its colour.",
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "craftNames": "mug|teacup|mitten|jumper|bag|umbrella|blanket|tiny sofa|lamp|boat|bell|key ring|cake|toy car|rocket|watch|notebook|medal|birdhouse|robot",
+  "@craftNames": {
+    "description": "Small things the companion makes out of wool. Exactly 20 names separated by |, in exactly this order, written as in the middle of a sentence and without an article."
+  },
+  "craftColours": "pink|yellow|green|blue",
+  "@craftColours": {
+    "description": "Colours of wool, shown after the name of a thing: 'mug, pink'. Exactly 4 separated by |, in exactly this order."
+  },
+  "weekReportOpen": "A look back at last week",
+  "@weekReportOpen": {
+    "description": "Row that opens the story of the last finished week"
+  },
+  "weekReportTitle": "Last week",
+  "@weekReportTitle": {
+    "description": "Title of the screen where the companion tells about the last finished week"
+  },
+  "weekReportPicture": "{name} in its little world",
+  "@weekReportPicture": {
+    "description": "Screen reader label of the drawing of the companion",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "weekReportWalked": "{count, plural, =1{Once you were about to open a paused app, and didn't.} other{{count} times you were about to open a paused app, and didn't.}}",
+  "@weekReportWalked": {
+    "description": "The companion tells how often the user walked away from a paused app last week",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekReportMore": "{count} more than the week before.",
+  "@weekReportMore": {
+    "description": "Follows a number of last week: how much higher it was than the week before. Neutral, not praise",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekReportSame": "The same as the week before.",
+  "@weekReportSame": {
+    "description": "Follows a number of last week that equals the week before"
+  },
+  "weekReportLess": "The week before it was {count}.",
+  "@weekReportLess": {
+    "description": "Follows a number of last week that was higher the week before. States it once, without judging",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekReportRegained": "{time} less in paused apps than the week before. That time is yours again.",
+  "@weekReportRegained": {
+    "description": "Time is words such as 1 hour 20 minutes",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "weekReportTime": "{time} in paused apps. The week before it was {before}.",
+  "@weekReportTime": {
+    "description": "Said when the time did not go down. States it once, without judging",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "weekReportHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@weekReportHours": {
+    "description": "Part of a length of time",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekReportMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@weekReportMinutes": {
+    "description": "Part of a length of time, may follow the hours",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekReportOpened": "{count, plural, =1{You opened a paused app once.} other{You opened paused apps {count} times.}}",
+  "@weekReportOpened": {
+    "description": "How often paused apps were opened last week, without judging",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekReportOpenedMinutes": "{minutes, plural, =1{Up to 1 minute in all.} other{Up to {minutes} minutes in all.}}",
+  "@weekReportOpenedMinutes": {
+    "description": "Follows weekReportOpened: the minutes asked for, added up",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "weekReportBloomed": "{count, plural, =1{The plant flowered on one day. I saw it open.} other{The plant flowered on {count} days. I counted.}}",
+  "@weekReportBloomed": {
+    "description": "On how many days of last week the plant flowered",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekReportDone": "{count, plural, =1{You finished one thing.} other{You finished {count} things.}}",
+  "@weekReportDone": {
+    "description": "Items finished last week",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekReportFocused": "{minutes, plural, =1{1 minute of focus.} other{{minutes} minutes of focus.}}",
+  "@weekReportFocused": {
+    "description": "Minutes of finished focus sessions last week",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "weekReportStepTurnBack": "This week, try turning back once while you wait.",
+  "@weekReportStepTurnBack": {
+    "description": "Small next step: leave a paused app during the waiting time"
+  },
+  "weekReportStepPlant": "{count} small things in a day make the plant flower. Start with one.",
+  "@weekReportStepPlant": {
+    "description": "Small next step; count is always 4",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekReportStepKeep": "Pick one thing that worked last week and do it again today.",
+  "@weekReportStepKeep": {
+    "description": "Small next step after a good week"
+  },
+  "weekReportOwn": "I knitted a scarf. One end is longer than the other. I like it a lot.",
+  "@weekReportOwn": {
+    "description": "The companion tells what it did itself; it is a little clumsy and proud of it"
+  },
+  "weekReportQuiet": "I have nothing written down for last week.",
+  "@weekReportQuiet": {
+    "description": "First line for a week without any data. Calm, no blame"
+  },
+  "weekReportQuietOwn": "I made a cup. The handle is crooked, but it holds water.",
+  "@weekReportQuietOwn": {
+    "description": "Second line for a week without any data: what the companion did itself"
+  },
+  "weekReportQuietStep": "One small thing is enough for today.",
+  "@weekReportQuietStep": {
+    "description": "Last line for a week without any data"
+  },
+  "weekCardOpen": "Make a picture to share",
+  "@weekCardOpen": {
+    "description": "Button that shows the picture of the week before sharing it"
+  },
+  "weekCardShare": "Share",
+  "@weekCardShare": {
+    "description": "Button under the picture of the week"
+  },
+  "weekCardTitle": "A week with {name}",
+  "@weekCardTitle": {
+    "description": "Title on the picture to share; name is the companion's",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "weekCardRegained": "less in paused apps",
+  "@weekCardRegained": {
+    "description": "On the picture to share, under a length of time such as 1h 20m. Very short"
+  },
+  "weekCardWalked": "{count, plural, =1{time walked away} other{times walked away}}",
+  "@weekCardWalked": {
+    "description": "On the picture to share, under the number. Do not repeat the number. Very short",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekCardBloomed": "{count, plural, =1{day in flower} other{days in flower}}",
+  "@weekCardBloomed": {
+    "description": "On the picture to share, under the number. Do not repeat the number. Very short",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekCardDone": "{count, plural, =1{thing done} other{things done}}",
+  "@weekCardDone": {
+    "description": "On the picture to share, under the number. Do not repeat the number. Very short",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekCardFocus": "{count, plural, =1{minute of focus} other{minutes of focus}}",
+  "@weekCardFocus": {
+    "description": "On the picture to share, under the number. Do not repeat the number. Very short",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "obMatchTitle": "{name} could be a good match for you",
+  "@obMatchTitle": {
+    "description": "Title of the egg page in the first run, when the suggested companion is chosen",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "obMatchSleep": "{name} sleeps very well, and would like to go to bed early with you.",
+  "@obMatchSleep": {
+    "description": "Why this companion fits someone who wants to sleep well",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "obMatchMove": "{name} is always up for a walk, just right for moving more.",
+  "@obMatchMove": {
+    "description": "Why this companion fits someone who wants to move more",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "obMatchLearn": "{name} is curious about everything, just right for reading and learning.",
+  "@obMatchLearn": {
+    "description": "Why this companion fits someone who wants to read and learn",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "obMatchFocus": "{name} knows how to sit quietly beside you while you work.",
+  "@obMatchFocus": {
+    "description": "Why this companion fits someone who wants focused work",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "obMatchPeople": "{name} likes to stay close to the ones it loves, just like you.",
+  "@obMatchPeople": {
+    "description": "Why this companion fits someone who wants time for loved ones",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "obMatchRest": "{name} takes its time and is never in a hurry, good company for resting.",
+  "@obMatchRest": {
+    "description": "Why this companion fits someone who wants rest",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "obMatchAnyone": "{name} is easy-going and gets along with everyone.",
+  "@obMatchAnyone": {
+    "description": "Why this companion is suggested when the user did not say what matters",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "obEggOthers": "Or choose another egg",
+  "@obEggOthers": {
+    "description": "Heading above the grid of all eggs"
+  },
+  "obWorldLine": "A small creature that lives in the landscape of this app. It knows your day well, but not everything outside.",
+  "@obWorldLine": {
+    "description": "Says what the companion is, right after it hatched"
+  },
+  "obNameWhat": "What would you like to call me?",
+  "@obNameWhat": {
+    "description": "The companion asks for its name; a suggested name is already in the field below"
+  },
+  "obTimeAsk": "About how many hours a day are you on your phone?",
+  "@obTimeAsk": {
+    "description": "Title of the page that asks for hours of phone use a day"
+  },
+  "obTimeBody": "A rough guess is fine.",
+  "@obTimeBody": {
+    "description": "Below the question about hours a day"
+  },
+  "obTimeHours": "{hours, plural, =1{1 hour} other{{hours} hours}}",
+  "@obTimeHours": {
+    "description": "What a screen reader says for one of the numbers to pick",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "obTimeYear": "That adds up to about {days} full days a year, an estimate from your own number.",
+  "@obTimeYear": {
+    "description": "Hours a day turned into whole days of 24 hours a year; calm, never a warning. days is 15 or more",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "accBeanie": "Beanie",
+  "@accBeanie": {
+    "description": "Outfit: a knitted hat"
+  },
+  "accFlowerCrown": "Flower crown",
+  "@accFlowerCrown": {
+    "description": "Outfit: a wreath of flowers on the head"
+  },
+  "accHeadphones": "Headphones",
+  "@accHeadphones": {
+    "description": "Outfit"
+  },
+  "accBandana": "Bandana",
+  "@accBandana": {
+    "description": "Outfit: a kerchief round the neck"
+  },
+  "homeTreehouse": "Treehouse",
+  "@homeTreehouse": {
+    "description": "Home"
+  },
+  "homeIgloo": "Igloo",
+  "@homeIgloo": {
+    "description": "Home"
+  },
+  "missionWakeUps": "{count, plural, =1{Get up on time 1 morning} other{Get up on time {count} mornings}}",
+  "@missionWakeUps": {
+    "description": "Mission: mornings got up on time for the alarm",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "talesByKind": "I sat still beside a rock for an hour. A sparrow landed on the wrong one of us.|I found a warm wall and had to lie down on it. It took most of the trip. Worth it.|I ran across the whole field with my ears flying. Then I ran back, because it was that good.|I shook hands with a beehive. They were polite about it. I keep my distance now.|I jumped off a step and flapped. It was a short flight, but it was a flight.|I carried a stick home the whole way. At the gate it did not fit through. We are still talking about it.|I followed some tracks very quietly for a long time. They were mine.|I slid down the hill on my belly. At the bottom I walked up again, very seriously.|I said hello to a fish, and it said something back. I think it was about the weather.|I floated over a picnic and gave them some shade. Somebody said thank you to the tree.|I tried to scare a pumpkin. It did not move at all. Very brave, that pumpkin.|I hung from a leaf to see the world upside down. It is the same, only the ducks look surprised.",
+  "@talesByKind": {
+    "description": "Trip stories told in the first person by the companion, one each for: pebble, cat, bunny, bear, chick, puppy, fox, penguin, axolotl, cloud, ghost, water drop. Entries are separated by \"|\": keep their number and order, and use no other \"|\"."
+  },
+  "talesByStage": "I went past the mill today, all by myself. The path goes on after it. I had always wondered.|I can reach the lowest branch now. There was nothing on it. I checked twice.|An old boat lay in the reeds, so I climbed in and played captain. A duck came aboard, then four more. We agreed on a course, and nobody rowed. When the sun got low I said we had arrived, and everyone got off quite satisfied.|I met a mole who was digging to the sea. It is a long way, I told him. He said he only digs until lunch, every day. I helped for a while and we got as far as a turnip. He was pleased. He had not planned for a turnip.|I went back to the pond from my first trips. I remembered it as enormous. It is quite small, and the frog is a grandfather now. He did not know me at first. Then he moved over a little, as he used to, and I sat down.|A very small hedgehog asked me the way to the edge of the forest. I knew it, so we walked there together, at his speed. It took all afternoon. He explained many things to me. About half of them were true.",
+  "@talesByStage": {
+    "description": "Trip stories told by the companion: two when small, two when big, two when fully grown. Entries are separated by \"|\": keep their number and order, and use no other \"|\"."
+  },
+  "situationTales": "I knitted a scarf. One end is twice as wide as the other. I think it is magnificent.|I waved at someone in a field for a long while. It was a scarecrow. Let us keep that between us.|I made up a joke. Why did the snail carry a suitcase? It was moving house. No snail has laughed yet.|I made a cup out of clay. It is crooked and leaks on the left, so I drink from the right. It works perfectly.|I practised greeting the owl all day. When she came I said “enjoy your meal”. She was not eating.|I said good morning to a bush every day for a week, and watered it too. It was a hedgehog. He was very patient.",
+  "@situationTales": {
+    "description": "Small things that happened to the companion at home, told once. Entries are separated by \"|\": keep their number and order, and use no other \"|\"."
+  },
+  "situationRecalls": "I wore my scarf on the way. The wide end is for wind.|I passed the scarecrow again. This time I only nodded.|I told my suitcase joke to another snail. He is still thinking about it.|I took my crooked cup along. It now leaks on the right as well. I drink fast.|I met the owl. I said good evening, quite correctly. Then I walked into a door.|The hedgehog said good morning first today. I had the watering can with me. Habit.",
+  "@situationRecalls": {
+    "description": "How it comes back later to each of the things in situationTales. Entries are separated by \"|\": keep their number and order, and use no other \"|\"."
+  },
+  "situationOpen": "Something small happened at home",
+  "@situationOpen": {
+    "description": "Button that opens a short anecdote of the companion"
+  },
+  "situationClose": "Thanks for telling me",
+  "@situationClose": {
+    "description": "Closes the anecdote"
+  },
+  "journeyAbilities": "Tells you about its trips|Now and then finds far-away things without a meal|Tells longer stories|May bring home two things",
+  "@journeyAbilities": {
+    "description": "What the companion can do as a baby, when small, big and fully grown. Entries are separated by \"|\": keep their number and order, and use no other \"|\"."
+  },
+  "journeyNextAbility": "Next ({stage}): {ability}",
+  "@journeyNextAbility": {
+    "description": "The next ability, with the name of the stage that brings it",
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      },
+      "ability": {
+        "type": "String"
+      }
+    }
+  },
+  "tasteNames": "berries|warm bread|noodle soup|honey|pickles|carrots|quiet ponds|high hills|old libraries|busy markets|deep forests|the seaside|light rain|fresh snow|morning fog|strong wind|warm sun|thunder",
+  "@tasteNames": {
+    "description": "Things the companion likes or not, used in a list in the middle of a line: 6 foods, 6 places, 6 kinds of weather. Entries are separated by \"|\": keep their number and order, and use no other \"|\"."
+  },
+  "tasteTitle": "Likes and dislikes",
+  "@tasteTitle": {
+    "description": "Heading"
+  },
+  "tasteLikes": "Likes: {things}",
+  "@tasteLikes": {
+    "placeholders": {
+      "things": {
+        "type": "String"
+      }
+    }
+  },
+  "tasteDislikes": "Not so keen on: {things}",
+  "@tasteDislikes": {
+    "placeholders": {
+      "things": {
+        "type": "String"
+      }
+    }
+  },
+  "tasteMore": "You get to know {name} trip by trip.",
+  "@tasteMore": {
+    "description": "While some tastes are not known yet",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dayGoalsTitle": "Small goals for today",
+  "@dayGoalsTitle": {
+    "description": "Heading over three small daily goals"
+  },
+  "dayGoalsHint": "Counted by themselves. Nothing to collect.",
+  "@dayGoalsHint": {
+    "description": "Under the daily goals: no need to open the app for them"
+  },
+  "dayWalk": "Walk away from a paused app once",
+  "@dayWalk": {
+    "description": "Daily goal"
+  },
+  "dayBloom": "Today’s plant flowers",
+  "@dayBloom": {
+    "description": "Daily goal"
+  },
+  "petSectionRoom": "Room",
+  "@petSectionRoom": {
+    "description": "Heading over two switches in the companion’s room"
+  },
+  "restTitle": "Taking a few days off",
+  "@restTitle": {
+    "description": "Switch: pauses the day streak"
+  },
+  "restBody": "Your streak stays as it is, and {name} rests at home.",
+  "@restBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restLine": "{name} is resting at home. Take your time.",
+  "@restLine": {
+    "description": "While days off are on",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restEnd": "I’m back",
+  "@restEnd": {
+    "description": "Button that ends the days off"
+  },
+  "seasonTitle": "Seasonal decorations",
+  "@seasonTitle": {
+    "description": "Switch"
+  },
+  "seasonBody": "A light touch in the scene, different each month.",
+  "@seasonBody": {},
+  "seasonLocked": "Part of Pro.",
+  "@seasonLocked": {
+    "description": "Under the seasonal switch when there is no plan"
+  },
+  "voiceSpeaking": "{name} is speaking. Tap to cut in",
+  "@voiceSpeaking": {
+    "description": "Under the companion on the voice screen while it says its answer out loud",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceInterrupt": "Cut in and speak",
+  "@voiceInterrupt": {
+    "description": "Label of the microphone key while the companion is speaking: stops it and listens"
+  },
+  "alarmStopped": "The alarm is off.",
+  "@alarmStopped": {
+    "description": "Shown after an alarm was turned off without its mission"
+  },
+  "blockBreak": "Turn blocking off for a while",
+  "@blockBreak": {
+    "description": "Title of the choice of how long to switch blocking of apps off"
+  },
+  "blockBreakPick": "Until…",
+  "@blockBreakPick": {
+    "description": "Button that picks the time of day until which blocking is off"
+  },
+  "blockBreakOn": "Blocking is off until {time}",
+  "@blockBreakOn": {
+    "description": "Shown while blocking is switched off",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "blockBreakEnd": "Turn blocking back on",
+  "@blockBreakEnd": {
+    "description": "Button that switches blocking on again before its time"
+  },
+  "blockBreakLog": "Blocking off for {time}",
+  "@blockBreakLog": {
+    "description": "History of the paused apps list: blocking was switched off for this long, e.g. 30m",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "blockBreakEndLog": "Blocking turned back on",
+  "@blockBreakEndLog": {
+    "description": "History of the paused apps list: blocking was switched on again"
+  },
+  "creditsTitle": "Credits today",
+  "@creditsTitle": {
+    "description": "Heading over how many credits for the chat are left today"
+  },
+  "creditsLeft": "Credits left today: {count}",
+  "@creditsLeft": {
+    "description": "Read out for the small number in the chat",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "creditsUse": "A chat message uses 1 to 5 credits.",
+  "@creditsUse": {
+    "description": "Under the credits: what one message costs"
+  },
+  "creditsRefill": "They fill up again at {time}.",
+  "@creditsRefill": {
+    "description": "Under the credits, after creditsUse: time of day they start over",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "creditsPro": "Pro gives you {count} a day.",
+  "@creditsPro": {
+    "description": "Under the credits, last: what the paid plan gives",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickAddedSpending": "Added to spending",
+  "@quickAddedSpending": {
+    "description": "Notification: a typed line became an expense; the amount follows"
+  },
+  "quickAddedTodo": "Added to your to-dos",
+  "@quickAddedTodo": {
+    "description": "Notification: a typed line became a to-do; its title follows"
+  },
+  "quickFailed": "Not added",
+  "@quickFailed": {
+    "description": "Notification title: a typed line could not be read"
+  },
+  "quickFailedBody": "“{text}” could not be read. Open the app to check it.",
+  "@quickFailedBody": {
+    "description": "Notification text with the typed line",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "quickNotYet": "Not added yet",
+  "@quickNotYet": {
+    "description": "Notification title: the typed line waits until the app is opened"
+  },
+  "quickNotYetBody": "Your line is kept. Open the app to add it.",
+  "@quickNotYetBody": {
+    "description": "Notification text under quickNotYet"
+  },
+  "quickResultChannel": "Quick note results",
+  "@quickResultChannel": {
+    "description": "Name of the notification channel in the system settings"
+  },
+  "emergencyOutTitle": "No emergency passes left today",
+  "emergencyOutBody": "New ones come at midnight. If you really need your apps today, you can turn blocking off for a while.",
+  "emergencyHowTo": "How to turn blocking off",
+  "emergencyLast": "This is your last one today.",
+  "breakGuideChoose": "In “{card}”, pick how long.",
+  "@breakGuideChoose": {
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "breakGuideEnds": "Blocking comes back by itself when the time is up.",
+  "breakGuideOpen": "Take me there",
+  "levelBreakWait": "Wait before blocking can be turned off: {time}",
+  "@levelBreakWait": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "levelForGentle": "A light nudge, good to start with",
+  "levelForBalanced": "Enough of a pause for most days",
+  "levelForStrict": "For when you open apps without thinking",
+  "levelForLocked": "For exams, deadlines and real breaks",
+  "breakAskTitle": "Turn blocking off?",
+  "breakAskBody": "Take a breath first. The button opens when the time is up; keep this screen open.",
+  "breakAskConfirm": "Turn off",
+  "petTabGarden": "Garden",
+  "petTabCloset": "Wardrobe",
+  "petAbout": "More about {name}",
+  "@petAbout": {
+    "description": "Hint over the companion in its room",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storyNew": "New in the garden",
+  "@storyNew": {
+    "description": "The story of the garden that grows around the companion, one chapter at a time"
+  },
+  "storyBlooms": "{count, plural, =1{1 flower has bloomed} other{{count} flowers have bloomed}}",
+  "@storyBlooms": {
+    "description": "The story of the garden that grows around the companion, one chapter at a time",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "storyNext": "{count, plural, =1{1 more flower} other{{count} more flowers}}: {what}",
+  "@storyNext": {
+    "description": "The story of the garden that grows around the companion, one chapter at a time",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "what": {
+        "type": "String",
+        "example": "A little fence"
+      }
+    }
+  },
+  "storyBareTitle": "A bare piece of land",
+  "@storyBareTitle": {
+    "description": "The story of the garden that grows around the companion, one chapter at a time"
+  },
+  "storyBareText": "{name} has just arrived. Each day that blooms plants one flower here, for good.",
+  "@storyBareText": {
+    "description": "The story of the garden that grows around the companion, one chapter at a time",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Momo"
+      }
+    }
+  },
+  "storyFirstTitle": "The first flower",
+  "@storyFirstTitle": {
+    "description": "The story of the garden that grows around the companion, one chapter at a time"
+  },
+  "storyFirstText": "It stands all alone, and {name} looks at it every morning.",
+  "@storyFirstText": {
+    "description": "The story of the garden that grows around the companion, one chapter at a time",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Momo"
+      }
+    }
+  },
+  "storyButterflyTitle": "Butterflies found the way",
+  "@storyButterflyTitle": {
+    "description": "The story of the garden that grows around the companion, one chapter at a time"
+  },
+  "storyButterflyText": "They saw the flowers from far off. {name} tries to count them.",
+  "@storyButterflyText": {
+    "description": "The story of the garden that grows around the companion, one chapter at a time",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Momo"
+      }
+    }
+  },
+  "storyFenceTitle": "A little fence",
+  "@storyFenceTitle": {
+    "description": "The story of the garden that grows around the companion, one chapter at a time"
+  },
+  "storyFenceText": "{name} built it, so nobody steps on the flowers.",
+  "@storyFenceText": {
+    "description": "The story of the garden that grows around the companion, one chapter at a time",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Momo"
+      }
+    }
+  },
+  "storyLanternTitle": "A lantern by the path",
+  "@storyLanternTitle": {
+    "description": "The story of the garden that grows around the companion, one chapter at a time"
+  },
+  "storyLanternText": "The garden has a light of its own at night. {name} can find the way home.",
+  "@storyLanternText": {
+    "description": "The story of the garden that grows around the companion, one chapter at a time",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Momo"
+      }
+    }
+  },
+  "storyTreeTitle": "The blossom tree",
+  "@storyTreeTitle": {
+    "description": "The story of the garden that grows around the companion, one chapter at a time"
+  },
+  "storyTreeText": "What {name} planted on the first day is now the tallest tree here. This garden is your doing.",
+  "@storyTreeText": {
+    "description": "The story of the garden that grows around the companion, one chapter at a time",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Momo"
+      }
+    }
+  },
+  "subsTitle": "Subscriptions",
+  "@subsTitle": {
+    "description": "Heading over what the user pays for again and again"
+  },
+  "subsAdd": "Add a subscription",
+  "@subsAdd": {
+    "description": "Button"
+  },
+  "subsNameHint": "Netflix, gym, phone plan…",
+  "@subsNameHint": {
+    "description": "Example of names"
+  },
+  "subsAmountHint": "Price",
+  "@subsAmountHint": {
+    "description": "Hint of the price field"
+  },
+  "subsWeekly": "Weekly",
+  "@subsWeekly": {
+    "description": "How often it is paid"
+  },
+  "subsMonthly": "Monthly",
+  "@subsMonthly": {
+    "description": "How often it is paid"
+  },
+  "subsYearly": "Yearly",
+  "@subsYearly": {
+    "description": "How often it is paid"
+  },
+  "subsNext": "Next: {date}",
+  "@subsNext": {
+    "description": "The next day it is paid",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 Jan 2027"
+      }
+    }
+  },
+  "subsPerMonth": "{amount} / month",
+  "@subsPerMonth": {
+    "description": "What all of them cost in a month",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "$24.99"
+      }
+    }
+  }
 }

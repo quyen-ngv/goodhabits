@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today_name">Меньше соцсетей</string>
+    <string name="widget_today_description">Минуты в соцсетях сегодня, сэкономленное время и время ожидания. Дела и расходы одной маленькой строкой.</string>
+    <string name="widget_quick_name">Быстрая запись</string>
+</resources>

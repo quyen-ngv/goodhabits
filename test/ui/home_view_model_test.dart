@@ -1,9 +1,12 @@
+import 'package:companion/data/repositories/journey_repository.dart';
 import 'package:companion/domain/models/companion_mood.dart';
 import 'package:companion/domain/models/day.dart';
+import 'package:companion/domain/models/journey.dart';
 import 'package:companion/domain/models/plant.dart';
 import 'package:companion/domain/models/task.dart';
 import 'package:companion/ui/features/home/view_models/home_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fakes/fake_services.dart';
 import '../fakes/in_memory_task_repository.dart';
@@ -19,6 +22,7 @@ void main() {
     viewModel = HomeViewModel(
       taskRepository: repository,
       gardenRepository: garden,
+      expenseRepository: InMemoryExpenseRepository(),
       clock: () => DateTime(2026, 3, 10, 9),
     );
   });
@@ -140,6 +144,47 @@ void main() {
     });
   });
 
+  group('the trip', () {
+    late JourneyRepository journeys;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      DateTime clock() => DateTime(2026, 3, 10, 9);
+      journeys = JourneyRepository(
+        preferences: await SharedPreferences.getInstance(),
+        clock: clock,
+      );
+      viewModel = HomeViewModel(
+        taskRepository: repository,
+        gardenRepository: garden,
+        expenseRepository: InMemoryExpenseRepository(),
+        journeyRepository: journeys,
+        clock: clock,
+      );
+      await viewModel.add('Read', TaskKind.habit);
+      await viewModel.add('Walk', TaskKind.habit);
+    });
+
+    test('starts when the plant blooms, though the list is not done', () async {
+      garden.resisted = 3;
+
+      await viewModel.toggle(viewModel.items.first);
+
+      expect(viewModel.plant.isBloomed, isTrue);
+      expect(viewModel.doneCount, 1);
+      expect(journeys.status, JourneyStatus.away);
+    });
+
+    test('waits while neither the plant nor the list is there yet', () async {
+      garden.resisted = 2;
+
+      await viewModel.toggle(viewModel.items.first);
+
+      expect(viewModel.plant.isBloomed, isFalse);
+      expect(journeys.status, JourneyStatus.home);
+    });
+  });
+
   group('the garden', () {
     test('counts the days in a row, today included once it grew', () async {
       garden.earlier = {'2026-03-09': 1, '2026-03-08': 4, '2026-03-06': 2};
@@ -182,11 +227,10 @@ void main() {
         icon: 'book',
       );
 
-      final task = viewModel.habits.single.task;
+      final task = viewModel.items.single.task;
       expect(task.title, 'Read a chapter');
       expect(task.icon, 'book');
       expect(task.reminderMinutes, 21 * 60);
-      expect(viewModel.todos, isEmpty);
     });
 
     test('a blank title leaves the item as it was', () async {
@@ -203,23 +247,37 @@ void main() {
       expect(viewModel.items.single.task.title, 'Read');
     });
 
-    test('moving an item reorders only its own section and is kept', () async {
+    test('only items without a time change places, and it is kept', () async {
+      await viewModel.add('Standup', TaskKind.todo, reminderMinutes: 9 * 60);
       await viewModel.add('Water', TaskKind.habit);
       await viewModel.add('Call mum', TaskKind.todo);
-      await viewModel.add('Walk', TaskKind.habit);
       await viewModel.add('Read', TaskKind.habit);
 
       // Drag "Read" above "Water".
-      await viewModel.reorder(TaskKind.habit, 2, 0);
-      // Drag "Read" to the very end.
-      await viewModel.reorder(TaskKind.habit, 0, 3);
+      await viewModel.reorder(2, 0);
 
-      String title(TodayItem item) => item.task.title;
-      expect(viewModel.habits.map(title), ['Water', 'Walk', 'Read']);
-      expect(viewModel.todos.map(title), ['Call mum']);
+      List<String> titles() => [
+        for (final item in viewModel.items) item.task.title,
+      ];
+      expect(titles(), ['Standup', 'Read', 'Water', 'Call mum']);
 
       await viewModel.load();
-      expect(viewModel.habits.map(title), ['Water', 'Walk', 'Read']);
+      expect(titles(), ['Standup', 'Read', 'Water', 'Call mum']);
     });
+
+    test(
+      'one list: timed items by the clock, then the rest as added',
+      () async {
+        await viewModel.add('Call mum', TaskKind.todo);
+        await viewModel.add('Read', TaskKind.habit, reminderMinutes: 21 * 60);
+        await viewModel.add('Walk', TaskKind.habit);
+        await viewModel.add('Standup', TaskKind.todo, reminderMinutes: 9 * 60);
+
+        expect(
+          [for (final item in viewModel.items) item.task.title],
+          ['Standup', 'Read', 'Call mum', 'Walk'],
+        );
+      },
+    );
   });
 }

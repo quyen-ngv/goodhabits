@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today_name">少刷社交媒体</string>
+    <string name="widget_today_description">今天刷社交媒体的分钟数、省下的时间和等待的时间。待办和支出只占一小行。</string>
+    <string name="widget_quick_name">快速记录</string>
+</resources>

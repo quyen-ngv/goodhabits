@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Companion</string>
-    <string name="accessibility_service_description">Companion chỉ dùng dịch vụ này để nhận biết khi bạn mở một ứng dụng mà bạn muốn giảm dùng, để dừng bạn lại một chút và gợi ý một việc trong danh sách. Ứng dụng không đọc nội dung trên màn hình và không có gì rời khỏi điện thoại của bạn.</string>
+    <string name="app_name">Socius</string>
+    <string name="watch_channel_name">Canh ứng dụng</string>
+    <string name="watch_notification_title">Socius đang ở bên bạn</string>
+    <string name="watch_notification_text">Xuất hiện khi bạn mở ứng dụng bạn muốn dùng ít đi.</string>
+    <string name="widget_today_name">Bớt mạng xã hội</string>
+    <string name="widget_today_description">Số phút dùng mạng xã hội hôm nay, thời gian tiết kiệm và thời gian đã chờ. Việc cần làm và chi tiêu ở một dòng nhỏ.</string>
+    <string name="widget_quick_name">Ghi nhanh</string>
 </resources>

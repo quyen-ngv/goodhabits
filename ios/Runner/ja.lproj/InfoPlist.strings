@@ -1,0 +1,6 @@
+"NSAlarmKitUsageDescription" = "消音モードや集中モードの間も、Sociusがアラームを鳴らします。";
+"NSFaceIDUsageDescription" = "ウォレットに保管した書類を開くためにロックを解除します。";
+"NSCameraUsageDescription" = "ウォレットに保管する書類を撮影します。";
+"NSPhotoLibraryUsageDescription" = "ウォレットに保管する写真を選びます。";
+"NSMicrophoneUsageDescription" = "To-Doやメッセージを入力する代わりに声で伝えられます。";
+"NSSpeechRecognitionUsageDescription" = "話した内容をテキストに変換します。";

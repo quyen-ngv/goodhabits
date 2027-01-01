@@ -7,13 +7,29 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Companion</string>
+	<string>Socius</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>de</string>
+		<string>en</string>
+		<string>es</string>
+		<string>fr</string>
+		<string>it</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>nl</string>
+		<string>pt</string>
+		<string>ru</string>
+		<string>sv</string>
+		<string>vi</string>
+		<string>zh-Hans</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>companion</string>
 	<key>CFBundlePackageType</key>
@@ -26,6 +42,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>Socius rings your alarms even when the phone is silent or in a Focus.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -66,5 +86,15 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Unlock the papers you keep in your wallet.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take photos of documents to keep in your wallet.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose photos to keep in your wallet.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Speak instead of typing your to-dos and messages.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Turn what you say into text.</string>
 </dict>
 </plist>

@@ -1,0 +1,6 @@
+"NSAlarmKitUsageDescription" = "Socius включает будильники, даже если телефон в беззвучном режиме или в режиме фокусирования.";
+"NSFaceIDUsageDescription" = "Разблокируйте документы, которые хранятся в вашем кошельке.";
+"NSCameraUsageDescription" = "Фотографируйте документы, чтобы хранить их в кошельке.";
+"NSPhotoLibraryUsageDescription" = "Выбирайте фото, чтобы хранить их в кошельке.";
+"NSMicrophoneUsageDescription" = "Диктуйте дела и сообщения вместо набора текста.";
+"NSSpeechRecognitionUsageDescription" = "Преобразует вашу речь в текст.";

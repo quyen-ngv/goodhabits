@@ -1,0 +1,6 @@
+"NSAlarmKitUsageDescription" = "即使手机处于静音或专注模式，Socius 也会响起你的闹钟。";
+"NSFaceIDUsageDescription" = "解锁你存放在钱包中的证件。";
+"NSCameraUsageDescription" = "拍摄证件照片，存入钱包。";
+"NSPhotoLibraryUsageDescription" = "选择要存入钱包的照片。";
+"NSMicrophoneUsageDescription" = "用说话代替打字，记录待办和消息。";
+"NSSpeechRecognitionUsageDescription" = "将你说的话转换成文字。";
