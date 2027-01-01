@@ -335,10 +335,6 @@
       }
     }
   },
-  "collectionHint": "Each day hides a seed. Let it flower to see what it is.",
-  "@collectionHint": {
-    "description": "Explains the flower collection"
-  },
   "greetingMorning": "Good morning",
   "@greetingMorning": {
     "description": "Greeting at the top of the home screen, 5 to 11"
@@ -1952,10 +1948,6 @@
   "@settingsSounds": {
     "description": "Settings switch for sound effects"
   },
-  "settingsSoundsHint": "Small sounds when you tap, tick and finish things.",
-  "@settingsSoundsHint": {
-    "description": "Settings switch for sound effects"
-  },
   "planHeroTitle": "Take your time back from social media",
   "@planHeroTitle": {
     "description": "Plans screen: what the app is for, cutting down on social media"
@@ -2386,7 +2378,6 @@
   "ask5a": "Quiet",
   "ask5b": "Full of fun",
   "weekTitle": "This week",
-  "weekHint": "Starts again every Monday. What you earned stays.",
   "weekItems": "Finish {target} items",
   "@weekItems": {
     "placeholders": {
@@ -3211,10 +3202,6 @@
   "dayGoalsTitle": "Small goals for today",
   "@dayGoalsTitle": {
     "description": "Heading over three small daily goals"
-  },
-  "dayGoalsHint": "Counted by themselves. Nothing to collect.",
-  "@dayGoalsHint": {
-    "description": "Under the daily goals: no need to open the app for them"
   },
   "dayWalk": "Walk away from a paused app once",
   "@dayWalk": {

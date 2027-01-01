@@ -10,7 +10,7 @@ const _cream = Color(0xFFFFF4DC);
 const _ink = Color(0xFF1B1D26);
 
 /// The portrait of a companion: it peeks, leaning a little, out of the bottom
-/// of a dark disc ringed in its own colour, with the thing it likes best.
+/// of a bright disc ringed in its own colour, with the thing it likes best.
 class CompanionBadge extends StatelessWidget {
   const CompanionBadge({super.key, required this.look, this.size = 64});
 
@@ -44,6 +44,25 @@ class _BadgePainter extends CustomPainter {
   bool shouldRepaint(_BadgePainter old) =>
       old.look != look || old.colors != colors;
 }
+
+/// The two tones behind each character, light at the top. Each pair differs
+/// from the character's body in hue and, above all, in brightness: a pale
+/// body stands on a deep colour and a dark body on a pale one. Two colours
+/// of the same brightness melt into each other at the size of an icon.
+(Color, Color) backdropOf(CompanionKind kind) => switch (kind) {
+  CompanionKind.pebble => (const Color(0xFFFFE9A8), const Color(0xFFFFC94D)),
+  CompanionKind.cat => (const Color(0xFF12616E), const Color(0xFF0B3B4F)),
+  CompanionKind.bunny => (const Color(0xFFA83279), const Color(0xFF6B1F57)),
+  CompanionKind.bear => (const Color(0xFFD8F5C4), const Color(0xFF9BDD8A)),
+  CompanionKind.chick => (const Color(0xFF3B5BDB), const Color(0xFF2438A8)),
+  CompanionKind.puppy => (const Color(0xFFE3F8FF), const Color(0xFFA8E4FB)),
+  CompanionKind.fox => (const Color(0xFFCFF5EE), const Color(0xFF8FE0D2)),
+  CompanionKind.penguin => (const Color(0xFFFFD3C7), const Color(0xFFFF9E8C)),
+  CompanionKind.axolotl => (const Color(0xFF0F7A80), const Color(0xFF0A4C5C)),
+  CompanionKind.cloud => (const Color(0xFF4F46C8), const Color(0xFF2E2A86)),
+  CompanionKind.ghost => (const Color(0xFF7A3B8F), const Color(0xFF46215F)),
+  CompanionKind.drop => (const Color(0xFFD2502A), const Color(0xFF94301F)),
+};
 
 /// Where a kind sits in its disc, how far its foot sinks under the rim, and
 /// where the thing it holds goes. Places are fractions of the disc, from its
@@ -169,7 +188,16 @@ void paintCompanionBadge(
   final ring = size * 0.04;
   final disc = Path()
     ..addOval(Rect.fromCircle(center: center, radius: size / 2 - ring * 0.5));
-  canvas.drawPath(disc, Paint()..color = const Color(0xFF17181C));
+  final (light, deep) = backdropOf(look.kind);
+  canvas.drawPath(
+    disc,
+    Paint()
+      ..shader = LinearGradient(
+        begin: const Alignment(-0.6, -1),
+        end: const Alignment(0.6, 1),
+        colors: [light, deep],
+      ).createShader(Offset.zero & Size.square(size)),
+  );
 
   final pose = CompanionPose()
     ..kind = look.kind

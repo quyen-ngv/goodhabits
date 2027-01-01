@@ -202,11 +202,14 @@ class GardenSection extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Padding(
-          padding: _inset,
-          child: Text(l10n.gardenRule, style: muted),
-        ),
+        // How it works, until the first flower showed it.
+        if (bloomedDays == 0) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Padding(
+            padding: _inset,
+            child: Text(l10n.gardenRule, style: muted),
+          ),
+        ],
       ],
     );
   }
@@ -262,11 +265,6 @@ class CollectionSection extends StatelessWidget {
               ),
             ],
           ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Padding(
-          padding: _inset,
-          child: Text(l10n.collectionHint, style: muted),
         ),
       ],
     );

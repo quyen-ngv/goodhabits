@@ -262,9 +262,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get collectionHint => '매일 씨앗 하나가 숨어 있어요. 꽃을 피워 정체를 확인해 보세요.';
-
-  @override
   String get greetingMorning => '좋은 아침이에요';
 
   @override
@@ -1726,9 +1723,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSounds => '소리';
 
   @override
-  String get settingsSoundsHint => '누르거나 완료할 때 작은 소리가 납니다.';
-
-  @override
   String get planHeroTitle => 'SNS에서 내 시간을 되찾으세요';
 
   @override
@@ -2274,9 +2268,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get weekTitle => '이번 주';
-
-  @override
-  String get weekHint => '매주 월요일에 다시 시작해요. 받은 것은 그대로예요.';
 
   @override
   String weekItems(int target) {
@@ -2933,9 +2924,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dayGoalsTitle => '오늘의 작은 목표';
-
-  @override
-  String get dayGoalsHint => '자동으로 계산돼요. 따로 받을 건 없어요.';
 
   @override
   String get dayWalk => '멈춘 앱을 한 번 그냥 지나치기';

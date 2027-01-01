@@ -260,9 +260,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get collectionHint => '每天藏着一颗种子，开花了才知道是什么。';
-
-  @override
   String get greetingMorning => '早上好';
 
   @override
@@ -1716,9 +1713,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSounds => '音效';
 
   @override
-  String get settingsSoundsHint => '点按、打勾和完成时播放轻微的声音。';
-
-  @override
   String get planHeroTitle => '把时间从社交媒体拿回来';
 
   @override
@@ -2261,9 +2255,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get weekTitle => '本周';
-
-  @override
-  String get weekHint => '每周一重新开始。已获得的会保留。';
 
   @override
   String weekItems(int target) {
@@ -2916,9 +2907,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dayGoalsTitle => '今天的小目标';
-
-  @override
-  String get dayGoalsHint => '自动计数，无需领取。';
 
   @override
   String get dayWalk => '放下一次已暂停的应用';

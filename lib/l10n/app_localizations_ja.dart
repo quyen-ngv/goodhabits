@@ -264,9 +264,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get collectionHint => '毎日ひとつ種が隠れてる。咲かせて何の花か確かめよう。';
-
-  @override
   String get greetingMorning => 'おはよう';
 
   @override
@@ -1741,9 +1738,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSounds => 'サウンド';
 
   @override
-  String get settingsSoundsHint => 'タップや完了のときに小さな音を鳴らします。';
-
-  @override
   String get planHeroTitle => 'SNSから自分の時間を取り戻す';
 
   @override
@@ -2287,9 +2281,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get weekTitle => '今週';
-
-  @override
-  String get weekHint => '毎週月曜日にリセット。もらったものはそのまま。';
 
   @override
   String weekItems(int target) {
@@ -2945,9 +2936,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dayGoalsTitle => '今日の小さな目標';
-
-  @override
-  String get dayGoalsHint => '自動でカウント。受け取り操作はいらないよ。';
 
   @override
   String get dayWalk => '一時停止中のアプリを一度がまんする';

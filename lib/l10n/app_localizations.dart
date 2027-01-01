@@ -552,12 +552,6 @@ abstract class AppLocalizations {
   /// **'{found} of {total}'**
   String collectionCount(int found, int total);
 
-  /// Explains the flower collection
-  ///
-  /// In en, this message translates to:
-  /// **'Each day hides a seed. Let it flower to see what it is.'**
-  String get collectionHint;
-
   /// Greeting at the top of the home screen, 5 to 11
   ///
   /// In en, this message translates to:
@@ -2904,12 +2898,6 @@ abstract class AppLocalizations {
   /// **'Sounds'**
   String get settingsSounds;
 
-  /// Settings switch for sound effects
-  ///
-  /// In en, this message translates to:
-  /// **'Small sounds when you tap, tick and finish things.'**
-  String get settingsSoundsHint;
-
   /// Plans screen: what the app is for, cutting down on social media
   ///
   /// In en, this message translates to:
@@ -3834,12 +3822,6 @@ abstract class AppLocalizations {
   /// **'This week'**
   String get weekTitle;
 
-  /// No description provided for @weekHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Starts again every Monday. What you earned stays.'**
-  String get weekHint;
-
   /// No description provided for @weekItems.
   ///
   /// In en, this message translates to:
@@ -4721,12 +4703,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Small goals for today'**
   String get dayGoalsTitle;
-
-  /// Under the daily goals: no need to open the app for them
-  ///
-  /// In en, this message translates to:
-  /// **'Counted by themselves. Nothing to collect.'**
-  String get dayGoalsHint;
 
   /// Daily goal
   ///

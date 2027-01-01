@@ -384,7 +384,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 SwitchListTile(
                   title: Text(l10n.settingsSounds),
-                  subtitle: Text(l10n.settingsSoundsHint),
                   value: viewModel.hasSounds,
                   onChanged: viewModel.setHasSounds,
                 ),

@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:companion/domain/models/pet.dart';
+import 'package:companion/ui/core/widgets/companion_badge.dart';
 import 'package:companion/ui/core/widgets/companion_art.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,25 +15,6 @@ import 'package:flutter_test/flutter_test.dart';
 const ink = Color(0xFF0F172A);
 const cream = Color(0xFFFFFBEB);
 const leaf = Color(0xFF34D399);
-
-/// The two tones behind each character, light at the top. Each pair differs
-/// from the character's body in hue and, above all, in brightness: a pale
-/// body stands on a deep colour and a dark body on a pale one. Two colours
-/// of the same brightness melt into each other at the size of an icon.
-(Color, Color) backdropOf(CompanionKind kind) => switch (kind) {
-  CompanionKind.pebble => (const Color(0xFFFFE9A8), const Color(0xFFFFC94D)),
-  CompanionKind.cat => (const Color(0xFF12616E), const Color(0xFF0B3B4F)),
-  CompanionKind.bunny => (const Color(0xFFA83279), const Color(0xFF6B1F57)),
-  CompanionKind.bear => (const Color(0xFFD8F5C4), const Color(0xFF9BDD8A)),
-  CompanionKind.chick => (const Color(0xFF3B5BDB), const Color(0xFF2438A8)),
-  CompanionKind.puppy => (const Color(0xFFE3F8FF), const Color(0xFFA8E4FB)),
-  CompanionKind.fox => (const Color(0xFFCFF5EE), const Color(0xFF8FE0D2)),
-  CompanionKind.penguin => (const Color(0xFFFFD3C7), const Color(0xFFFF9E8C)),
-  CompanionKind.axolotl => (const Color(0xFF0F7A80), const Color(0xFF0A4C5C)),
-  CompanionKind.cloud => (const Color(0xFF4F46C8), const Color(0xFF2E2A86)),
-  CompanionKind.ghost => (const Color(0xFF7A3B8F), const Color(0xFF46215F)),
-  CompanionKind.drop => (const Color(0xFFD2502A), const Color(0xFF94301F)),
-};
 
 /// The character as drawn in the app, in a unit box, with nothing growing
 /// on its head: the icon is the character alone.

@@ -276,10 +276,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get collectionHint =>
-      'Каждый день прячет семечко. Дай ему расцвести и узнай, что это.';
-
-  @override
   String get greetingMorning => 'Доброе утро';
 
   @override
@@ -1818,10 +1814,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsSounds => 'Звуки';
 
   @override
-  String get settingsSoundsHint =>
-      'Тихие звуки при нажатии, отметке и завершении.';
-
-  @override
   String get planHeroTitle => 'Верните себе время, которое забирают соцсети';
 
   @override
@@ -2406,10 +2398,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get weekTitle => 'Эта неделя';
-
-  @override
-  String get weekHint =>
-      'Каждый понедельник начинается заново. Заработанное остаётся.';
 
   @override
   String weekItems(int target) {
@@ -3126,9 +3114,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dayGoalsTitle => 'Маленькие цели на сегодня';
-
-  @override
-  String get dayGoalsHint => 'Считаются сами. Забирать ничего не нужно.';
 
   @override
   String get dayWalk => 'Разок пройди мимо приложения на паузе';

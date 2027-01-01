@@ -392,6 +392,8 @@ class _AppRow extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: share.clamp(0, 1).toDouble(),
                       minHeight: 5,
+                      // Not green: more of it is nothing to be proud of.
+                      color: scheme.onSurfaceVariant.withValues(alpha: 0.55),
                       backgroundColor: scheme.surfaceContainerHighest,
                     ),
                   ),

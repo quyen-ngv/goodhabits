@@ -55,10 +55,19 @@ class PetViewModel extends ChangeNotifier {
     if (_petRepository.look != _pet.look) load();
   }
 
+  bool _isDisposed = false;
+
   @override
   void dispose() {
+    _isDisposed = true;
     _journeyRepository?.removeListener(_onJourney);
     super.dispose();
+  }
+
+  /// The screen may close while the companion is still loading.
+  @override
+  void notifyListeners() {
+    if (!_isDisposed) super.notifyListeners();
   }
 
   /// Whether the user wants the scene decorated for the time of year.

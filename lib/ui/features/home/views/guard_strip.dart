@@ -153,7 +153,7 @@ class _GuardStripState extends State<GuardStrip> with WidgetsBindingObserver {
   Widget _icons(BuildContext context, _Guard guard) {
     final blocker = context.read<BlockerRepository>();
     final theme = Theme.of(context);
-    final room = MediaQuery.sizeOf(context).width < 400 ? 4 : 5;
+    final room = MediaQuery.sizeOf(context).width < 400 ? 3 : 5;
     final shown = guard.apps.take(room);
     final more = guard.apps.length - shown.length;
     return Row(

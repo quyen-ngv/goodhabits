@@ -159,3 +159,16 @@ Widget paintedButtonBackground(
     ),
   );
 }
+
+/// Paints a round icon button that is the main action of its place.
+Widget paintedDisc(
+  BuildContext context,
+  Set<WidgetState> states,
+  Widget? child,
+) => Ink(
+  decoration: const ShapeDecoration(
+    image: AppPaint.lead,
+    shape: CircleBorder(),
+  ),
+  child: child,
+);

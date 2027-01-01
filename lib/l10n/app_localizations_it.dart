@@ -273,10 +273,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get collectionHint =>
-      'Ogni giorno nasconde un seme. Fallo fiorire per scoprire cos\'è.';
-
-  @override
   String get greetingMorning => 'Buongiorno';
 
   @override
@@ -1791,10 +1787,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsSounds => 'Suoni';
 
   @override
-  String get settingsSoundsHint =>
-      'Piccoli suoni quando tocchi, spunti e completi.';
-
-  @override
   String get planHeroTitle => 'Riprenditi il tempo dai social';
 
   @override
@@ -2374,9 +2366,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get weekTitle => 'Questa settimana';
-
-  @override
-  String get weekHint => 'Riparte ogni lunedì. Ciò che hai guadagnato resta.';
 
   @override
   String weekItems(int target) {
@@ -3059,9 +3048,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dayGoalsTitle => 'Piccoli obiettivi di oggi';
-
-  @override
-  String get dayGoalsHint => 'Si contano da soli. Niente da ritirare.';
 
   @override
   String get dayWalk => 'Lascia perdere un’app in pausa una volta';

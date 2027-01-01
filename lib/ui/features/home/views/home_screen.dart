@@ -975,7 +975,7 @@ class _TopBar extends StatelessWidget {
                       fontFamilyFallback: const ['Nunito'],
                       fontWeight: FontWeight.w400,
                       fontSize: 23,
-                      height: 1.45,
+                      height: 1.6,
                       color: onSceneInk,
                       shadows: onSceneShadows,
                     ),

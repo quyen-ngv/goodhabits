@@ -270,10 +270,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get collectionHint =>
-      'Mỗi ngày giấu một hạt giống. Cho cây nở hoa để biết đó là hoa gì.';
-
-  @override
   String get greetingMorning => 'Chào buổi sáng';
 
   @override
@@ -1737,9 +1733,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsSounds => 'Âm thanh';
 
   @override
-  String get settingsSoundsHint => 'Tiếng nhỏ khi chạm, tick và hoàn thành.';
-
-  @override
   String get planHeroTitle => 'Lấy lại thời gian từ mạng xã hội';
 
   @override
@@ -2311,9 +2304,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get weekTitle => 'Tuần này';
-
-  @override
-  String get weekHint => 'Bắt đầu lại mỗi thứ Hai. Thứ đã nhận thì vẫn giữ.';
 
   @override
   String weekItems(int target) {
@@ -2973,9 +2963,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get dayGoalsTitle => 'Mục tiêu nhỏ hôm nay';
-
-  @override
-  String get dayGoalsHint => 'Tự động tính, không cần vào nhận.';
 
   @override
   String get dayWalk => 'Bỏ qua app bị chặn một lần';

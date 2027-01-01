@@ -273,10 +273,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get collectionHint =>
-      'Varje dag gömmer ett frö. Låt det blomma så får du se vad det är.';
-
-  @override
   String get greetingMorning => 'God morgon';
 
   @override
@@ -1784,10 +1780,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsSounds => 'Ljud';
 
   @override
-  String get settingsSoundsHint =>
-      'Små ljud när du trycker, bockar av och blir klar.';
-
-  @override
   String get planHeroTitle => 'Ta tillbaka din tid från sociala medier';
 
   @override
@@ -2365,9 +2357,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get weekTitle => 'Den här veckan';
-
-  @override
-  String get weekHint => 'Börjar om varje måndag. Det du tjänat finns kvar.';
 
   @override
   String weekItems(int target) {
@@ -3050,9 +3039,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dayGoalsTitle => 'Små mål för i dag';
-
-  @override
-  String get dayGoalsHint => 'Räknas av sig självt. Inget att hämta.';
 
   @override
   String get dayWalk => 'Låt en pausad app vara en gång';

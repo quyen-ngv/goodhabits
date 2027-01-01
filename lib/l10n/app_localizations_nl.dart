@@ -273,10 +273,6 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get collectionHint =>
-      'Elke dag verstopt een zaadje. Laat het bloeien en zie wat het is.';
-
-  @override
   String get greetingMorning => 'Goedemorgen';
 
   @override
@@ -1787,10 +1783,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsSounds => 'Geluiden';
 
   @override
-  String get settingsSoundsHint =>
-      'Zachte geluidjes bij tikken, afvinken en afronden.';
-
-  @override
   String get planHeroTitle => 'Pak je tijd terug van sociale media';
 
   @override
@@ -2368,10 +2360,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get weekTitle => 'Deze week';
-
-  @override
-  String get weekHint =>
-      'Begint elke maandag opnieuw. Wat je verdiende, blijft.';
 
   @override
   String weekItems(int target) {
@@ -3053,9 +3041,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dayGoalsTitle => 'Kleine doelen voor vandaag';
-
-  @override
-  String get dayGoalsHint => 'Wordt vanzelf geteld. Niets om op te halen.';
 
   @override
   String get dayWalk => 'Loop een keer weg van een gepauzeerde app';

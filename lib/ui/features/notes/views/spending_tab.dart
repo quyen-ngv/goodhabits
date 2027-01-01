@@ -14,6 +14,7 @@ import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/centered_message.dart';
 import '../../../core/widgets/expense_category.dart';
 import '../../../core/widgets/expense_sheet.dart';
+import '../../../core/widgets/paint.dart';
 import '../view_models/spending_view_model.dart';
 import '../view_models/subscriptions_view_model.dart';
 import 'subscriptions_card.dart';
@@ -254,6 +255,10 @@ class _SpendingTabState extends State<SpendingTab> {
                       ),
                       const SizedBox(width: AppSpacing.xs),
                       IconButton.filled(
+                        style: const ButtonStyle(
+                          backgroundBuilder: paintedDisc,
+                          foregroundColor: WidgetStatePropertyAll(Colors.white),
+                        ),
                         tooltip: l10n.spendingAdd,
                         icon: const Icon(Icons.arrow_upward_rounded),
                         onPressed: _submit,

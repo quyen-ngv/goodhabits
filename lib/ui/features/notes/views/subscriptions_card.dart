@@ -106,7 +106,7 @@ class _SubscriptionsCardState extends State<SubscriptionsCard> {
                         ),
                       ),
                       if (items.isNotEmpty)
-                        Flexible(
+                        Expanded(
                           child: Text(
                             l10n.subsPerMonth(money(viewModel.perMonth)),
                             textAlign: TextAlign.end,
@@ -190,20 +190,25 @@ class _Row extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  subscription.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyLarge,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Flexible(
-                child: Text(
-                  eventWhenText(AppLocalizations.of(context), daysLeft),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: eventUrgencyColor(daysLeft) ?? muted,
-                  ),
+                // On one line while it fits, the day below a long name.
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpacing.sm,
+                  children: [
+                    Text(
+                      subscription.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyLarge,
+                    ),
+                    Text(
+                      eventWhenText(AppLocalizations.of(context), daysLeft),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: eventUrgencyColor(daysLeft) ?? muted,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(width: AppSpacing.md),

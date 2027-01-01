@@ -229,7 +229,6 @@ class _PetScreenState extends State<PetScreen> {
                     ),
                   _SectionTitle(l10n.dayGoalsTitle),
                   _Goals(
-                    hint: l10n.dayGoalsHint,
                     goals: [
                       for (final goal in DailyGoal.values)
                         (
@@ -247,7 +246,6 @@ class _PetScreenState extends State<PetScreen> {
                   _Fold(
                     title: l10n.weekTitle,
                     child: _Goals(
-                      hint: l10n.weekHint,
                       goals: [
                         for (final goal in WeeklyGoal.values)
                           (
@@ -1122,10 +1120,9 @@ class _RoomSwitch extends StatelessWidget {
 
 /// The goals of a day or a week: how far each is and the treats it gives.
 class _Goals extends StatelessWidget {
-  const _Goals({required this.goals, required this.hint});
+  const _Goals({required this.goals});
 
   final List<({String text, int progress, int target, String reward})> goals;
-  final String hint;
 
   @override
   Widget build(BuildContext context) {
@@ -1177,14 +1174,9 @@ class _Goals extends StatelessWidget {
                     value: goal.progress / goal.target,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.sm + 2),
+                if (goal != goals.last)
+                  const SizedBox(height: AppSpacing.sm + 2),
               ],
-              Text(
-                hint,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
             ],
           ),
         ),
