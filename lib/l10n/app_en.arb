@@ -1385,6 +1385,15 @@
   "strictnessStrict": "Strict",
   "strictnessLocked": "Locked",
   "undo": "Undo",
+  "deleteQuestion": "Delete “{title}”?",
+  "@deleteQuestion": {
+    "description": "Asks before a to-do, event or expense is deleted",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "eventDeleted": "Deleted “{title}”",
   "@eventDeleted": {
     "placeholders": {
@@ -1831,9 +1840,13 @@
       }
     }
   },
+  "itemLate": "Late",
+  "@itemLate": {
+    "description": "Next to the time of an item that is not done although its time has passed"
+  },
   "todayDone": "Done",
   "@todayDone": {
-    "description": "Title of the folded group of finished items under today's list"
+    "description": "Tooltip of the ring that ticks an item off"
   },
   "appsGuardingNone": "No apps chosen yet",
   "@appsGuardingNone": {
@@ -2122,7 +2135,7 @@
       }
     }
   },
-  "journeyAway": "{name} is out exploring · back at {time}",
+  "journeyAway": "{name} is out on a trip. Back at {time} with a story for you",
   "@journeyAway": {
     "placeholders": {
       "name": {
@@ -2427,7 +2440,7 @@
     }
   },
   "liveTick": "Done",
-  "journeyWidgetAway": "{name} is out exploring",
+  "journeyWidgetAway": "{name} is out on a trip",
   "@journeyWidgetAway": {
     "placeholders": {
       "name": {
@@ -3465,6 +3478,15 @@
   "@settingsHeadsUpHint": {
     "description": "Notices, messages before something is due, and the use of AI"
   },
+  "aiOnNote": "{name} answers with Claude, an AI by Anthropic. By continuing you agree that your messages and bill photos are sent there, with the to-dos, spending, calendar and memories needed to answer. You can turn this off in Settings.",
+  "@aiOnNote": {
+    "description": "Small print on the page where the companion is named; going on is the permission",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "aiConsentTitle": "Let {name} read your messages?",
   "@aiConsentTitle": {
     "description": "Notices, messages before something is due, and the use of AI",
@@ -3491,7 +3513,7 @@
   "@settingsAiUse": {
     "description": "Notices, messages before something is due, and the use of AI"
   },
-  "settingsAiUseHint": "Off unless you turn it on; the app works without it. On, messages I cannot read myself go to Claude by Anthropic, with what is needed to answer. Lines with @ never do.",
+  "settingsAiUseHint": "Messages I cannot read myself go to Claude by Anthropic, with what is needed to answer. Lines with @ never do. You can turn this off; the app works without it.",
   "@settingsAiUseHint": {
     "description": "Notices, messages before something is due, and the use of AI"
   },

@@ -8,13 +8,12 @@ import '../../../../domain/models/wake.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import 'mission_text.dart';
+import '../../../core/widgets/app_sheet.dart';
 
 /// Shows how getting up has gone: the days in a row on time and the last
 /// alarms that were answered.
-Future<void> showWakeHistory(BuildContext context) => showModalBottomSheet(
+Future<void> showWakeHistory(BuildContext context) => showAppSheet(
   context: context,
-  isScrollControlled: true,
-  showDragHandle: true,
   builder: (context) =>
       WakeHistory(wakeRepository: context.read<WakeRepository>()),
 );

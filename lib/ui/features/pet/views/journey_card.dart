@@ -7,6 +7,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../core/fx.dart';
 import '../../../core/theme/app_theme.dart';
 import 'journey_texts.dart';
+import '../../../core/widgets/app_sheet.dart';
 
 /// The companion's life of its own, in its room: where it is, how grown
 /// it is, the character it has taken on and what it has found.
@@ -27,10 +28,8 @@ class JourneyCard extends StatelessWidget {
     if (tale == null) return;
     Fx.pop();
     // Closing the story without answering still counts the trip.
-    final answer = await showModalBottomSheet<int>(
+    final answer = await showAppSheet<int>(
       context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
       builder: (context) => _Story(
         tale: tale,
         finds: [?journey.find, ?journey.secondFind],
@@ -43,10 +42,8 @@ class JourneyCard extends StatelessWidget {
 
   Future<void> _listen(BuildContext context, int situation) async {
     Fx.pop();
-    await showModalBottomSheet<void>(
+    await showAppSheet<void>(
       context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
       builder: (context) => _Situation(situation),
     );
     await repository.tell(situation);

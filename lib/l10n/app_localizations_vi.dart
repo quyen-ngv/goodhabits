@@ -1292,6 +1292,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get undo => 'Hoàn tác';
 
   @override
+  String deleteQuestion(String title) {
+    return 'Xoá “$title”?';
+  }
+
+  @override
   String eventDeleted(String title) {
     return 'Đã xoá “$title”';
   }
@@ -1635,6 +1640,9 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get itemLate => 'Trễ giờ';
+
+  @override
   String get todayDone => 'Đã xong';
 
   @override
@@ -1966,7 +1974,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String journeyAway(String name, String time) {
-    return '$name đang đi khám phá · về lúc $time';
+    return '$name đi chơi rồi, $time về kể chuyện cho bạn';
   }
 
   @override
@@ -2334,7 +2342,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String journeyWidgetAway(String name) {
-    return '$name đang đi khám phá';
+    return '$name đi chơi rồi';
   }
 
   @override
@@ -3142,6 +3150,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn nhỏ nhắn trước việc cần làm 15 phút, trước sự kiện 1 tiếng.';
 
   @override
+  String aiOnNote(String name) {
+    return '$name trả lời bằng Claude, AI của Anthropic. Bấm tiếp tục là bạn đồng ý gửi tin nhắn và ảnh hoá đơn tới đó, kèm việc cần làm, chi tiêu, lịch và điều đã nhớ cần để trả lời. Tắt được trong Cài đặt.';
+  }
+
+  @override
   String aiConsentTitle(String name) {
     return 'Cho $name đọc tin nhắn của bạn nhé?';
   }
@@ -3159,7 +3172,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsAiUseHint =>
-      'Mặc định tắt, không có AI app vẫn dùng đủ. Khi bật, câu nào máy không tự đọc được sẽ gửi cho Claude của Anthropic, kèm những gì cần để trả lời. Dòng có @ thì không bao giờ gửi.';
+      'Câu nào máy không tự đọc được sẽ gửi cho Claude của Anthropic, kèm những gì cần để trả lời. Dòng có @ thì không bao giờ gửi. Tắt đi app vẫn dùng đủ.';
 
   @override
   String get billOnce => 'Một lần';

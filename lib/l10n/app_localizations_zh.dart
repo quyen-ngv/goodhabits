@@ -1281,6 +1281,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get undo => '撤销';
 
   @override
+  String deleteQuestion(String title) {
+    return '删除“$title”？';
+  }
+
+  @override
   String eventDeleted(String title) {
     return '已删除“$title”';
   }
@@ -1614,6 +1619,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get itemLate => '已过时间';
+
+  @override
   String get todayDone => '已完成';
 
   @override
@@ -1930,7 +1938,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String journeyAway(String name, String time) {
-    return '$name去探险啦 · $time回来';
+    return '$name出门玩啦，$time回来给你讲故事';
   }
 
   @override
@@ -3080,6 +3088,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsHeadsUpHint => '伙伴会在待办前 15 分钟、日程前 1 小时给你发消息。';
 
   @override
+  String aiOnNote(String name) {
+    return '$name 用 Anthropic 的 AI“Claude”来回答。继续即表示你同意将消息和账单照片发送过去，并附上回答所需的待办、支出、日历和记忆。可随时在设置中关闭。';
+  }
+
+  @override
   String aiConsentTitle(String name) {
     return '允许 $name 阅读你的消息吗？';
   }
@@ -3097,7 +3110,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsAiUseHint =>
-      '默认关闭，不开也能正常使用。开启后，我读不懂的消息会连同回答所需的内容发送给 Anthropic 的 Claude。带 @ 的行永远不会发送。';
+      '我读不懂的消息会连同回答所需的内容发送给 Anthropic 的 Claude。带 @ 的行永远不会发送。关闭后应用仍可正常使用。';
 
   @override
   String get billOnce => '一次';

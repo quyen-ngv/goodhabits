@@ -1330,6 +1330,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get undo => 'Ångra';
 
   @override
+  String deleteQuestion(String title) {
+    return 'Ta bort ”$title”?';
+  }
+
+  @override
   String eventDeleted(String title) {
     return 'Tog bort ”$title”';
   }
@@ -1672,6 +1677,9 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get itemLate => 'Försenad';
+
+  @override
   String get todayDone => 'Klart';
 
   @override
@@ -2005,7 +2013,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String journeyAway(String name, String time) {
-    return '$name är ute och utforskar · tillbaka $time';
+    return '$name är på utflykt. Tillbaka $time med en historia till dig';
   }
 
   @override
@@ -3211,6 +3219,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Din följeslagare skriver 15 minuter före en uppgift och en timme före en händelse.';
 
   @override
+  String aiOnNote(String name) {
+    return '$name svarar med Claude, en AI från Anthropic. Genom att fortsätta godkänner du att dina meddelanden och kvittofoton skickas dit, med de uppgifter, utgifter, datum och minnen som behövs för att svara. Du kan stänga av det i Inställningar.';
+  }
+
+  @override
   String aiConsentTitle(String name) {
     return 'Får $name läsa dina meddelanden?';
   }
@@ -3228,7 +3241,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsAiUseHint =>
-      'Av tills du slår på det; appen fungerar utan. På skickas meddelanden jag inte kan läsa själv till Claude från Anthropic, med det som behövs för att svara. Rader med @ skickas aldrig.';
+      'Meddelanden jag inte kan läsa själv skickas till Claude från Anthropic, med det som behövs för att svara. Rader med @ skickas aldrig. Appen fungerar även när det är av.';
 
   @override
   String get billOnce => 'En gång';

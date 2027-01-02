@@ -119,8 +119,9 @@ In this order; the first step can take weeks.
    - **Encryption:** only what the system offers (`Info.plist` says so, so
      it is not asked at each upload).
    - **Review notes:** there is no account by design; the plans screen is in
-     Settings; the pause screen uses Screen Time; the chat asks for
-     permission before anything is sent to Anthropic's Claude.
+     Settings; the pause screen uses Screen Time; the
+     step where the companion is named says what is sent to Anthropic's
+     Claude, and going on from it is the permission; Settings turns it off.
 
 ## 8. Before each upload
 

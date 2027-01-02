@@ -8,6 +8,7 @@ import '../../../../domain/models/lunar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/entrance.dart';
+import '../../../core/widgets/app_sheet.dart';
 
 /// What the event sheet closes with.
 sealed class EventSheetResult {
@@ -31,10 +32,8 @@ Future<EventSheetResult?> showEventSheet(
   LifeEvent? initial,
   required DateTime day,
   required DateTime today,
-}) => showModalBottomSheet<EventSheetResult>(
+}) => showAppSheet<EventSheetResult>(
   context: context,
-  isScrollControlled: true,
-  showDragHandle: true,
   builder: (_) => EventSheet(initial: initial, day: day, today: today),
 );
 

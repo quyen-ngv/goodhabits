@@ -7,6 +7,7 @@ import '../../../domain/models/memory.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_toast.dart';
+import '../../core/widgets/app_sheet.dart';
 
 /// Opens what [companionName] remembers as a sheet from the bottom.
 Future<void> showMemoriesSheet(
@@ -14,10 +15,8 @@ Future<void> showMemoriesSheet(
   required String companionName,
 }) {
   final memories = context.read<MemoryRepository>();
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
     builder: (context) => MemoriesSheet(
       title: AppLocalizations.of(context).memoriesTitle(companionName),
       load: memories.all,

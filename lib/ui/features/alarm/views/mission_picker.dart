@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../alarm_trial.dart';
 import 'code_scanner.dart';
 import 'mission_text.dart';
+import '../../../core/widgets/app_sheet.dart';
 
 /// Asks how an alarm is turned off. Gives back what was chosen, or null
 /// when the sheet was closed without choosing.
@@ -20,10 +21,8 @@ Future<AlarmTrial?> showMissionPicker(
   String? scanCode,
   String title = '',
   bool allowsScan = true,
-}) => showModalBottomSheet<AlarmTrial>(
+}) => showAppSheet<AlarmTrial>(
   context: context,
-  isScrollControlled: true,
-  showDragHandle: true,
   builder: (context) => MissionPicker(
     initial: initial,
     scanCode: scanCode,

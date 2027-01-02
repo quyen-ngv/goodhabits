@@ -69,7 +69,7 @@ void main() {
 
     await journeys.depart();
     await tester.pump();
-    expect(find.textContaining('Momo is out exploring'), findsOneWidget);
+    expect(find.textContaining('Momo is out on a trip'), findsOneWidget);
     expect(find.textContaining('12:00'), findsOneWidget);
   });
 

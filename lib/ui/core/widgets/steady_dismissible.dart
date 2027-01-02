@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// A [Dismissible] that takes a deliberate swipe: the card has to be
-/// dragged most of the way across. A quick flick, which the plain widget
-/// accepts at any distance, does nothing.
+/// A card that answers a deliberate swipe: it has to be dragged most of the
+/// way across, and a quick flick does nothing. The card always slides back;
+/// what the swipe asked for is up to [onSwiped].
 class SteadyDismissible extends StatefulWidget {
   const SteadyDismissible({
     required super.key,
@@ -10,8 +10,7 @@ class SteadyDismissible extends StatefulWidget {
     this.direction = DismissDirection.horizontal,
     this.background,
     this.secondaryBackground,
-    this.confirmDismiss,
-    this.onDismissed,
+    required this.onSwiped,
   });
 
   /// How far across the card must be dragged, as a share of its width.
@@ -21,15 +20,20 @@ class SteadyDismissible extends StatefulWidget {
   final DismissDirection direction;
   final Widget? background;
   final Widget? secondaryBackground;
-  final ConfirmDismissCallback? confirmDismiss;
-  final DismissDirectionCallback? onDismissed;
+  final DismissDirectionCallback onSwiped;
 
   @override
   State<SteadyDismissible> createState() => _SteadyDismissibleState();
 }
 
 class _SteadyDismissibleState extends State<SteadyDismissible> {
-  var _progress = 0.0;
+  /// Changed while the card moves. A threshold of 1 is the only thing that
+  /// makes the framework ignore a flick, so it stays there until the finger
+  /// itself has carried the card far enough.
+  final _thresholds = {
+    DismissDirection.startToEnd: 1.0,
+    DismissDirection.endToStart: 1.0,
+  };
 
   /// The way the card is being dragged, while it is.
   DismissDirection? _direction;
@@ -51,23 +55,21 @@ class _SteadyDismissibleState extends State<SteadyDismissible> {
         Dismissible(
           key: widget.key!,
           direction: widget.direction,
-          dismissThresholds: const {
-            DismissDirection.startToEnd: SteadyDismissible.threshold,
-            DismissDirection.endToStart: SteadyDismissible.threshold,
-          },
+          dismissThresholds: _thresholds,
           onUpdate: (details) {
-            _progress = details.progress;
+            final isFar = details.progress > SteadyDismissible.threshold;
+            _thresholds.updateAll(
+              (_, _) => isFar ? SteadyDismissible.threshold : 1.0,
+            );
             final direction = details.progress > 0 ? details.direction : null;
             if (direction != _direction) {
               setState(() => _direction = direction);
             }
           },
           confirmDismiss: (direction) async {
-            // A flick is let through by the framework however short it was.
-            if (_progress < SteadyDismissible.threshold) return false;
-            return await widget.confirmDismiss?.call(direction) ?? true;
+            widget.onSwiped(direction);
+            return false;
           },
-          onDismissed: widget.onDismissed,
           child: widget.child,
         ),
       ],

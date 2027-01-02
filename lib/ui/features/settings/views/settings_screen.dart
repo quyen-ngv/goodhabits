@@ -30,6 +30,7 @@ import '../../plan/view_models/plan_view_model.dart';
 import '../view_models/settings_view_model.dart';
 import '../../../../domain/models/expense.dart';
 import '../../../core/widgets/entrance.dart';
+import '../../../core/widgets/app_sheet.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -103,10 +104,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   /// A short sheet for one choice, so the page itself stays a short list.
   Future<void> _openSheet(String title, WidgetBuilder body) =>
-      showModalBottomSheet<void>(
+      showAppSheet<void>(
         context: context,
-        showDragHandle: true,
-        isScrollControlled: true,
         builder: (context) => SafeArea(
           child: ConstrainedBox(
             constraints: BoxConstraints(

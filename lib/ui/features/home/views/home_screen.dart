@@ -13,6 +13,7 @@ import '../../pet/views/journey_texts.dart';
 import '../../pet/views/reward_celebration.dart';
 import '../../../core/launch_inbox.dart';
 import '../../../core/fx.dart';
+import '../../../core/widgets/app_dialog.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/bill_actions.dart';
 import 'package:flutter/services.dart';
@@ -43,6 +44,7 @@ import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/event_text.dart';
 import '../../../core/widgets/expense_category.dart';
 import '../../../core/widgets/expense_sheet.dart';
+import '../../../core/widgets/rebuild_at.dart';
 import '../../../core/widgets/wide_layout.dart';
 import '../../chat/view_models/chat_view_model.dart';
 import '../../chat/views/chat_history_screen.dart';
@@ -54,9 +56,11 @@ import '../../settings/view_models/settings_view_model.dart';
 import '../../plan/view_models/plan_view_model.dart';
 import '../../plan/views/credit_views.dart';
 import '../view_models/home_view_model.dart';
+import 'day_list.dart';
 import 'home_hud.dart';
 import 'item_sheet.dart';
 import 'today_item_tile.dart';
+import '../../../core/widgets/app_sheet.dart';
 
 /// Today and the conversation with the companion, on one screen.
 ///
@@ -92,9 +96,6 @@ class _HomeScreenState extends State<HomeScreen> {
   /// The item added a moment ago, which is lit up.
   int? _highlighted;
 
-  /// Whether the finished items are unfolded. They start folded away, so
-  /// the list shows what is still to do.
-  bool _showsDone = false;
   Timer? _highlightTimer;
 
   /// Whether the scene has been scrolled away from under the status bar.
@@ -371,8 +372,14 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) await viewModel.load();
   }
 
-  /// The companion's world with the greeting on its sky.
-  Widget _buildScene(BuildContext context, {bool isCard = false}) {
+  /// The companion's world with the greeting on its sky. The companion is
+  /// back in it at the minute its trip ends.
+  Widget _buildScene(BuildContext context, {bool isCard = false}) => RebuildAt(
+    at: context.watch<JourneyRepository?>()?.journey.backAt,
+    builder: (context) => _buildSceneNow(context, isCard: isCard),
+  );
+
+  Widget _buildSceneNow(BuildContext context, {required bool isCard}) {
     final l10n = AppLocalizations.of(context);
     final phase = DayPhase.at(viewModel.today);
     final name = widget.settings.companionName;
@@ -388,6 +395,7 @@ class _HomeScreenState extends State<HomeScreen> {
             name,
             alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
           );
+    final isAway = journey?.statusAt(now) == JourneyStatus.away;
     return HomeScene(
       isCard: isCard,
       topInset: isCard ? 0 : MediaQuery.viewPaddingOf(context).top,
@@ -405,12 +413,20 @@ class _HomeScreenState extends State<HomeScreen> {
       cheers: viewModel.celebrations,
       onOpenGarden: () => context.push(Routes.garden),
       onOpenPet: () => context.push(Routes.pet),
-      petLabel: l10n.petOpen(name),
-      petNews: journeyText,
+      // While it is out the sign says so; only a story to hear gets words.
+      petLabel: isAway ? journeyText! : l10n.petOpen(name),
+      petNews: isAway ? null : journeyText,
+      awayUntil: isAway
+          ? MaterialLocalizations.of(context).formatTimeOfDay(
+              TimeOfDay.fromDateTime(journey!.backAt!),
+              alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(
+                context,
+              ),
+            )
+          : null,
       petIcon: switch (journey?.statusAt(now)) {
-        JourneyStatus.away => LucideIcons.mountain_snow,
         JourneyStatus.back => LucideIcons.book_open_text,
-        JourneyStatus.home || null => LucideIcons.house,
+        _ => LucideIcons.house,
       },
       eventLine: switch (viewModel.upcoming.firstOrNull) {
         final upcoming? => upcomingLine(l10n, upcoming),
@@ -584,7 +600,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     IconButton(
                       key: const ValueKey('home-summary'),
                       tooltip: l10n.summaryTitle,
-                      icon: const Icon(LucideIcons.chart_line),
+                      icon: const Icon(Icons.insights_rounded),
                       onPressed: () => context.push(Routes.summary),
                     ),
                     TextButton.icon(
@@ -617,86 +633,23 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ];
     }
-    final allUntimed = viewModel.untimed;
-    final timed = [
-      for (final item in viewModel.timed)
-        if (!item.isDone) item,
-    ];
-    final untimed = [
-      for (final item in allUntimed)
-        if (!item.isDone) item,
-    ];
-    final done = [
-      for (final item in viewModel.items)
-        if (item.isDone) item,
-    ];
-    Widget tile(TodayItem item) => Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: _JustAdded(
-        isOn: item.task.id == _highlighted,
-        child: TodayItemTile(
-          item: item,
-          onToggle: () => _toggle(context, item),
-          onEdit: () => _openSheet(context, item: item),
-          onDelete: () => _delete(context, item),
-        ),
-      ),
-    );
     return [
       header,
-      SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        sliver: SliverList.builder(
-          itemCount: timed.length,
-          itemBuilder: (context, index) => KeyedSubtree(
-            key: ValueKey(timed[index].task.id),
-            child: tile(timed[index]),
+      DayList(
+        items: viewModel.items,
+        clock: () => viewModel.today,
+        onReorder: viewModel.reorder,
+        tile: (item, {required isLate}) => _JustAdded(
+          isOn: item.task.id == _highlighted,
+          child: TodayItemTile(
+            item: item,
+            isLate: isLate,
+            onToggle: () => _toggle(context, item),
+            onEdit: () => _openSheet(context, item: item),
+            onDelete: () => _delete(context, item),
           ),
         ),
       ),
-      // Only what has no time can be dragged: the clock orders the rest.
-      SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        sliver: SliverReorderableList(
-          itemCount: untimed.length,
-          onReorder: (from, to) {
-            HapticFeedback.selectionClick();
-            // The finished ones are folded away but keep their places, so
-            // the positions are those among every item without a time.
-            viewModel.reorder(
-              allUntimed.indexOf(untimed[from]),
-              to >= untimed.length
-                  ? allUntimed.indexOf(untimed.last) + 1
-                  : allUntimed.indexOf(untimed[to]),
-            );
-          },
-          proxyDecorator: (child, _, animation) => ScaleTransition(
-            scale: Tween(begin: 1.0, end: 1.03).animate(animation),
-            child: child,
-          ),
-          itemBuilder: (context, index) => ReorderableDelayedDragStartListener(
-            key: ValueKey(untimed[index].task.id),
-            index: index,
-            child: tile(untimed[index]),
-          ),
-        ),
-      ),
-      if (done.isNotEmpty)
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: _DoneGroup(
-              title: l10n.todayDone,
-              count: done.length,
-              isOpen: _showsDone,
-              onToggle: () {
-                Fx.tap();
-                setState(() => _showsDone = !_showsDone);
-              },
-              children: [for (final item in done) tile(item)],
-            ),
-          ),
-        ),
     ];
   }
 
@@ -758,9 +711,8 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       }
     }
-    final result = await showModalBottomSheet<ItemSheetResult>(
+    final result = await showAppSheet<ItemSheetResult>(
       context: context,
-      isScrollControlled: true,
       builder: (_) => ItemSheet(initial: item?.task, startsAsAlarm: asAlarm),
     );
     if (!context.mounted) return;
@@ -870,6 +822,9 @@ class _HomeScreenState extends State<HomeScreen> {
           reload: viewModel.load,
         );
       }
+    } else if (!await confirmDelete(context, item.task.title) ||
+        !context.mounted) {
+      return;
     }
     await _deleteOne(context, item);
   }
@@ -884,89 +839,6 @@ class _HomeScreenState extends State<HomeScreen> {
       icon: LucideIcons.trash,
       actionLabel: l10n.undo,
       onAction: () => viewModel.restore(item),
-    );
-  }
-}
-
-/// The finished items, folded into one quiet line until it is tapped.
-class _DoneGroup extends StatelessWidget {
-  const _DoneGroup({
-    required this.title,
-    required this.count,
-    required this.isOpen,
-    required this.onToggle,
-    required this.children,
-  });
-
-  final String title;
-  final int count;
-  final bool isOpen;
-  final VoidCallback onToggle;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final soft = theme.colorScheme.onSurfaceVariant;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          button: true,
-          expanded: isOpen,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.small),
-            onTap: onToggle,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: kMinInteractiveDimension,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                child: Row(
-                  children: [
-                    Icon(LucideIcons.circle_check, size: 18, color: soft),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      title,
-                      style: theme.textTheme.labelLarge?.copyWith(color: soft),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      '$count',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: soft,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    const Spacer(),
-                    AnimatedRotation(
-                      turns: isOpen ? 0.5 : 0,
-                      duration: AppMotion.brisk,
-                      child: Icon(
-                        LucideIcons.chevron_down,
-                        size: 22,
-                        color: soft,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        AnimatedSize(
-          duration: AppMotion.brisk,
-          curve: Curves.easeOutCubic,
-          alignment: Alignment.topCenter,
-          child: isOpen
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: children,
-                )
-              : const SizedBox(width: double.infinity),
-        ),
-      ],
     );
   }
 }

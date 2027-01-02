@@ -1329,6 +1329,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get undo => 'Herstel';
 
   @override
+  String deleteQuestion(String title) {
+    return '“$title” verwijderen?';
+  }
+
+  @override
   String eventDeleted(String title) {
     return '“$title” verwijderd';
   }
@@ -1675,6 +1680,9 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get itemLate => 'Te laat';
+
+  @override
   String get todayDone => 'Klaar';
 
   @override
@@ -2008,7 +2016,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String journeyAway(String name, String time) {
-    return '$name is op ontdekking · terug om $time';
+    return '$name is op pad. Om $time terug met een verhaal voor je';
   }
 
   @override
@@ -3214,6 +3222,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je maatje schrijft 15 minuten voor een taak en een uur voor een afspraak.';
 
   @override
+  String aiOnNote(String name) {
+    return '$name antwoordt met Claude, een AI van Anthropic. Als je doorgaat, ga je ermee akkoord dat je berichten en foto’s van bonnen daarheen gaan, met de taken, uitgaven, agenda en herinneringen die nodig zijn. Je kunt dit uitzetten in Instellingen.';
+  }
+
+  @override
   String aiConsentTitle(String name) {
     return 'Mag $name je berichten lezen?';
   }
@@ -3231,7 +3244,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsAiUseHint =>
-      'Uit tot je het aanzet; de app werkt ook zonder. Aan gaan berichten die ik zelf niet kan lezen naar Claude van Anthropic, met wat nodig is om te antwoorden. Regels met @ nooit.';
+      'Berichten die ik zelf niet kan lezen gaan naar Claude van Anthropic, met wat nodig is om te antwoorden. Regels met @ nooit. Uitgezet werkt de app gewoon door.';
 
   @override
   String get billOnce => 'Eén keer';

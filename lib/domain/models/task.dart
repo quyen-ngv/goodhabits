@@ -141,4 +141,10 @@ class TodayItem {
 
   /// Consecutive days a habit was done, counting today if done. 0 for to-dos.
   final int streak;
+
+  /// Whether it should have been done by [now], on the day it is for.
+  bool isLateAt(DateTime now) {
+    final minutes = task.reminderMinutes;
+    return minutes != null && !isDone && now.hour * 60 + now.minute > minutes;
+  }
 }

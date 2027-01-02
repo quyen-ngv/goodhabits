@@ -17,6 +17,7 @@ import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/event_text.dart';
 import '../../cutback/views/cutback_text.dart';
 import '../view_models/intercept_view_model.dart';
+import '../../../core/widgets/app_sheet.dart';
 import 'break_section.dart' show waitText;
 
 /// Shown in front of an app the user wants to use less.
@@ -95,10 +96,8 @@ class InterceptScreen extends StatelessWidget {
 
   /// Shows how to switch blocking off for a while, once no pass is left.
   Future<void> _showBreakGuide(BuildContext context) async {
-    final wantsBreak = await showModalBottomSheet<bool>(
+    final wantsBreak = await showAppSheet<bool>(
       context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
       builder: (context) => _BreakGuide(
         hasPasses: viewModel.emergencyLimit > 0,
         waitSeconds: viewModel.strictness.breakWaitSeconds,

@@ -17,12 +17,16 @@ class TodayItemTile extends StatefulWidget {
   const TodayItemTile({
     super.key,
     required this.item,
+    this.isLate = false,
     required this.onToggle,
     required this.onEdit,
     required this.onDelete,
   });
 
   final TodayItem item;
+
+  /// Whether its time has passed and it is not done.
+  final bool isLate;
   final VoidCallback onToggle;
   final VoidCallback onEdit;
 
@@ -60,19 +64,11 @@ class _TodayItemTileState extends State<TodayItemTile> {
 
     return SteadyDismissible(
       key: ValueKey('dismiss-${item.task.id}'),
-      // To the left deletes, with a way back; to the right opens the item to
-      // change it and leaves it where it is.
-      confirmDismiss: (direction) async {
-        if (direction == DismissDirection.endToStart) {
-          if (item.task.billId == null) return true;
-          // It asks first; the list is rebuilt without the row if it goes.
-          widget.onDelete();
-          return false;
-        }
-        widget.onEdit();
-        return false;
-      },
-      onDismissed: (_) => widget.onDelete(),
+      // To the left deletes, which asks first; to the right opens the item
+      // to change it.
+      onSwiped: (direction) => direction == DismissDirection.endToStart
+          ? widget.onDelete()
+          : widget.onEdit(),
       background: Container(
         alignment: AlignmentDirectional.centerStart,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -178,29 +174,10 @@ class _TodayItemTileState extends State<TodayItemTile> {
                                       : scheme.onSurfaceVariant,
                                 ),
                                 if (time != null)
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        item.task.isAlarm
-                                            ? LucideIcons.alarm_clock
-                                            : LucideIcons.clock,
-                                        size: 14,
-                                        color: scheme.onSurfaceVariant,
-                                        semanticLabel: item.task.isAlarm
-                                            ? l10n.alarmChip
-                                            : null,
-                                      ),
-                                      const SizedBox(width: 3),
-                                      Text(
-                                        time,
-                                        style: theme.textTheme.bodySmall
-                                            ?.copyWith(
-                                              color: scheme.onSurfaceVariant,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                      ),
-                                    ],
+                                  _Time(
+                                    time: time,
+                                    isAlarm: item.task.isAlarm,
+                                    isLate: widget.isLate,
                                   ),
                                 if (item.streak > 0)
                                   Text(
@@ -267,6 +244,64 @@ class _Tag extends StatelessWidget {
             color: color,
             fontWeight: FontWeight.w700,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The time of an item. Once it has passed and the item is not done, it
+/// stands out in red and says so.
+class _Time extends StatelessWidget {
+  const _Time({
+    required this.time,
+    required this.isAlarm,
+    required this.isLate,
+  });
+
+  final String time;
+  final bool isAlarm;
+  final bool isLate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final color = isLate ? scheme.error : scheme.onSurfaceVariant;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: isLate ? color.withValues(alpha: 0.12) : null,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: isLate
+            ? const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5)
+            : EdgeInsets.zero,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isLate
+                  ? LucideIcons.clock_exclamation_point
+                  : isAlarm
+                  ? LucideIcons.alarm_clock
+                  : LucideIcons.clock,
+              size: 14,
+              color: color,
+              semanticLabel: isAlarm ? l10n.alarmChip : null,
+            ),
+            const SizedBox(width: 3),
+            Flexible(
+              child: Text(
+                isLate ? '$time · ${l10n.itemLate}' : time,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

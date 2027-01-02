@@ -1302,6 +1302,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get undo => '元に戻す';
 
   @override
+  String deleteQuestion(String title) {
+    return '「$title」を削除する？';
+  }
+
+  @override
   String eventDeleted(String title) {
     return '「$title」を削除したよ';
   }
@@ -1636,6 +1641,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get itemLate => '時間切れ';
+
+  @override
   String get todayDone => '完了';
 
   @override
@@ -1953,7 +1961,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String journeyAway(String name, String time) {
-    return '$nameは探検中 · $timeに帰るよ';
+    return '$nameはおでかけ中。$timeにお話を持って帰るよ';
   }
 
   @override
@@ -3106,6 +3114,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsHeadsUpHint => 'やることの15分前と、予定の1時間前に相棒がメッセージを送ります。';
 
   @override
+  String aiOnNote(String name) {
+    return '$nameはAnthropicのAI「Claude」を使って返事をします。続けると、メッセージとレシートの写真、返事に必要なやること・支出・カレンダー・覚えたことが送られることに同意したことになります。設定でオフにできます。';
+  }
+
+  @override
   String aiConsentTitle(String name) {
     return '$nameにメッセージを読ませてもいい？';
   }
@@ -3123,7 +3136,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsAiUseHint =>
-      'オンにするまでオフです。なくてもアプリは使えます。オンにすると、自分で読み取れないメッセージと返事に必要な情報をAnthropicのClaudeに送ります。@ の行は送りません。';
+      '自分で読み取れないメッセージと返事に必要な情報をAnthropicのClaudeに送ります。@ の行は送りません。オフでもアプリは使えます。';
 
   @override
   String get billOnce => '1回だけ';

@@ -1351,6 +1351,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get undo => 'Отменить';
 
   @override
+  String deleteQuestion(String title) {
+    return 'Удалить «$title»?';
+  }
+
+  @override
   String eventDeleted(String title) {
     return 'Удалено: «$title»';
   }
@@ -1694,6 +1699,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get itemLate => 'Просрочено';
+
+  @override
   String get todayDone => 'Готово';
 
   @override
@@ -2030,7 +2038,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String journeyAway(String name, String time) {
-    return '$name исследует мир · вернётся в $time';
+    return '$name гуляет. Вернётся в $time с историей для тебя';
   }
 
   @override
@@ -3272,6 +3280,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Компаньон пишет за 15 минут до дела и за час до события.';
 
   @override
+  String aiOnNote(String name) {
+    return '$name отвечает с помощью Claude, ИИ компании Anthropic. Продолжая, вы соглашаетесь, что туда отправляются ваши сообщения и фото чеков, а также нужные для ответа дела, расходы, календарь и воспоминания. Это можно отключить в настройках.';
+  }
+
+  @override
   String aiConsentTitle(String name) {
     return 'Разрешить $name читать ваши сообщения?';
   }
@@ -3289,7 +3302,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsAiUseHint =>
-      'Выключено, пока вы не включите: приложение работает и без этого. Если включить, непонятные сообщения отправляются в Claude от Anthropic вместе с нужным для ответа. Строки с @ — никогда.';
+      'Непонятные сообщения отправляются в Claude от Anthropic вместе с нужным для ответа. Строки с @ — никогда. Без этого приложение тоже работает.';
 
   @override
   String get billOnce => 'Один раз';

@@ -1334,6 +1334,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get undo => 'Annulla';
 
   @override
+  String deleteQuestion(String title) {
+    return 'Eliminare “$title”?';
+  }
+
+  @override
   String eventDeleted(String title) {
     return '“$title” eliminato';
   }
@@ -1680,6 +1685,9 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get itemLate => 'In ritardo';
+
+  @override
   String get todayDone => 'Fatto';
 
   @override
@@ -2014,7 +2022,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String journeyAway(String name, String time) {
-    return '$name è in esplorazione · torna alle $time';
+    return '$name è in gita. Torna alle $time con una storia per te';
   }
 
   @override
@@ -3221,6 +3229,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il tuo compagno scrive 15 minuti prima di un’attività e un’ora prima di un evento.';
 
   @override
+  String aiOnNote(String name) {
+    return '$name risponde con Claude, un’IA di Anthropic. Continuando accetti che i tuoi messaggi e le foto degli scontrini siano inviati lì, con attività, spese, calendario e ricordi utili per rispondere. Puoi disattivarlo nelle Impostazioni.';
+  }
+
+  @override
   String aiConsentTitle(String name) {
     return 'Lasci leggere i tuoi messaggi a $name?';
   }
@@ -3238,7 +3251,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsAiUseHint =>
-      'Spento finché non lo attivi; l’app funziona anche senza. Attivo, i messaggi che non so leggere vanno a Claude di Anthropic con ciò che serve per rispondere. Le righe con @ mai.';
+      'I messaggi che non so leggere vanno a Claude di Anthropic con ciò che serve per rispondere. Le righe con @ mai. Se lo spegni, l’app funziona lo stesso.';
 
   @override
   String get billOnce => 'Una volta';

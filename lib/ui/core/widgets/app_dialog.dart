@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 
 /// The app's dialog: an optional picture in a soft circle, a short centred
@@ -141,6 +143,18 @@ Future<bool> showConfirmDialog(
     },
   );
   return isSure ?? false;
+}
+
+/// Asks before [title] is deleted.
+Future<bool> confirmDelete(BuildContext context, String title) {
+  final l10n = AppLocalizations.of(context);
+  return showConfirmDialog(
+    context,
+    title: l10n.deleteQuestion(title),
+    confirmLabel: l10n.delete,
+    icon: LucideIcons.trash,
+    isDestructive: true,
+  );
 }
 
 /// A button that counts [seconds] down before it can be pressed.

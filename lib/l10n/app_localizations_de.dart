@@ -1329,6 +1329,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get undo => 'Rückgängig';
 
   @override
+  String deleteQuestion(String title) {
+    return '„$title“ löschen?';
+  }
+
+  @override
   String eventDeleted(String title) {
     return '„$title“ gelöscht';
   }
@@ -1676,6 +1681,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get itemLate => 'Überfällig';
+
+  @override
   String get todayDone => 'Erledigt';
 
   @override
@@ -2011,7 +2019,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String journeyAway(String name, String time) {
-    return '$name ist auf Entdeckungstour · zurück um $time';
+    return '$name ist unterwegs und bringt dir um $time eine Geschichte mit';
   }
 
   @override
@@ -3217,6 +3225,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dein Begleiter schreibt 15 Minuten vor einer Aufgabe und eine Stunde vor einem Termin.';
 
   @override
+  String aiOnNote(String name) {
+    return '$name antwortet mit Claude, einer KI von Anthropic. Wenn du fortfährst, stimmst du zu, dass deine Nachrichten und Belegfotos dorthin gehen, mit den nötigen Aufgaben, Ausgaben, Terminen und Erinnerungen. In den Einstellungen kannst du das ausschalten.';
+  }
+
+  @override
   String aiConsentTitle(String name) {
     return 'Darf $name deine Nachrichten lesen?';
   }
@@ -3234,7 +3247,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsAiUseHint =>
-      'Aus, solange du es nicht einschaltest; die App braucht es nicht. Eingeschaltet gehen Nachrichten, die ich nicht selbst lesen kann, mit dem zum Antworten Nötigen an Claude von Anthropic. Zeilen mit @ nie.';
+      'Nachrichten, die ich nicht selbst lesen kann, gehen mit dem zum Antworten Nötigen an Claude von Anthropic. Zeilen mit @ nie. Ausgeschaltet funktioniert die App trotzdem.';
 
   @override
   String get billOnce => 'Einmal';

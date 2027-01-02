@@ -7,16 +7,15 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_toast.dart';
 import 'week_card.dart';
+import '../../../core/widgets/app_sheet.dart';
 
 /// Shows the card as it will be sent, with a button to send it.
 Future<void> showWeekCardSheet(
   BuildContext context, {
   required WeekCardContent content,
   required Future<String> Function(Uint8List png) save,
-}) => showModalBottomSheet<void>(
+}) => showAppSheet<void>(
   context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
   builder: (context) => _WeekCardSheet(content: content, save: save),
 );
 

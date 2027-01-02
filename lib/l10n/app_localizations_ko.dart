@@ -1287,6 +1287,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get undo => '실행 취소';
 
   @override
+  String deleteQuestion(String title) {
+    return '“$title” 삭제할까요?';
+  }
+
+  @override
   String eventDeleted(String title) {
     return '“$title” 삭제됨';
   }
@@ -1622,6 +1627,9 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get itemLate => '시간 지남';
+
+  @override
   String get todayDone => '완료';
 
   @override
@@ -1941,7 +1949,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String journeyAway(String name, String time) {
-    return '$name이(가) 탐험 중 · $time에 돌아와요';
+    return '$name이(가) 놀러 나갔어요. $time에 이야기를 들고 돌아와요';
   }
 
   @override
@@ -3095,6 +3103,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsHeadsUpHint => '할 일 15분 전, 일정 1시간 전에 친구가 메시지를 보내요.';
 
   @override
+  String aiOnNote(String name) {
+    return '$name은(는) Anthropic의 AI인 Claude로 답해요. 계속하면 메시지와 영수증 사진, 그리고 답장에 필요한 할 일, 지출, 캘린더, 기억한 내용이 전송되는 데 동의하게 돼요. 설정에서 끌 수 있어요.';
+  }
+
+  @override
   String aiConsentTitle(String name) {
     return '$name에게 메시지를 읽게 할까요?';
   }
@@ -3112,7 +3125,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsAiUseHint =>
-      '켜기 전에는 꺼져 있고, 없어도 앱을 쓸 수 있어요. 켜면 스스로 읽지 못한 메시지를 답장에 필요한 내용과 함께 Anthropic의 Claude로 보내요. @가 있는 줄은 보내지 않아요.';
+      '스스로 읽지 못한 메시지를 답장에 필요한 내용과 함께 Anthropic의 Claude로 보내요. @가 있는 줄은 보내지 않아요. 꺼도 앱은 그대로 쓸 수 있어요.';
 
   @override
   String get billOnce => '한 번';

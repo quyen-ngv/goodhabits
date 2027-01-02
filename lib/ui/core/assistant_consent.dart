@@ -6,9 +6,9 @@ import '../../data/repositories/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import 'widgets/app_dialog.dart';
 
-/// Whether something may be sent to the companion's model. The first time
-/// it says what is sent and to whom, and asks; the answer can be changed in
-/// the settings. Where there is no server nothing is sent, so nothing is
+/// Whether something may be sent to the companion's model. That is allowed
+/// while the app is set up; whoever turned it off, or set the app up before
+/// it was said there, is told what is sent and to whom, and asked. Where there is no server nothing is sent, so nothing is
 /// asked.
 Future<bool> mayAskAssistant(BuildContext context) async {
   final settings = context.read<SettingsRepository?>();

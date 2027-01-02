@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import '../../plan/plan_gate.dart';
 import '../../../core/fx.dart';
+import '../../../core/widgets/app_dialog.dart';
 import '../../../core/widgets/app_toast.dart';
 
 import '../../../core/widgets/steady_dismissible.dart';
@@ -57,9 +58,9 @@ class CalendarScreen extends StatelessWidget {
     }
   }
 
-  /// Deletes [event] at once and offers to bring it back, which is
-  /// quicker than asking first and just as safe.
+  /// Deletes [event] once the user is sure, and offers to bring it back.
   Future<void> _delete(BuildContext context, LifeEvent event) async {
+    if (!await confirmDelete(context, event.title) || !context.mounted) return;
     final l10n = AppLocalizations.of(context);
     final toast = AppToast.of(context);
     await viewModel.delete(event);
@@ -191,11 +192,7 @@ class CalendarScreen extends StatelessWidget {
                     key: ValueKey('upcoming-${upcoming.event.id}'),
                     direction: DismissDirection.endToStart,
                     background: const _DeleteBackground(),
-                    // The list is rebuilt without the row once it is deleted.
-                    confirmDismiss: (_) async {
-                      await _delete(context, upcoming.event);
-                      return false;
-                    },
+                    onSwiped: (_) => _delete(context, upcoming.event),
                     child: _UpcomingTile(
                       upcoming: upcoming,
                       onTap: () => _edit(context, event: upcoming.event),
@@ -572,6 +569,9 @@ class _Day extends StatelessWidget {
               _TodoLine(
                 key: ValueKey('calendar-todo-${item.task.id}'),
                 item: item,
+                isLate:
+                    daysBetween(viewModel.today, day) == 0 &&
+                    item.isLateAt(viewModel.today),
                 onTick: () => doneOn == null
                     ? onFinish(item)
                     : onUnfinish((item: item, day: doneOn)),
@@ -728,11 +728,15 @@ class _TodoLine extends StatelessWidget {
   const _TodoLine({
     super.key,
     required this.item,
+    required this.isLate,
     required this.onTick,
     required this.onOpen,
   });
 
   final TodayItem item;
+
+  /// Whether its time today has passed and it is not done.
+  final bool isLate;
   final VoidCallback onTick;
   final VoidCallback? onOpen;
 
@@ -744,6 +748,7 @@ class _TodoLine extends StatelessWidget {
     return _LineTap(
       onTap: onOpen,
       isDone: item.isDone,
+      isLate: isLate,
       leading: IconButton(
         tooltip: item.isDone ? l10n.undo : l10n.todayDone,
         icon: item.isDone
@@ -771,6 +776,7 @@ class _LineTap extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.isDone = false,
+    this.isLate = false,
   });
 
   final Widget leading;
@@ -778,6 +784,9 @@ class _LineTap extends StatelessWidget {
   final String? trailing;
   final VoidCallback? onTap;
   final bool isDone;
+
+  /// Shows [trailing], its time, as passed.
+  final bool isLate;
 
   @override
   Widget build(BuildContext context) {
@@ -807,9 +816,14 @@ class _LineTap extends StatelessWidget {
           if (trailing case final trailing?) ...[
             const SizedBox(width: AppSpacing.sm),
             Text(
-              trailing,
+              isLate
+                  ? '$trailing · ${AppLocalizations.of(context).itemLate}'
+                  : trailing,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: isLate
+                    ? theme.colorScheme.error
+                    : theme.colorScheme.onSurfaceVariant,
+                fontWeight: isLate ? FontWeight.w700 : null,
               ),
             ),
           ],

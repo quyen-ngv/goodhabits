@@ -356,6 +356,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       switch (_step) {
         case _Step.hatch:
           await widget.settings.setCompanionName(_companionName);
+          // The page says what is sent and that going on allows it, so the
+          // chat does not ask again.
+          if (widget.settings.hasAssistantServer) {
+            await widget.settings.setAllowsAssistant(true);
+          }
         case _Step.plan:
           _skipsPlan = false;
         case _Step.alarm:
@@ -594,6 +599,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           },
           onSubmitted: (_) => _next(),
         ),
+        if (widget.settings.hasAssistantServer) ...[
+          const SizedBox(height: AppSpacing.md),
+          // Follows the name as it is typed.
+          ListenableBuilder(
+            listenable: _name,
+            builder: (context, _) => Text(
+              l10n.aiOnNote(_companionName),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
       ],
     ),
     _Step.plan => _Page(

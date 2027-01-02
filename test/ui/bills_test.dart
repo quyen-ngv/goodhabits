@@ -215,7 +215,7 @@ void main() {
       await tester.tap(find.text(r'Rent · $500'));
       await settle(tester);
       expect(find.text('Monthly'), findsOneWidget);
-      await tester.tap(find.text('Delete'));
+      await tester.tap(find.byTooltip('Delete'));
       await settle(tester);
       expect(bills.saved, isEmpty);
       expect(find.text(r'Rent · $500'), findsNothing);
@@ -239,7 +239,7 @@ void main() {
       await pump(tester, screen());
       await tester.tap(find.text('Pay Rent'));
       await settle(tester);
-      await tester.tap(find.text('Delete'));
+      await tester.tap(find.byTooltip('Delete'));
       await settle(tester);
       await tester.tap(find.text('Only this one'));
       await settle(tester);
@@ -271,14 +271,18 @@ void main() {
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), 'wifi 20');
         await tester.pump();
-        // Every choice is on show, and once is picked.
+        // Every choice shows once asked for.
+        final repeat = find.byKey(const ValueKey('expense-repeat'));
+        await tester.ensureVisible(repeat);
+        await tester.tap(repeat);
+        await tester.pumpAndSettle();
         for (final label in ['Once', 'Weekly', 'Monthly', 'Yearly']) {
           expect(find.text(label), findsOneWidget);
         }
         expect(find.textContaining('Next payment'), findsNothing);
         await tester.ensureVisible(find.text('Monthly'));
         await tester.tap(find.text('Monthly'));
-        await tester.pump();
+        await tester.pumpAndSettle();
         expect(find.textContaining('Starts'), findsOneWidget);
         expect(find.textContaining('Next payment: Fri, Apr 10'), findsOne);
 

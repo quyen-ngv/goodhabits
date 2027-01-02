@@ -15,6 +15,7 @@ import '../../pet/views/how_to_sheet.dart';
 import '../../pet/views/pet_texts.dart';
 import '../view_models/cutback_view_model.dart';
 import 'cutback_text.dart';
+import '../../../core/widgets/app_sheet.dart';
 
 /// Today's one mission, the gift it leads to, and the plan that makes it a
 /// little harder every week.
@@ -47,10 +48,8 @@ class CutbackScreen extends StatelessWidget {
   }
 
   Future<void> _changeTarget(BuildContext context, CutbackPlan plan) async {
-    final target = await showModalBottomSheet<int>(
+    final target = await showAppSheet<int>(
       context: context,
-      showDragHandle: true,
-      useSafeArea: true,
       builder: (context) => _TargetSheet(plan: plan),
     );
     if (target != null) await viewModel.changeTarget(target);

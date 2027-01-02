@@ -10,6 +10,7 @@ import '../../../core/widgets/flower_icon.dart';
 import '../../../core/widgets/home_art.dart';
 import '../../../core/widgets/scene_things.dart';
 import '../../cutback/views/cutback_text.dart';
+import '../../../core/widgets/app_sheet.dart';
 import 'pet_texts.dart';
 
 /// Shows a gift not earned yet and how many missions it takes.
@@ -98,11 +99,8 @@ Future<void> _show(
   required Widget picture,
   required String title,
   required List<Widget> Function(BuildContext context) builder,
-}) => showModalBottomSheet<void>(
+}) => showAppSheet<void>(
   context: context,
-  isScrollControlled: true,
-  showDragHandle: true,
-  useSafeArea: true,
   builder: (context) => SingleChildScrollView(
     padding: EdgeInsets.fromLTRB(
       AppSpacing.lg,

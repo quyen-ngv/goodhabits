@@ -16,8 +16,10 @@ import '../assistant_consent.dart';
 import '../fx.dart';
 import '../theme/app_theme.dart';
 import 'bill_actions.dart';
+import 'entrance.dart';
 import 'expense_category.dart';
 import 'mic_button.dart';
+import 'app_sheet.dart';
 import 'photo_view.dart';
 
 /// What the expense sheet closes with.
@@ -81,10 +83,8 @@ Future<ExpenseSheetResult?> showExpenseSheet(
 
   final picker = find<PhotoPickerService>();
   final receipts = find<ReceiptRepository>();
-  return showModalBottomSheet<ExpenseSheetResult>(
+  return showAppSheet<ExpenseSheetResult>(
     context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
     builder: (_) => ExpenseSheet(
       initial: initial,
       today: today,
@@ -167,6 +167,9 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
   /// new expense is the moment it is saved.
   int? _minutes;
   late BillingCycle? _cycle = widget.cycle;
+
+  /// Whether the choices of how often it comes back are open.
+  bool _picksCycle = false;
   bool _isScanning = false;
 
   /// What went wrong with the last scan, in words.
@@ -235,6 +238,7 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
     Fx.toggle();
     setState(() {
       _cycle = cycle;
+      _picksCycle = false;
       if (_day.isAfter(_lastDay)) _day = widget.today;
     });
   }
@@ -294,9 +298,8 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
       return;
     }
     FocusManager.instance.primaryFocus?.unfocus();
-    final fromCamera = await showModalBottomSheet<bool>(
+    final fromCamera = await showAppSheet<bool>(
       context: context,
-      showDragHandle: true,
       builder: (context) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -363,7 +366,11 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(0, 0, 0, AppSpacing.lg),
+        padding: const EdgeInsets.only(
+          // Room for the label on the edge of the first field.
+          top: AppSpacing.sm,
+          bottom: AppSpacing.md,
+        ),
         child: ListenableBuilder(
           listenable: Listenable.merge([_line, _note, _amount]),
           builder: (context, _) {
@@ -393,38 +400,46 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
                     horizontal: AppSpacing.lg,
                   ),
                   child: _isSplit
-                      ? Column(
-                          mainAxisSize: MainAxisSize.min,
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            TextField(
-                              key: const ValueKey('expense-note'),
-                              controller: _note,
-                              textCapitalization: TextCapitalization.sentences,
-                              textInputAction: TextInputAction.next,
-                              maxLength: 120,
-                              decoration: InputDecoration(
-                                labelText: l10n.expenseNote,
-                                counterText: '',
-                                suffixIcon: MicButton(controller: _note),
+                            Expanded(
+                              flex: 3,
+                              child: TextField(
+                                key: const ValueKey('expense-note'),
+                                controller: _note,
+                                textCapitalization:
+                                    TextCapitalization.sentences,
+                                textInputAction: TextInputAction.next,
+                                maxLength: 120,
+                                decoration: InputDecoration(
+                                  labelText: l10n.expenseNote,
+                                  counterText: '',
+                                  suffixIcon: MicButton(controller: _note),
+                                ),
                               ),
                             ),
-                            const SizedBox(height: AppSpacing.sm),
-                            TextField(
-                              key: const ValueKey('expense-amount'),
-                              controller: _amount,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                              textInputAction: TextInputAction.done,
-                              maxLength: 20,
-                              decoration: InputDecoration(
-                                labelText: l10n.expenseAmount,
-                                counterText: '',
-                                helperText: understood,
-                                helperStyle: understoodStyle,
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              flex: 2,
+                              child: TextField(
+                                key: const ValueKey('expense-amount'),
+                                controller: _amount,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                textInputAction: TextInputAction.done,
+                                maxLength: 20,
+                                decoration: InputDecoration(
+                                  labelText: l10n.expenseAmount,
+                                  counterText: '',
+                                  helperText: understood,
+                                  helperMaxLines: 2,
+                                  helperStyle: understoodStyle,
+                                ),
+                                onSubmitted: (_) => _submit(),
                               ),
-                              onSubmitted: (_) => _submit(),
                             ),
                           ],
                         )
@@ -445,7 +460,7 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
                           onSubmitted: (_) => _submit(),
                         ),
                 ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.sm),
                 SizedBox(
                   // A full touch target, and room for the chips to grow
                   // with large type.
@@ -534,7 +549,7 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
                       ],
                     ),
                   ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.xs),
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.lg,
@@ -542,164 +557,133 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(l10n.billRepeat, style: theme.textTheme.titleSmall),
+                      // When, and how often, on one line.
                       Wrap(
                         spacing: AppSpacing.sm,
                         children: [
-                          for (final cycle in [null, ...BillingCycle.values])
-                            ChoiceChip(
-                              key: ValueKey('cycle-${cycle?.name ?? 'once'}'),
-                              showCheckmark: false,
-                              label: Text(cycleName(l10n, cycle)),
-                              selected: cycle == _cycle,
-                              onSelected: (_) => _setCycle(cycle),
+                          ActionChip(
+                            key: const ValueKey('expense-day'),
+                            avatar: const Icon(LucideIcons.calendar, size: 18),
+                            // Once it comes back, this is where it begins.
+                            label: Text(
+                              _isNew && _cycle != null
+                                  ? l10n.billStarts(_dayText(context))
+                                  : _dayText(context),
                             ),
+                            onPressed: _pickDay,
+                          ),
+                          ActionChip(
+                            label: Text(
+                              MaterialLocalizations.of(context).formatTimeOfDay(
+                                TimeOfDay(
+                                  hour: _shownMinutes ~/ 60,
+                                  minute: _shownMinutes % 60,
+                                ),
+                                alwaysUse24HourFormat:
+                                    MediaQuery.alwaysUse24HourFormatOf(context),
+                              ),
+                            ),
+                            onPressed: _pickTime,
+                          ),
+                          ChoiceChip(
+                            key: const ValueKey('expense-repeat'),
+                            showCheckmark: false,
+                            avatar: const Icon(LucideIcons.repeat, size: 18),
+                            label: Text(
+                              _cycle == null
+                                  ? l10n.billRepeat
+                                  : cycleName(l10n, _cycle),
+                            ),
+                            selected: _cycle != null,
+                            onSelected: (_) =>
+                                setState(() => _picksCycle = !_picksCycle),
+                          ),
                         ],
                       ),
+                      AnimatedSize(
+                        duration: AppMotion.brisk,
+                        alignment: Alignment.topCenter,
+                        child: !_picksCycle
+                            ? const SizedBox(width: double.infinity)
+                            : Wrap(
+                                spacing: AppSpacing.sm,
+                                children: [
+                                  for (final cycle in [
+                                    null,
+                                    ...BillingCycle.values,
+                                  ])
+                                    ChoiceChip(
+                                      key: ValueKey(
+                                        'cycle-${cycle?.name ?? 'once'}',
+                                      ),
+                                      showCheckmark: false,
+                                      label: Text(cycleName(l10n, cycle)),
+                                      selected: cycle == _cycle,
+                                      onSelected: (_) => _setCycle(cycle),
+                                    ),
+                                ],
+                              ),
+                      ),
+                      if (_nextPayment case final next?)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.xs),
+                          child: Text(
+                            l10n.billNext(
+                              DateFormat.yMMMEd(l10n.localeName).format(next),
+                            ),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
                       const SizedBox(height: AppSpacing.sm),
                       Row(
                         children: [
-                          Expanded(
-                            flex: 3,
-                            child: _WhenTile(
-                              key: const ValueKey('expense-day'),
-                              icon: LucideIcons.calendar,
-                              // Once it comes back, this is where it begins.
-                              text: _isNew && _cycle != null
-                                  ? l10n.billStarts(_dayText(context))
-                                  : _dayText(context),
-                              onTap: _pickDay,
+                          if (!_isNew)
+                            IconButton(
+                              tooltip: l10n.delete,
+                              color: scheme.error,
+                              icon: const Icon(LucideIcons.trash),
+                              onPressed: () => Navigator.of(
+                                context,
+                              ).pop(const DeleteExpense()),
                             ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
+                          if (widget.pickPhoto != null && !widget.isAhead) ...[
+                            IconButton(
+                              tooltip: l10n.expenseScan,
+                              icon: const Icon(LucideIcons.scan_text),
+                              onPressed: _isScanning
+                                  ? null
+                                  : () => _addPhoto(scan: true),
+                            ),
+                            if (photoPath == null)
+                              IconButton(
+                                tooltip: l10n.expensePhotoAdd,
+                                icon: const Icon(LucideIcons.image_plus),
+                                onPressed: _isScanning
+                                    ? null
+                                    : () => _addPhoto(scan: false),
+                              ),
+                            const SizedBox(width: AppSpacing.sm),
+                          ],
                           Expanded(
-                            flex: 2,
-                            child: _WhenTile(
-                              icon: LucideIcons.clock,
-                              text: MaterialLocalizations.of(context)
-                                  .formatTimeOfDay(
-                                    TimeOfDay(
-                                      hour: _shownMinutes ~/ 60,
-                                      minute: _shownMinutes % 60,
-                                    ),
-                                    alwaysUse24HourFormat:
-                                        MediaQuery.alwaysUse24HourFormatOf(
-                                          context,
-                                        ),
-                                  ),
-                              onTap: _pickTime,
+                            child: FilledButton(
+                              onPressed: draft == null || _isScanning
+                                  ? null
+                                  : _submit,
+                              child: Text(
+                                _isNew ? l10n.addItem : l10n.saveItem,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                      if (_nextPayment case final next?) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          l10n.billNext(
-                            DateFormat.yMMMEd(l10n.localeName).format(next),
-                          ),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
                     ],
                   ),
                 ),
-                if (widget.pickPhoto != null && !widget.isAhead)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.md,
-                      AppSpacing.xs,
-                      AppSpacing.md,
-                      0,
-                    ),
-                    child: Wrap(
-                      spacing: AppSpacing.xs,
-                      children: [
-                        TextButton.icon(
-                          onPressed: _isScanning
-                              ? null
-                              : () => _addPhoto(scan: true),
-                          icon: const Icon(LucideIcons.scan_text),
-                          label: Text(l10n.expenseScan),
-                        ),
-                        if (photoPath == null)
-                          TextButton.icon(
-                            onPressed: _isScanning
-                                ? null
-                                : () => _addPhoto(scan: false),
-                            icon: const Icon(LucideIcons.image_plus),
-                            label: Text(l10n.expensePhotoAdd),
-                          ),
-                      ],
-                    ),
-                  ),
-                const SizedBox(height: AppSpacing.sm),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                  ),
-                  child: FilledButton(
-                    onPressed: draft == null || _isScanning ? null : _submit,
-                    child: Text(_isNew ? l10n.addItem : l10n.saveItem),
-                  ),
-                ),
-                if (!_isNew) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Center(
-                    child: TextButton.icon(
-                      onPressed: () =>
-                          Navigator.of(context).pop(const DeleteExpense()),
-                      icon: const Icon(LucideIcons.trash),
-                      label: Text(l10n.delete),
-                      style: TextButton.styleFrom(
-                        foregroundColor: scheme.error,
-                      ),
-                    ),
-                  ),
-                ],
               ],
             );
           },
-        ),
-      ),
-    );
-  }
-}
-
-/// The day or the time, as a box that opens what changes it.
-class _WhenTile extends StatelessWidget {
-  const _WhenTile({
-    super.key,
-    required this.icon,
-    required this.text,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String text;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Material(
-      color: scheme.surfaceContainerHigh,
-      borderRadius: BorderRadius.circular(AppRadius.tile),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.sm + AppSpacing.xs),
-          child: Row(
-            children: [
-              Icon(icon, size: 20, color: scheme.onSurfaceVariant),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(child: Text(text, style: theme.textTheme.titleSmall)),
-            ],
-          ),
         ),
       ),
     );

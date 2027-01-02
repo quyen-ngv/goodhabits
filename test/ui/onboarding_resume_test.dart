@@ -38,12 +38,14 @@ void main() {
     Size size = const Size(420, 1100),
     double textScale = 1,
     List<BlockTarget> chosen = const [],
+    String server = '',
   }) async {
     SharedPreferences.setMockInitialValues({
       'onboarding_draft': ?(draft == null ? null : jsonEncode(draft)),
     });
     final preferences = await SharedPreferences.getInstance();
     repository = SettingsRepository(preferences);
+    await repository.setAssistantServerUrl(server);
     settings = SettingsViewModel(settingsRepository: repository);
     habits = [];
     finished = 0;
@@ -257,6 +259,41 @@ void main() {
     expect(savedDraft()['kind'], 'cat');
     expect(find.text(l10n.obEggTitle), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('going on from the name page, which says what is sent, turns '
+      'the assistant on', (tester) async {
+    const draft = {
+      'step': 'hatch',
+      'kind': 'cat',
+      'picked': true,
+      'hatched': true,
+      'name': null,
+    };
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    await pumpOnboarding(
+      tester,
+      draft: draft,
+      size: const Size(320, 568),
+      textScale: 2,
+      server: 'https://example.test',
+    );
+    await tester.enterText(find.byType(TextField), 'Bo');
+    await tester.pump();
+    expect(find.text(l10n.aiOnNote('Bo')), findsOneWidget);
+    expect(repository.allowsAssistant, isNull);
+    await tester.tap(find.text(l10n.next));
+    await turn(tester);
+    expect(repository.allowsAssistant, isTrue);
+    await close(tester);
+
+    // Without a server nothing is sent, so nothing is said or allowed.
+    await pumpOnboarding(tester, draft: draft);
+    expect(find.textContaining('Anthropic'), findsNothing);
+    await tester.tap(find.text(l10n.next));
+    await turn(tester);
+    expect(repository.allowsAssistant, isNull);
+    await close(tester);
   });
 
   testWidgets('a screen reader can hatch the egg', (tester) async {

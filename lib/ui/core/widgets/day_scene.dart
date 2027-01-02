@@ -93,6 +93,8 @@ double _groundOf(double w, double h) {
 
 /// The colours the companion wears inside the scene of [phase], whatever
 /// the app theme is.
+ColorFilter? sceneLight(DayPhase phase) => lightOf(_dayLight(phase));
+
 CompanionColors sceneCompanionColors(DayPhase phase) => CompanionColors(
   body: const Color(0xFFFFFBEB),
   face: const Color(0xFF0F172A),

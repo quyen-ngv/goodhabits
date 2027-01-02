@@ -1331,6 +1331,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get undo => 'Undo';
 
   @override
+  String deleteQuestion(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
   String eventDeleted(String title) {
     return 'Deleted “$title”';
   }
@@ -1673,6 +1678,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get itemLate => 'Late';
+
+  @override
   String get todayDone => 'Done';
 
   @override
@@ -2007,7 +2015,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String journeyAway(String name, String time) {
-    return '$name is out exploring · back at $time';
+    return '$name is out on a trip. Back at $time with a story for you';
   }
 
   @override
@@ -2380,7 +2388,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String journeyWidgetAway(String name) {
-    return '$name is out exploring';
+    return '$name is out on a trip';
   }
 
   @override
@@ -3209,6 +3217,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your companion writes 15 minutes before a to-do and an hour before an event.';
 
   @override
+  String aiOnNote(String name) {
+    return '$name answers with Claude, an AI by Anthropic. By continuing you agree that your messages and bill photos are sent there, with the to-dos, spending, calendar and memories needed to answer. You can turn this off in Settings.';
+  }
+
+  @override
   String aiConsentTitle(String name) {
     return 'Let $name read your messages?';
   }
@@ -3226,7 +3239,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAiUseHint =>
-      'Off unless you turn it on; the app works without it. On, messages I cannot read myself go to Claude by Anthropic, with what is needed to answer. Lines with @ never do.';
+      'Messages I cannot read myself go to Claude by Anthropic, with what is needed to answer. Lines with @ never do. You can turn this off; the app works without it.';
 
   @override
   String get billOnce => 'Once';

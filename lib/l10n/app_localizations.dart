@@ -2220,6 +2220,12 @@ abstract class AppLocalizations {
   /// **'Undo'**
   String get undo;
 
+  /// Asks before a to-do, event or expense is deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{title}”?'**
+  String deleteQuestion(String title);
+
   /// No description provided for @eventDeleted.
   ///
   /// In en, this message translates to:
@@ -2784,7 +2790,13 @@ abstract class AppLocalizations {
   /// **'Paused items changed to {count}'**
   String appsHistoryCount(int count);
 
-  /// Title of the folded group of finished items under today's list
+  /// Next to the time of an item that is not done although its time has passed
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get itemLate;
+
+  /// Tooltip of the ring that ticks an item off
   ///
   /// In en, this message translates to:
   /// **'Done'**
@@ -3315,7 +3327,7 @@ abstract class AppLocalizations {
   /// No description provided for @journeyAway.
   ///
   /// In en, this message translates to:
-  /// **'{name} is out exploring · back at {time}'**
+  /// **'{name} is out on a trip. Back at {time} with a story for you'**
   String journeyAway(String name, String time);
 
   /// No description provided for @journeyBack.
@@ -3915,7 +3927,7 @@ abstract class AppLocalizations {
   /// No description provided for @journeyWidgetAway.
   ///
   /// In en, this message translates to:
-  /// **'{name} is out exploring'**
+  /// **'{name} is out on a trip'**
   String journeyWidgetAway(String name);
 
   /// No description provided for @alarmKitTitle.
@@ -5040,6 +5052,12 @@ abstract class AppLocalizations {
   /// **'Your companion writes 15 minutes before a to-do and an hour before an event.'**
   String get settingsHeadsUpHint;
 
+  /// Small print on the page where the companion is named; going on is the permission
+  ///
+  /// In en, this message translates to:
+  /// **'{name} answers with Claude, an AI by Anthropic. By continuing you agree that your messages and bill photos are sent there, with the to-dos, spending, calendar and memories needed to answer. You can turn this off in Settings.'**
+  String aiOnNote(String name);
+
   /// Notices, messages before something is due, and the use of AI
   ///
   /// In en, this message translates to:
@@ -5067,7 +5085,7 @@ abstract class AppLocalizations {
   /// Notices, messages before something is due, and the use of AI
   ///
   /// In en, this message translates to:
-  /// **'Off unless you turn it on; the app works without it. On, messages I cannot read myself go to Claude by Anthropic, with what is needed to answer. Lines with @ never do.'**
+  /// **'Messages I cannot read myself go to Claude by Anthropic, with what is needed to answer. Lines with @ never do. You can turn this off; the app works without it.'**
   String get settingsAiUseHint;
 
   /// No description provided for @billOnce.

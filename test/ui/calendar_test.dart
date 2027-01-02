@@ -250,6 +250,9 @@ void main() {
 
       await tester.tap(find.byTooltip('Delete'));
       await settle(tester);
+      expect(events.saved, hasLength(1));
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await settle(tester);
       expect(events.saved, isEmpty);
       expect(find.text('Dentist'), findsNothing);
 

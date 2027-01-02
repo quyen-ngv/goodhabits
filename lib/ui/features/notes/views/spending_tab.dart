@@ -12,6 +12,7 @@ import '../../../../domain/models/day.dart';
 import '../../../../domain/models/expense.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_dialog.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/bill_actions.dart';
 import '../../../core/widgets/centered_message.dart';
@@ -160,7 +161,7 @@ class _SpendingTabState extends State<SpendingTab> {
     }
   }
 
-  /// Deleted at once, with a way back, as in the calendar. One that comes
+  /// Asks first and leaves a way back, as in the calendar. One that comes
   /// back may go alone or with everything still to come.
   Future<void> _delete(Expense expense) async {
     final bill = viewModel.billOf(expense);
@@ -181,6 +182,12 @@ class _SpendingTabState extends State<SpendingTab> {
     }
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
+    if (bill == null) {
+      final name = expense.note.isEmpty
+          ? expenseCategoryName(l10n, expense.category)
+          : expense.note;
+      if (!await confirmDelete(context, name) || !mounted) return;
+    }
     final toast = AppToast.of(context);
     await viewModel.delete(expense);
     toast.show(
@@ -833,12 +840,7 @@ class _ExpenseTile extends StatelessWidget {
     return SteadyDismissible(
       key: ValueKey('dismiss-expense-${expense.id}'),
       direction: DismissDirection.endToStart,
-      // One that comes back asks first; the list is rebuilt without it.
-      confirmDismiss: (_) async {
-        if (repeats) onDelete();
-        return !repeats;
-      },
-      onDismissed: (_) => onDelete(),
+      onSwiped: (_) => onDelete(),
       background: Container(
         alignment: AlignmentDirectional.centerEnd,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),

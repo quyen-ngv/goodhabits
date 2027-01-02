@@ -42,6 +42,7 @@ class HomeScene extends StatelessWidget {
     required this.onOpenPet,
     required this.petLabel,
     this.petNews,
+    this.awayUntil,
     required this.petIcon,
     this.eventLine,
     required this.header,
@@ -77,9 +78,13 @@ class HomeScene extends StatelessWidget {
   /// What a screen reader calls the companion, which is the way in.
   final String petLabel;
 
-  /// Where the companion is when it is out or back with a story, and a
-  /// picture for it; null while it is simply at home.
+  /// What the companion has to tell when it is back with a story, and a
+  /// picture for it; null otherwise.
   final String? petNews;
+
+  /// When the companion is back, while it is out: a sign with the time
+  /// stands in its place.
+  final String? awayUntil;
   final IconData petIcon;
 
   @override
@@ -103,14 +108,33 @@ class HomeScene extends StatelessWidget {
                 Fx.tap();
                 onOpenPet();
               },
-              child: CompanionCharacter(
-                mood: mood,
-                size: size,
-                growth: plant.growth,
-                isBloomed: plant.isBloomed,
-                flower: plant.kind,
-                cheers: cheers,
-                colors: sceneCompanionColors(phase),
+              // It leaves once it has cheered for the finished list.
+              child: AnimatedSwitcher(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 1800),
+                switchInCurve: const Interval(0.7, 1),
+                switchOutCurve: const Interval(0, 0.35),
+                layoutBuilder: (current, previous) => Stack(
+                  alignment: Alignment.bottomCenter,
+                  children: [...previous, ?current],
+                ),
+                child: switch (awayUntil) {
+                  final time? => _AwaySign(
+                    time: time,
+                    size: size,
+                    phase: phase,
+                  ),
+                  null => CompanionCharacter(
+                    mood: mood,
+                    size: size,
+                    growth: plant.growth,
+                    isBloomed: plant.isBloomed,
+                    flower: plant.kind,
+                    cheers: cheers,
+                    colors: sceneCompanionColors(phase),
+                  ),
+                },
               ),
             ),
           ),
@@ -242,6 +266,64 @@ class HomeScene extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The painted signpost the companion leaves where it stood while it is
+/// out, with the time it is back.
+class _AwaySign extends StatelessWidget {
+  const _AwaySign({
+    required this.time,
+    required this.size,
+    required this.phase,
+  });
+
+  final String time;
+
+  /// The height of the companion it stands in for.
+  final double size;
+  final DayPhase phase;
+
+  @override
+  Widget build(BuildContext context) {
+    final side = size * 0.92;
+    final sign = SizedBox.square(
+      dimension: side,
+      child: Stack(
+        children: [
+          ThingImage('signpost', size: side),
+          // The plank, without its point.
+          Positioned(
+            left: side * 0.10,
+            top: side * 0.23,
+            width: side * 0.72,
+            height: side * 0.23,
+            child: Transform.rotate(
+              angle: -0.03,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  time,
+                  maxLines: 1,
+                  textScaler: TextScaler.noScaling,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: const Color(0xFF5B3415),
+                    fontSize: side * 0.19,
+                    height: 1,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    // The same light as on the fence and the home next to it.
+    return switch (sceneLight(phase)) {
+      final light? => ColorFiltered(colorFilter: light, child: sign),
+      null => sign,
+    };
   }
 }
 

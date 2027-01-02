@@ -11,6 +11,7 @@ import '../theme/app_theme.dart';
 import 'app_toast.dart';
 import 'expense_category.dart';
 import 'expense_sheet.dart';
+import 'app_sheet.dart';
 
 /// What [cycle] is called; null is once.
 String cycleName(AppLocalizations l10n, BillingCycle? cycle) => switch (cycle) {
@@ -41,9 +42,8 @@ enum BillDelete { one, all }
 Future<BillDelete?> askBillDelete(BuildContext context) {
   final l10n = AppLocalizations.of(context);
   final error = Theme.of(context).colorScheme.error;
-  return showModalBottomSheet<BillDelete>(
+  return showAppSheet<BillDelete>(
     context: context,
-    showDragHandle: true,
     builder: (context) => SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,

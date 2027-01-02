@@ -4,17 +4,15 @@ import '../../../../domain/models/craft.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import 'craft_patch.dart';
+import '../../../core/widgets/app_sheet.dart';
 
 /// Opens the collection of things the companion made.
 Future<void> showCraftShelf(
   BuildContext context, {
   required CraftShelf shelf,
   required String companionName,
-}) => showModalBottomSheet<void>(
+}) => showAppSheet<void>(
   context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: true,
   builder: (context) => FractionallySizedBox(
     heightFactor: 0.85,
     child: CraftShelfView(shelf: shelf, companionName: companionName),
