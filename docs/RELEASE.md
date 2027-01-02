@@ -84,44 +84,92 @@ Target audience: 13+. Category: Productivity.
 
 ## 7. Apple
 
-In this order; the first step can take weeks.
+### What is ready in the repository
 
-1. **Family Controls (distribution) entitlement (owner):** request it at
+| Item | Where |
+|---|---|
+| Name, subtitle, description, keywords, promotional text, release notes in English, Vietnamese, Japanese, Korean | `ios/fastlane/metadata/` |
+| Notes for the reviewer | `ios/fastlane/metadata/review_information/notes.txt` |
+| Screenshots, English and Vietnamese: iPhone 6.9" (1320×2868), iPad 13" (2064×2752) | `ios/fastlane/screenshots/`, made by `tool/store_shots/` |
+| Build script, which also checks the SDK and the public pages | `tool/ios_release.sh` |
+| Icons without transparency, privacy manifests, permission texts in 13 languages, encryption answer | `ios/` |
+
+The iOS code has never been compiled: it was written on Windows. Expect to
+fix things at the first build. Japanese and Korean have no screenshots of
+their own; App Store Connect shows those of the main language.
+
+### What the owner does, in this order **(owner)**
+
+Start 1 to 4 on the same day; each can take days or weeks at Apple.
+
+1. **Apple Developer Program** membership, and the **Paid Apps agreement**
+   with bank and tax details (App Store Connect > Business).
+2. **Family Controls (distribution)**, without which neither TestFlight nor
+   the App Store takes the app: ask at
    https://developer.apple.com/contact/request/family-controls-distribution
-   once for each of the four bundle IDs that use it: the app,
-   `.ShieldConfig`, `.ShieldAction` and `.ActivityMonitor`. Development
-   builds work without it; TestFlight and the App Store do not.
-2. App group `group.com.luxofons.socius` must exist in the developer account
-   and be enabled for the app and all four extensions.
-3. In App Store Connect: sign the Paid Apps agreement, create the monthly
-   and the annual subscription in one group, and put them in RevenueCat.
-   The first subscriptions must be submitted **together with** the first
-   version of the app.
-4. Build on a Mac with Xcode 26 or later:
+   for the app, `.ShieldConfig`, `.ShieldAction` and `.ActivityMonitor`.
+   Approval has taken from days to over a month.
+3. **Trader status** for the EU Digital Services Act (App Store Connect >
+   Business). It is asked even when the app is not sold in the EU. A trader's
+   address, phone and email are shown on the EU store page.
+4. **Identifiers** (Certificates, Identifiers & Profiles): the five IDs of
+   section 1 and the group `group.com.luxofons.socius`, switched on for all
+   five. Family Controls on the four IDs of step 2. In-App Purchase on the app.
+5. **Server:** deploy `luxofons/companion-server:0.2.15` with
+   `COMPANION_CONTACT_EMAIL` set. Open `/terms`, `/privacy` and `/support`
+   and see that the address is there.
+6. **App Store Connect:** create the app (bundle ID `com.luxofons.socius`,
+   main language English), then one subscription group "Socius Pro" with a
+   monthly and an annual product. Each needs a price, a name, a description
+   and a screenshot of the plans page.
+   - Monthly: "Socius Pro Monthly" / "Everything in Socius, every month"
+   - Annual: "Socius Pro Yearly" / "Everything in Socius, for a year"
+7. **RevenueCat:** both products in the entitlement `pro` and in the current
+   offering (section 5), and the in-app purchase key from App Store Connect.
+8. **Build** on a Mac. The shield uses what is new in iOS 26.5, so Xcode must
+   have that SDK or a later one. From April 2027 Apple asks for the iOS 27 SDK.
    ```
-   flutter build ipa --release \
-     --dart-define=REVENUECAT_IOS_KEY=appl_… \
-     --dart-define=ASSISTANT_BASE_URL=https://… \
-     --dart-define=ASSISTANT_ACCESS_CODE=… \
-     --dart-define=SUPPORT_EMAIL=…
+   export TEAM_ID=… REVENUECAT_IOS_KEY=appl_… SUPPORT_EMAIL=…
+   tool/ios_release.sh
    ```
-5. Try on a real iPhone through TestFlight: the pause screen, the widgets,
-   the live activity, and an alarm with the phone locked and silent on
-   iOS 26 and on an older iOS (there it is a notification with a sound,
-   shown three times).
-6. Fill in App Store Connect:
-   - **Privacy policy URL** `<ASSISTANT_BASE_URL>/privacy`, **support URL**
-     `<ASSISTANT_BASE_URL>/support`; link the terms in the description.
-   - **App Privacy**, all "not linked to you", no tracking, purpose App
-     Functionality: User Content (other content, photos), Financial Info
-     (other), Purchases, Identifiers (user ID). The same is declared in
-     `ios/Runner/PrivacyInfo.xcprivacy`; keep the two alike.
-   - **Encryption:** only what the system offers (`Info.plist` says so, so
-     it is not asked at each upload).
-   - **Review notes:** there is no account by design; the plans screen is in
-     Settings; the pause screen uses Screen Time; the
-     step where the companion is named says what is sent to Anthropic's
-     Claude, and going on from it is the permission; Settings turns it off.
+   Send the package with Transporter. For a second upload raise the number
+   after `+` in `pubspec.yaml`.
+9. **TestFlight, on a real iPhone:** the pause screen, the widgets, the live
+   activity, a purchase and Restore in the sandbox, and an alarm with the
+   phone locked and silent on iOS 26 and on an older iOS (there it is a
+   notification with a sound, shown three times). Also once on an iPad.
+10. **Fill in the version** from `ios/fastlane/metadata`, add the screenshots,
+    answer the questions below, and add **both subscriptions to the version**:
+    the first ones are reviewed together with the app.
+
+### Answers for App Store Connect
+
+- **Category:** Productivity, second Lifestyle.
+- **App Privacy:** no tracking. Collected, not linked to the user, for App
+  Functionality: *Purchases > Purchase History* and *Identifiers > User ID*
+  (RevenueCat). `ios/Runner/PrivacyInfo.xcprivacy` says the same. If the
+  assistant returns (`Features.assistant`), add Other User Content, Photos or
+  Videos and Other Financial Info in both places.
+- **Age rating:** answer "none" or "no" to violence, sexual content,
+  gambling, substances, user-generated content, messaging, advertising and
+  unrestricted web access. Under in-app controls: no parental controls and no
+  age assurance; the limits are for the user's own phone.
+- **Encryption:** already answered in `Info.plist`.
+- **Content rights:** no content of others. **Sign-in:** none needed.
+- **Privacy policy URL** `https://onestudy.id.vn/companion/privacy`,
+  **support URL** `https://onestudy.id.vn/companion/support`.
+
+### Where the review may stop
+
+- **The free days.** They run inside the app, without the store. Apple
+  describes free trials as an introductory offer on the subscription, which
+  asks for a payment method. If the reviewer objects, set up a 3-day free
+  introductory offer on both products; the plans page already shows one when
+  the store reports it.
+- **Screen Time.** The reviewer must see why it is needed. A short screen
+  recording from a real iPhone (choose an app, open it, the pause) attached to
+  the review notes helps.
+- **Health claims.** Do not write that the app treats addiction.
 
 ## 8. Before each upload
 

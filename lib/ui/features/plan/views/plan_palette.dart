@@ -14,7 +14,7 @@ abstract final class PlanPalette {
   /// Money and the calendar.
   static const money = Color(0xFFEA580C);
 
-  /// Talking with the assistant.
+  /// Writing things down in one line.
   static const chat = Color(0xFF0EA5E9);
 
   /// Savings, crowns and other small highlights.
@@ -57,7 +57,7 @@ enum PlanFeature {
   block(PlanPalette.block, LucideIcons.hourglass),
   day(PlanPalette.day, LucideIcons.circle_check),
   money(PlanPalette.money, LucideIcons.calendar_check),
-  chat(PlanPalette.chat, LucideIcons.message_circle);
+  chat(PlanPalette.chat, LucideIcons.pencil_line);
 
   const PlanFeature(this.color, this.icon);
 

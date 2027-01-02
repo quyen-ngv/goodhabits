@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../config/features.dart';
 import '../../domain/models/alarm_mission.dart';
 
 /// User preferences kept on the device.
@@ -98,7 +99,8 @@ class SettingsRepository {
   ///
   /// An older build kept a yes under `allows_assistant`. There was no
   /// chatting without it then, so it does not count as having wanted this.
-  bool? get allowsAssistant => _preferences.getBool('uses_assistant');
+  bool? get allowsAssistant =>
+      Features.assistant ? _preferences.getBool('uses_assistant') : false;
 
   Future<void> setAllowsAssistant(bool value) =>
       _preferences.setBool('uses_assistant', value);
@@ -189,8 +191,9 @@ class SettingsRepository {
   /// Address of the server that answers the chat (see `server/`): the one
   /// typed in Settings, else the one the app was built with. Empty when
   /// there is none, and then the companion answers from the device.
-  String get assistantServerUrl =>
-      _preferences.getString(_assistantUrlKey) ?? _builtInAssistantUrl;
+  String get assistantServerUrl => Features.assistant
+      ? _preferences.getString(_assistantUrlKey) ?? _builtInAssistantUrl
+      : '';
 
   Future<void> setAssistantServerUrl(String url) =>
       _setOrRemove(_assistantUrlKey, url);

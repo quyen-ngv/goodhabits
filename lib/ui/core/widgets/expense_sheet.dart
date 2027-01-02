@@ -6,6 +6,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../../config/features.dart';
 import '../../../data/repositories/receipt_repository.dart';
 import '../../../data/services/assistant_service.dart';
 import '../../../data/services/photo_picker_service.dart';
@@ -649,13 +650,14 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
                               ).pop(const DeleteExpense()),
                             ),
                           if (widget.pickPhoto != null && !widget.isAhead) ...[
-                            IconButton(
-                              tooltip: l10n.expenseScan,
-                              icon: const Icon(LucideIcons.scan_text),
-                              onPressed: _isScanning
-                                  ? null
-                                  : () => _addPhoto(scan: true),
-                            ),
+                            if (Features.assistant)
+                              IconButton(
+                                tooltip: l10n.expenseScan,
+                                icon: const Icon(LucideIcons.scan_text),
+                                onPressed: _isScanning
+                                    ? null
+                                    : () => _addPhoto(scan: true),
+                              ),
                             if (photoPath == null)
                               IconButton(
                                 tooltip: l10n.expensePhotoAdd,

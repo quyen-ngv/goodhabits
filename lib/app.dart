@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import 'data/repositories/blocker_repository.dart';
 import 'data/repositories/chat_repository.dart';
+import 'data/repositories/lock_screen_repository.dart';
 import 'data/repositories/notice_repository.dart';
 import 'domain/models/notice.dart';
 import 'data/repositories/quick_entry_repository.dart';
@@ -47,6 +48,9 @@ class _CompanionAppState extends State<CompanionApp> {
   StreamSubscription<void>? _focusStops;
   StreamSubscription<void>? _typed;
   Timer? _alarmWatch;
+  Timer? _lockWait;
+  late final HomeViewModel _home;
+  late final VoidCallback _onListChanged;
   int _interceptCount = 0;
 
   @override
@@ -70,6 +74,15 @@ class _CompanionAppState extends State<CompanionApp> {
     final shield = context.read<ShieldContentPublisher>();
     final surfaces = context.read<SurfacePublisher>();
     final settings = context.read<SettingsRepository>();
+    final lock = context.read<LockScreenRepository>();
+    // A little after the list changed, while the app can still draw: the
+    // system may not let it once it is in the back.
+    _onListChanged = () {
+      _lockWait?.cancel();
+      _lockWait = Timer(const Duration(seconds: 2), lock.publish);
+    };
+    home.addListener(_onListChanged);
+    _home = home;
     _intercepts = blocker.intercepts.listen(_showIntercept);
     final reminders = context.read<ReminderService>();
     final focus = context.read<FocusViewModel>();
@@ -136,6 +149,8 @@ class _CompanionAppState extends State<CompanionApp> {
       onInactive: () {
         shield.publish();
         surfaces.publish();
+        _lockWait?.cancel();
+        lock.publish();
       },
       onHide: () async {
         _alarmWatch?.cancel();
@@ -297,6 +312,8 @@ class _CompanionAppState extends State<CompanionApp> {
     _focusStops?.cancel();
     _typed?.cancel();
     _alarmWatch?.cancel();
+    _home.removeListener(_onListChanged);
+    _lockWait?.cancel();
     _lifecycle.dispose();
     _router.dispose();
     super.dispose();

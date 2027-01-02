@@ -3,18 +3,17 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import '../../plan/plan_gate.dart';
-import '../../../../data/repositories/journey_repository.dart';
-import '../../../../data/services/reminder_service.dart';
+import '../../../../config/features.dart';
 import '../../../../data/services/surface_service.dart';
 import '../../cutback/views/mission_tile.dart';
 import 'guard_strip.dart';
 import '../../pet/view_models/pet_view_model.dart';
-import '../../pet/views/journey_texts.dart';
 import '../../pet/views/reward_celebration.dart';
 import '../../../core/launch_inbox.dart';
 import '../../../core/fx.dart';
 import '../../../core/widgets/app_dialog.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../../core/reminder_permission.dart';
 import '../../../core/widgets/bill_actions.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -26,7 +25,6 @@ import '../../../../data/repositories/notice_repository.dart';
 import '../../../../data/services/speech_service.dart';
 
 import '../../../../domain/models/bill.dart';
-import '../../../../domain/models/journey.dart';
 import '../../../../domain/models/expense.dart';
 import '../../../../domain/models/lunar.dart';
 import '../../../../domain/models/quick_command.dart';
@@ -44,7 +42,6 @@ import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/event_text.dart';
 import '../../../core/widgets/expense_category.dart';
 import '../../../core/widgets/expense_sheet.dart';
-import '../../../core/widgets/rebuild_at.dart';
 import '../../../core/widgets/wide_layout.dart';
 import '../../chat/view_models/chat_view_model.dart';
 import '../../chat/views/chat_history_screen.dart';
@@ -57,17 +54,19 @@ import '../../plan/view_models/plan_view_model.dart';
 import '../../plan/views/credit_views.dart';
 import '../view_models/home_view_model.dart';
 import 'day_list.dart';
+import 'home_bar.dart';
 import 'home_hud.dart';
 import 'item_sheet.dart';
+import 'send_button.dart';
 import 'today_item_tile.dart';
 import '../../../core/widgets/app_sheet.dart';
 
 /// Today and the conversation with the companion, on one screen.
 ///
 /// It opens on today: the companion's world, what was spent, and the
-/// list. The message box at the bottom is always there; writing in it, or
-/// swiping it up, turns the screen into the chat, where today shrinks to a
-/// strip of open items above the conversation.
+/// list, with a bar floating at the foot: the wallet, a plus and the
+/// settings. With [Features.assistant] a message box is there instead;
+/// writing in it, or swiping it up, turns the screen into the chat.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -92,6 +91,9 @@ class _HomeScreenState extends State<HomeScreen> {
   final _input = TextEditingController();
   final _focus = FocusNode();
   bool _isChat = false;
+
+  /// Whether the bar at the foot shows what can be added.
+  bool _isAdding = false;
 
   /// The item added a moment ago, which is lit up.
   int? _highlighted;
@@ -133,10 +135,12 @@ class _HomeScreenState extends State<HomeScreen> {
         _addExpense(context);
       case LaunchAction.todo:
         _openSheet(context);
-      case LaunchAction.voice:
+      case LaunchAction.voice when Features.assistant:
         _talk();
-      case LaunchAction.note:
-        _focus.requestFocus();
+      case LaunchAction.voice || LaunchAction.note:
+        Features.assistant
+            ? _focus.requestFocus()
+            : setState(() => _isAdding = true);
       case null:
     }
   }
@@ -213,10 +217,14 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Scaffold(
         // Side by side, only the column being typed in makes room for the
         // keyboard; the scene keeps its height.
-        resizeToAvoidBottomInset: !isTwoPane,
+        // Without a box to type in, nothing moves for the keyboard of a
+        // sheet on top.
+        resizeToAvoidBottomInset: Features.assistant && !isTwoPane,
         body: SafeArea(
           // The scene goes up behind the status bar where it leads the page.
           top: isTwoPane,
+          // The list goes on under the bar, down to the edge.
+          bottom: Features.assistant,
           child: ListenableBuilder(
             listenable: Listenable.merge([
               viewModel,
@@ -225,77 +233,84 @@ class _HomeScreenState extends State<HomeScreen> {
             ]),
             builder: (context, _) {
               final name = widget.settings.companionName;
-              final page = Column(
-                children: [
-                  Expanded(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 340),
-                      reverseDuration: AppMotion.quick,
-                      switchInCurve: AppMotion.enter,
-                      switchOutCurve: AppMotion.exit,
-                      // The chat rises from the message box it grew out
-                      // of; today settles back from a little further away.
-                      transitionBuilder: (child, animation) {
-                        final isChat = child.key == const ValueKey('chat');
-                        return FadeTransition(
-                          opacity: animation,
-                          child: isChat
-                              ? SlideTransition(
-                                  position: Tween(
-                                    begin: const Offset(0, 0.10),
-                                    end: Offset.zero,
-                                  ).animate(animation),
-                                  child: child,
-                                )
-                              : ScaleTransition(
-                                  scale: Tween(
-                                    begin: 0.96,
-                                    end: 1.0,
-                                  ).animate(animation),
-                                  child: child,
-                                ),
-                        );
-                      },
-                      child: _isChat
-                          ? SafeArea(
-                              key: const ValueKey('chat'),
-                              bottom: false,
-                              child: ContentWidth(
-                                child: _ChatMode(
-                                  viewModel: viewModel,
-                                  chat: widget.chat,
-                                  companionName: name,
-                                  onBack: () => _setChat(false),
-                                  onCommand: _startCommand,
-                                ),
-                              ),
-                            )
-                          : _today(context, hasScene: !isTwoPane),
-                    ),
-                  ),
-                  ContentWidth(
-                    child: _Composer(
-                      isChat: _isChat,
-                      controller: _input,
-                      focusNode: _focus,
-                      hint: AppLocalizations.of(context).chatHintSigns,
-                      isBusy: widget.chat.isThinking,
-                      onSend: _send,
-                      onSwipeUp: () => _setChat(true),
-                      onAddItem: () => _openSheet(context),
-                      onAddAlarm: () => _openSheet(context, asAlarm: true),
-                      onAddExpense: () => _addExpense(context),
-                      onScanBill: () => _addExpense(context, scan: true),
-                      // No microphone where the phone cannot listen.
-                      onTalk:
-                          Provider.of<SpeechService?>(context, listen: false) ==
-                              null
-                          ? null
-                          : _talk,
-                    ),
-                  ),
-                ],
-              );
+              final page = !Features.assistant
+                  ? _withBar(context, hasScene: !isTwoPane)
+                  : Column(
+                      children: [
+                        Expanded(
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 340),
+                            reverseDuration: AppMotion.quick,
+                            switchInCurve: AppMotion.enter,
+                            switchOutCurve: AppMotion.exit,
+                            // The chat rises from the message box it grew out
+                            // of; today settles back from a little further away.
+                            transitionBuilder: (child, animation) {
+                              final isChat =
+                                  child.key == const ValueKey('chat');
+                              return FadeTransition(
+                                opacity: animation,
+                                child: isChat
+                                    ? SlideTransition(
+                                        position: Tween(
+                                          begin: const Offset(0, 0.10),
+                                          end: Offset.zero,
+                                        ).animate(animation),
+                                        child: child,
+                                      )
+                                    : ScaleTransition(
+                                        scale: Tween(
+                                          begin: 0.96,
+                                          end: 1.0,
+                                        ).animate(animation),
+                                        child: child,
+                                      ),
+                              );
+                            },
+                            child: _isChat
+                                ? SafeArea(
+                                    key: const ValueKey('chat'),
+                                    bottom: false,
+                                    child: ContentWidth(
+                                      child: _ChatMode(
+                                        viewModel: viewModel,
+                                        chat: widget.chat,
+                                        companionName: name,
+                                        onBack: () => _setChat(false),
+                                        onCommand: _startCommand,
+                                      ),
+                                    ),
+                                  )
+                                : _today(context, hasScene: !isTwoPane),
+                          ),
+                        ),
+                        ContentWidth(
+                          child: _Composer(
+                            isChat: _isChat,
+                            controller: _input,
+                            focusNode: _focus,
+                            hint: AppLocalizations.of(context).chatHintSigns,
+                            isBusy: widget.chat.isThinking,
+                            onSend: _send,
+                            onSwipeUp: () => _setChat(true),
+                            onAddItem: () => _openSheet(context),
+                            onAddAlarm: () =>
+                                _openSheet(context, asAlarm: true),
+                            onAddExpense: () => _addExpense(context),
+                            onScanBill: () => _addExpense(context, scan: true),
+                            // No microphone where the phone cannot listen.
+                            onTalk:
+                                Provider.of<SpeechService?>(
+                                      context,
+                                      listen: false,
+                                    ) ==
+                                    null
+                                ? null
+                                : _talk,
+                          ),
+                        ),
+                      ],
+                    );
               return CelebrationOverlay(
                 cheers: viewModel.celebrations,
                 level: viewModel.level.level,
@@ -324,9 +339,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 end: Padding(
                                   padding: EdgeInsets.only(
-                                    bottom: MediaQuery.viewInsetsOf(
-                                      context,
-                                    ).bottom,
+                                    bottom: Features.assistant
+                                        ? MediaQuery.viewInsetsOf(
+                                            context,
+                                          ).bottom
+                                        : 0,
                                   ),
                                   child: page,
                                 ),
@@ -343,6 +360,28 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+  /// Today with the bar floating over its foot.
+  Widget _withBar(BuildContext context, {required bool hasScene}) => Stack(
+    children: [
+      Positioned.fill(child: _today(context, hasScene: hasScene)),
+      Positioned(
+        left: 0,
+        right: 0,
+        bottom: MediaQuery.viewPaddingOf(context).bottom,
+        child: ContentWidth(
+          child: HomeBar(
+            isOpen: _isAdding,
+            onOpenChanged: (isOpen) => setState(() => _isAdding = isOpen),
+            onAddTodo: () => _openSheet(context),
+            onAddExpense: () => _addExpense(context),
+            onOpenWallet: () => _openNotebook(Routes.wallet),
+            onOpenSettings: () => _openNotebook(Routes.settings),
+          ),
+        ),
+      ),
+    ],
+  );
 
   /// Covers the status bar once the list has come up to it.
   Widget _underStatusBar(Widget page) => ValueListenableBuilder(
@@ -372,37 +411,20 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) await viewModel.load();
   }
 
-  /// The companion's world with the greeting on its sky. The companion is
-  /// back in it at the minute its trip ends.
-  Widget _buildScene(BuildContext context, {bool isCard = false}) => RebuildAt(
-    at: context.watch<JourneyRepository?>()?.journey.backAt,
-    builder: (context) => _buildSceneNow(context, isCard: isCard),
-  );
-
-  Widget _buildSceneNow(BuildContext context, {required bool isCard}) {
+  /// The companion's world with the greeting on its sky.
+  Widget _buildScene(BuildContext context, {bool isCard = false}) {
     final l10n = AppLocalizations.of(context);
     final phase = DayPhase.at(viewModel.today);
-    final name = widget.settings.companionName;
-    final journey = context.watch<JourneyRepository?>()?.journey;
-    final now = DateTime.now();
-    final journeyText = journey == null
-        ? null
-        : journeyLine(
-            l10n,
-            MaterialLocalizations.of(context),
-            journey,
-            now,
-            name,
-            alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-          );
-    final isAway = journey?.statusAt(now) == JourneyStatus.away;
     return HomeScene(
       isCard: isCard,
       topInset: isCard ? 0 : MediaQuery.viewPaddingOf(context).top,
       header: _TopBar(
         today: viewModel.today,
         phase: phase,
-        onOpenWallet: () => _openNotebook(Routes.wallet),
+        // The bar at the foot has them, where there is one.
+        onOpenWallet: Features.assistant
+            ? () => _openNotebook(Routes.wallet)
+            : null,
         showsLunar: widget.settings.showsLunarFor(l10n.localeName),
       ),
       phase: phase,
@@ -413,21 +435,7 @@ class _HomeScreenState extends State<HomeScreen> {
       cheers: viewModel.celebrations,
       onOpenGarden: () => context.push(Routes.garden),
       onOpenPet: () => context.push(Routes.pet),
-      // While it is out the sign says so; only a story to hear gets words.
-      petLabel: isAway ? journeyText! : l10n.petOpen(name),
-      petNews: isAway ? null : journeyText,
-      awayUntil: isAway
-          ? MaterialLocalizations.of(context).formatTimeOfDay(
-              TimeOfDay.fromDateTime(journey!.backAt!),
-              alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(
-                context,
-              ),
-            )
-          : null,
-      petIcon: switch (journey?.statusAt(now)) {
-        JourneyStatus.back => LucideIcons.book_open_text,
-        _ => LucideIcons.house,
-      },
+      petLabel: l10n.petOpen(widget.settings.companionName),
       eventLine: switch (viewModel.upcoming.firstOrNull) {
         final upcoming? => upcomingLine(l10n, upcoming),
         null => null,
@@ -450,7 +458,7 @@ class _HomeScreenState extends State<HomeScreen> {
             AppSpacing.md,
             0,
           ),
-          onOpen: () => context.push(Routes.cutback),
+          onOpen: () => context.push(Routes.pet),
         ),
       ),
       SliverToBoxAdapter(
@@ -489,7 +497,16 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
       ..._listSlivers(context),
-      const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+      SliverToBoxAdapter(
+        child: SizedBox(
+          height: Features.assistant
+              ? AppSpacing.md
+              // Clear of the bar.
+              : AppSpacing.md +
+                    HomeBar.height +
+                    MediaQuery.viewPaddingOf(context).bottom,
+        ),
+      ),
     ];
     return NotificationListener<ScrollNotification>(
       key: const ValueKey('today'),
@@ -596,13 +613,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 fit: BoxFit.scaleDown,
                 child: Row(
                   children: [
-                    // How the day went: the paused apps first.
-                    IconButton(
-                      key: const ValueKey('home-summary'),
-                      tooltip: l10n.summaryTitle,
-                      icon: const Icon(Icons.insights_rounded),
-                      onPressed: () => context.push(Routes.summary),
-                    ),
                     TextButton.icon(
                       icon: const Icon(LucideIcons.calendar_days, size: 20),
                       label: Text(l10n.calendarTitle),
@@ -728,7 +738,7 @@ class _HomeScreenState extends State<HomeScreen> {
         dueDate: result.dueDate,
       );
       if (result.reminderMinutes != null && context.mounted) {
-        await _warnIfSilent(context);
+        await warnIfSilent(context);
       }
       final due = result.dueDate;
       if (due != null && !due.isBefore(_tomorrow()) && context.mounted) {
@@ -758,7 +768,7 @@ class _HomeScreenState extends State<HomeScreen> {
           dueDate: result.dueDate,
         );
         if (result.reminderMinutes != null && context.mounted) {
-          await _warnIfSilent(context);
+          await warnIfSilent(context);
         }
       case DeleteItem():
         await _delete(context, item);
@@ -770,7 +780,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// time the user comes back.
   Future<void> _openNotebook(String route) async {
     await context.push(route);
-    await viewModel.load();
+    if (mounted) await viewModel.load();
   }
 
   /// Notes an expense; with [scan] it starts from a photo of the bill.
@@ -898,8 +908,8 @@ class _TopBar extends StatelessWidget {
   final DateTime today;
   final DayPhase phase;
 
-  /// Opens the photos of documents the user keeps at hand.
-  final VoidCallback onOpenWallet;
+  /// Opens the wallet; null where it and the settings are elsewhere.
+  final VoidCallback? onOpenWallet;
 
   @override
   Widget build(BuildContext context) {
@@ -985,16 +995,18 @@ class _TopBar extends StatelessWidget {
                       child: const ThingImage('icon_bell', size: 28),
                     ),
                   ),
-                  GlassIconButton(
-                    tooltip: l10n.walletScreenTitle,
-                    onPressed: onOpenWallet,
-                    child: const ThingImage('icon_wallet', size: 29),
-                  ),
-                  GlassIconButton(
-                    tooltip: l10n.settingsTitle,
-                    onPressed: () => context.push(Routes.settings),
-                    child: const ThingImage('icon_gear', size: 30),
-                  ),
+                  if (onOpenWallet case final onOpenWallet?) ...[
+                    GlassIconButton(
+                      tooltip: l10n.walletScreenTitle,
+                      onPressed: onOpenWallet,
+                      child: const ThingImage('icon_wallet', size: 29),
+                    ),
+                    GlassIconButton(
+                      tooltip: l10n.settingsTitle,
+                      onPressed: () => context.push(Routes.settings),
+                      child: const ThingImage('icon_gear', size: 30),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -1376,33 +1388,9 @@ class _ComposerState extends State<_Composer> {
     if (!widget.isChat) _showsShortcuts = false;
   }
 
-  /// The sign being typed where the cursor is: "@sp".
-  static final _typedSign = RegExp(r'(?:^|(?<=\s))[@＠]\S*$');
-
-  RegExpMatch? _signAt(TextEditingValue value) {
-    final cursor = value.selection.isValid
-        ? value.selection.baseOffset
-        : value.text.length;
-    return _typedSign.firstMatch(value.text.substring(0, cursor));
-  }
-
-  /// Puts the sign of [command] where one is being typed.
-  void _complete(QuickCommand command) {
-    final value = controller.value;
-    final typed = _signAt(value);
-    if (typed == null) return;
-    final sign = '${quickSign(command)} ';
-    controller.value = TextEditingValue(
-      text: value.text.replaceRange(typed.start, typed.end, sign),
-      selection: TextSelection.collapsed(offset: typed.start + sign.length),
-    );
-  }
-
   /// Types the "@" that brings up the list.
   void _startSign() {
-    final text = controller.text;
-    final needsSpace = text.isNotEmpty && !text.endsWith(' ');
-    controller.text = '$text${needsSpace ? ' ' : ''}@';
+    startCommandSign(controller);
     widget.focusNode.requestFocus();
   }
 
@@ -1510,10 +1498,7 @@ class _ComposerState extends State<_Composer> {
                   ListenableBuilder(
                     listenable: controller,
                     builder: (context, _) {
-                      final typed = _signAt(controller.value)?.group(0);
-                      final commands = typed == null
-                          ? const <QuickCommand>[]
-                          : quickCommandsFor(typed);
+                      final commands = commandsBeingTyped(controller.value);
                       if (commands.isEmpty) return const SizedBox.shrink();
                       // Room is scarce over an open keyboard.
                       return ConstrainedBox(
@@ -1524,7 +1509,8 @@ class _ComposerState extends State<_Composer> {
                           ),
                           child: CommandList(
                             commands: commands,
-                            onPick: _complete,
+                            onPick: (command) =>
+                                completeCommand(controller, command),
                           ),
                         ),
                       );
@@ -1607,41 +1593,7 @@ class _ComposerState extends State<_Composer> {
                       builder: (context, _) {
                         final canSend =
                             controller.text.trim().isNotEmpty && !isBusy;
-                        return Semantics(
-                          button: true,
-                          enabled: canSend,
-                          label: l10n.chatSend,
-                          child: SizedBox.square(
-                            dimension: kMinInteractiveDimension,
-                            child: Material(
-                              type: MaterialType.transparency,
-                              child: InkWell(
-                                customBorder: const CircleBorder(),
-                                onTap: canSend ? onSend : null,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(AppSpacing.xs),
-                                  // Ink, so the ripple shows on the disc.
-                                  child: Ink(
-                                    decoration: BoxDecoration(
-                                      image: canSend ? AppPaint.lead : null,
-                                      color: canSend
-                                          ? AppColors.lead
-                                          : scheme.outlineVariant,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Icon(
-                                      LucideIcons.arrow_up,
-                                      color: canSend
-                                          ? Colors.white
-                                          : scheme.onSurfaceVariant,
-                                      size: 20,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
+                        return SendButton(onPressed: canSend ? onSend : null);
                       },
                     ),
                   ],
@@ -1748,20 +1700,4 @@ class _PlanHint extends StatelessWidget {
       );
     },
   );
-}
-
-/// Says so when a reminder was just saved but the app may not show
-/// notifications: otherwise it would simply never ring.
-Future<void> _warnIfSilent(BuildContext context) async {
-  final reminders = context.read<ReminderService?>();
-  if (reminders == null) return;
-  final toast = AppToast.of(context);
-  final message = AppLocalizations.of(context).reminderNoPermission;
-  try {
-    if (await reminders.requestPermission()) return;
-  } on Exception catch (error) {
-    debugPrint('Asking for notifications failed: $error');
-    return;
-  }
-  toast.show(message, icon: LucideIcons.bell_off);
 }

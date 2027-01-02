@@ -16,14 +16,10 @@ class SocialProgressSection extends StatelessWidget {
     super.key,
     required this.progress,
     required this.iconFor,
-    required this.companion,
   });
 
   final SocialProgress progress;
   final Future<Uint8List?> Function(String package) iconFor;
-
-  /// The companion, who stands in the corner of the card.
-  final Widget companion;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +42,7 @@ class SocialProgressSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Headline(progress: progress, span: span, companion: companion),
+        _Headline(progress: progress, span: span),
         const SizedBox(height: AppSpacing.sm),
         Container(
           padding: const EdgeInsets.symmetric(
@@ -108,15 +104,10 @@ const _sameSeconds = 60;
 /// a bar for each of the last days. A phone that does not tell the times
 /// shows how often the user walked away instead.
 class _Headline extends StatelessWidget {
-  const _Headline({
-    required this.progress,
-    required this.span,
-    required this.companion,
-  });
+  const _Headline({required this.progress, required this.span});
 
   final SocialProgress progress;
   final String Function(int seconds) span;
-  final Widget companion;
 
   @override
   Widget build(BuildContext context) {
@@ -147,56 +138,39 @@ class _Headline extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.widgetGuardTitle,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.9),
-                      ),
-                    ),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        progress.hasTimes
-                            ? span(progress.seconds)
-                            : '${progress.walks}',
-                        style: theme.textTheme.displaySmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                    if (line != null)
-                      Row(
-                        children: [
-                          if (icon != null) ...[
-                            Icon(icon, size: 18, color: tint),
-                            const SizedBox(width: AppSpacing.xs),
-                          ],
-                          Flexible(
-                            child: Text(
-                              line,
-                              style: theme.textTheme.labelLarge?.copyWith(
-                                color: tint,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              companion,
-            ],
+          Text(
+            l10n.widgetGuardTitle,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: Colors.white.withValues(alpha: 0.9),
+            ),
           ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              progress.hasTimes ? span(progress.seconds) : '${progress.walks}',
+              style: theme.textTheme.displaySmall?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+          if (line != null)
+            Row(
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 18, color: tint),
+                  const SizedBox(width: AppSpacing.xs),
+                ],
+                Flexible(
+                  child: Text(
+                    line,
+                    style: theme.textTheme.labelLarge?.copyWith(color: tint),
+                  ),
+                ),
+              ],
+            ),
           if (progress.hasTimes) ...[
             const SizedBox(height: AppSpacing.md),
             _Week(progress: progress),

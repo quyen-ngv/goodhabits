@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../../data/repositories/journey_repository.dart';
 import '../../../../data/repositories/bill_repository.dart';
 import '../../../../data/repositories/event_repository.dart';
 import '../../../../data/repositories/expense_repository.dart';
@@ -21,12 +20,10 @@ class HomeViewModel extends ChangeNotifier {
     required GardenRepository gardenRepository,
     required ExpenseRepository expenseRepository,
     EventRepository? eventRepository,
-    JourneyRepository? journeyRepository,
     BillRepository? billRepository,
     DateTime Function() clock = DateTime.now,
   }) : _eventRepository = eventRepository,
        bills = billRepository,
-       _journeyRepository = journeyRepository,
        _taskRepository = taskRepository,
        _gardenRepository = gardenRepository,
        _expenseRepository = expenseRepository,
@@ -36,7 +33,6 @@ class HomeViewModel extends ChangeNotifier {
   final GardenRepository _gardenRepository;
   final ExpenseRepository _expenseRepository;
   final EventRepository? _eventRepository;
-  final JourneyRepository? _journeyRepository;
   final DateTime Function() _clock;
 
   /// The expenses that come back; null where none can.
@@ -166,25 +162,8 @@ class HomeViewModel extends ChangeNotifier {
       day: _clock(),
       done: !item.isDone,
     );
-    if (!item.isDone) {
-      _celebrations++;
-      await _maySetOff();
-    }
+    if (!item.isDone) _celebrations++;
   });
-
-  /// Sends the companion off once today's list is done or today's plant is
-  /// in bloom, whichever comes first. It leaves at most once a day.
-  Future<void> _maySetOff() async {
-    final journeys = _journeyRepository;
-    if (journeys == null) return;
-    final today = _clock();
-    final items = await _taskRepository.itemsFor(today);
-    final isListDone = items.isNotEmpty && items.every((item) => item.isDone);
-    if (isListDone ||
-        (await _gardenRepository.load(today)).todayPlant.isBloomed) {
-      await journeys.depart();
-    }
-  }
 
   Future<void> addExpense({
     required double amount,

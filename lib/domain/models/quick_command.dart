@@ -290,17 +290,21 @@ QuickRead readQuickText(
     }
   }
 
-  for (final line in lines) {
+  for (final signed in lines) {
     final found = <(QuickCommand, int, int)>[
-      for (final sign in _sign.allMatches(line))
-        if (_commandAt(line, sign.end) case (final command, final end))
+      for (final sign in _sign.allMatches(signed))
+        if (_commandAt(signed, sign.end) case (final command, final end))
           (command, sign.start, end),
     ];
     if (found.isEmpty) {
-      final isUnknown = RegExp(
-        r'^[@＠](?:\p{L}|\s*$)',
-        unicode: true,
-      ).hasMatch(line);
+      // Where everything is an entry, "@coffee 45k" is one that began with
+      // a sign too many.
+      final line = isCapture
+          ? signed.replaceFirst(RegExp(r'^[@＠]\s*'), '')
+          : signed;
+      final isUnknown =
+          line.isEmpty ||
+          RegExp(r'^[@＠](?:\p{L}|\s*$)', unicode: true).hasMatch(line);
       if (isUnknown && open == null) {
         asksHelp = hasCommand = true;
       } else if (open == QuickCommand.note) {
@@ -312,7 +316,9 @@ QuickRead readQuickText(
         final plain = lines.length > 1
             ? line.replaceFirst(RegExp(r'^(?:[-*•–·]|\[[ xX]?\])\s+'), '')
             : line;
-        if (isSpendingList(plain)) {
+        if (isSpendingList(plain) ||
+            (isCapture &&
+                isPlainSpendingList(plain, now, isMonthFirst: isMonthFirst))) {
           final spent = parseQuickSpending(
             plain,
             now,
@@ -337,14 +343,14 @@ QuickRead readQuickText(
     }
     hasCommand = true;
     // "coffee @spend 45k": what stands before the sign belongs to it.
-    var before = line.substring(0, found.first.$2).trim();
+    var before = signed.substring(0, found.first.$2).trim();
     for (final (index, (command, _, end)) in found.indexed) {
       close();
       open = command;
       final until = index + 1 < found.length
           ? found[index + 1].$2
-          : line.length;
-      final after = line
+          : signed.length;
+      final after = signed
           .substring(end, until)
           .replaceFirst(_leadMarks, '')
           .trim();

@@ -1,6 +1,5 @@
 import 'dart:ui';
 
-import 'package:companion/domain/models/journey.dart';
 import 'package:companion/domain/models/pet.dart';
 import 'package:companion/ui/core/widgets/companion_art.dart';
 import 'package:companion/ui/core/widgets/companion_species.dart';

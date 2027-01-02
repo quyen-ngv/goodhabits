@@ -962,7 +962,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsScene => '风景';
 
   @override
-  String get sceneAuto => '自动';
+  String get sceneAuto => '跟随我的伙伴';
 
   @override
   String get sceneHills => '青山';
@@ -978,6 +978,81 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sceneCity => '城市';
+
+  @override
+  String get sceneLavender => '薰衣草田';
+
+  @override
+  String get sceneCanal => '运河小镇';
+
+  @override
+  String get sceneLighthouse => '灯塔海岸';
+
+  @override
+  String get sceneCanyon => '红色峡谷';
+
+  @override
+  String get sceneAutumn => '秋日森林';
+
+  @override
+  String get sceneFuji => '富士山';
+
+  @override
+  String get sceneTorii => '鸟居';
+
+  @override
+  String get sceneHanok => '韩屋村';
+
+  @override
+  String get sceneJeju => '济州岛';
+
+  @override
+  String get lockTitle => '锁定屏幕';
+
+  @override
+  String get lockShow => '显示在锁定屏幕上';
+
+  @override
+  String get lockShowHint => '它会替换你现在的锁屏图片，看到手机的人都能读到。关闭后，锁屏会使用主屏幕的图片。';
+
+  @override
+  String get lockApps => '已屏蔽';
+
+  @override
+  String lockAppsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已屏蔽 $count 个应用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockNothing => '没有待办了';
+
+  @override
+  String get lockFailed => '这部手机不允许更换图片。';
+
+  @override
+  String get lockIosIntro => '在 iPhone 上，只有“快捷指令”能更换图片。设置一次即可：';
+
+  @override
+  String get lockIosTime => '在“快捷指令”中点“自动化”，再点 +，选择“特定时间”。设为 5:00、每天、立即运行。';
+
+  @override
+  String lockIosAction(String action) {
+    return '添加 Socius 的操作“$action”。';
+  }
+
+  @override
+  String get lockIosSet => '然后添加设置墙纸的操作，选择“锁定屏幕”，并关闭预览。';
+
+  @override
+  String get lockIosRepeat => '11:00、17:00 和 21:00 也照样设置，风景就会随时间变化。';
+
+  @override
+  String get lockIosOpen => '打开快捷指令';
 
   @override
   String walletCardKeeper(String name) {
@@ -1922,257 +1997,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get widgetQuickVoice => '说话';
 
   @override
-  String journeyTitle(String name) {
-    return '$name的旅行';
-  }
+  String get stageBaby => '宝宝';
 
   @override
-  String journeyHomeHint(String name) {
-    return '完成今天的清单，或让植物开花，$name就会出发去旅行。';
-  }
+  String get stageSmall => '小不点';
 
   @override
-  String journeyDoneToday(String name) {
-    return '$name今天已经出去过啦。明天再去。';
-  }
+  String get stageBig => '大个子';
 
   @override
-  String journeyAway(String name, String time) {
-    return '$name出门玩啦，$time回来给你讲故事';
-  }
-
-  @override
-  String journeyBack(String name) {
-    return '$name带着故事回来啦';
-  }
-
-  @override
-  String get journeyHear => '听故事';
-
-  @override
-  String journeyFound(String name, String thing) {
-    return '$name带回了：$thing';
-  }
-
-  @override
-  String get journeyJustListen => '只听听';
-
-  @override
-  String get journeyStageBaby => '宝宝';
-
-  @override
-  String get journeyStageSmall => '小不点';
-
-  @override
-  String get journeyStageBig => '大个子';
-
-  @override
-  String get journeyStageGrown => '长大啦';
-
-  @override
-  String journeyGrow(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '再旅行$count次，$name就长大啦',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String journeyGrownUp(String name) {
-    return '$name完全长大啦';
-  }
-
-  @override
-  String journeyTrips(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count次旅行',
-      zero: '还没有旅行',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get traitCurious => '好奇';
-
-  @override
-  String get traitCalm => '沉稳';
-
-  @override
-  String get traitPlayful => '爱玩';
-
-  @override
-  String get traitCaring => '贴心';
-
-  @override
-  String get traitBrave => '勇敢';
-
-  @override
-  String get journeyCharacter => '性格';
-
-  @override
-  String journeyCharacterEmpty(String name) {
-    return '回答$name的问题，它的性格就会慢慢形成。';
-  }
-
-  @override
-  String journeyBook(int count, int total) {
-    return '收藏 · $count/$total';
-  }
-
-  @override
-  String get journeyUnknown => '还没找到';
-
-  @override
-  String journeyEnergy(int count, int max) {
-    return '路上的干粮 · $count/$max';
-  }
-
-  @override
-  String journeyEnergyHint(String name) {
-    return '吃饱的$name能走得更远，找到更稀奇的东西。';
-  }
-
-  @override
-  String get tale0 => '我跟着一队蚂蚁走到了蚁丘。它们能搬比自己大十倍的东西，还从不抱怨。';
-
-  @override
-  String get tale1 => '我坐在池塘边，直到一只青蛙放心地坐到我旁边。我们一句话也没说。真好。';
-
-  @override
-  String get tale2 => '风吹得我转了向，迷路了一会儿。后来看见了我们的小山，就什么都好了。';
-
-  @override
-  String get tale3 => '我遇到一只同路的蜗牛，我们赛跑了。谁赢了？我才不说。';
-
-  @override
-  String get tale4 => '下雨了，我躲在一片大叶子下面听。雨落在每片叶子上的声音都不一样。';
-
-  @override
-  String get tale5 => '我爬上了能找到的最高的石头。从上面看，一整天都变得小小的，一点也不难。';
-
-  @override
-  String get tale6 => '一只小鸟教了我它歌里的三个音。回家路上我一直在练。';
-
-  @override
-  String get tale7 => '我发现一个草软得让我差点睡着的地方。我先留着，哪天带你去看。';
-
-  @override
-  String get tale8 => '我帮一只甲虫翻过身来。它没说谢谢就走了，没关系。';
-
-  @override
-  String get tale9 => '我看云的时候，有一朵特别像你做完清单时的样子。';
-
-  @override
-  String get tale10 => '我踩着石头过小溪。第三块晃了一下。我还是走过去了。';
-
-  @override
-  String get tale11 => '我一直走到阳光变成金色，然后就只想回家讲给你听。';
-
-  @override
-  String get find0 => '一颗光滑的河石';
-
-  @override
-  String get find1 => '一根羽毛';
-
-  @override
-  String get find2 => '一颗橡果';
-
-  @override
-  String get find3 => '一片四叶草';
-
-  @override
-  String get find4 => '一枚贝壳';
-
-  @override
-  String get find5 => '一颗松果';
-
-  @override
-  String get find6 => '一颗红纽扣';
-
-  @override
-  String get find7 => '一朵干花';
-
-  @override
-  String get find8 => '一盏小小的灯笼';
-
-  @override
-  String get find9 => '一张缺了一角的地图';
-
-  @override
-  String get find10 => '一块星星形状的石头';
-
-  @override
-  String get find11 => '一罐清晨的薄雾';
-
-  @override
-  String get find12 => '一只银铃铛';
-
-  @override
-  String get find13 => '一片变成石头的叶子';
-
-  @override
-  String get find14 => '一个指向家的指南针';
-
-  @override
-  String get find15 => '一颗装着银河的弹珠';
-
-  @override
-  String get ask0 => '看到一条没走过的小路，你会直接走，还是先停下来看看？';
-
-  @override
-  String get ask0a => '直接走';
-
-  @override
-  String get ask0b => '先看看';
-
-  @override
-  String get ask1 => '什么会让美好的一天更棒：玩个傻乎乎的游戏，还是为别人做件好事？';
-
-  @override
-  String get ask1a => '傻游戏';
-
-  @override
-  String get ask1b => '做件好事';
-
-  @override
-  String get ask2 => '遇到有点害怕的事，你会照样去做，还是等准备好了再说？';
-
-  @override
-  String get ask2a => '照样去';
-
-  @override
-  String get ask2b => '等一等';
-
-  @override
-  String get ask3 => '如果有一个小时空闲，你会学点新东西，还是只想玩？';
-
-  @override
-  String get ask3a => '学点东西';
-
-  @override
-  String get ask3b => '只想玩';
-
-  @override
-  String get ask4 => '朋友今天过得很糟。你会陪在身边，还是去帮忙解决问题？';
-
-  @override
-  String get ask4a => '陪着';
-
-  @override
-  String get ask4b => '去解决';
-
-  @override
-  String get ask5 => '你喜欢什么样的晚上：安安静静，还是热热闹闹？';
-
-  @override
-  String get ask5a => '安静';
-
-  @override
-  String get ask5b => '热闹';
+  String get stageGrown => '长大啦';
 
   @override
   String get guardOffTitle => '应用暂停已停止';
@@ -2243,12 +2077,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String rewardTreatsUse(String name) {
-    return '零食是$name的食物。吃饱了，它就会出门旅行并长大。';
+    return '零食是$name的食物，随时都可以喂。';
   }
 
   @override
   String rewardGrewUse(String name) {
-    return '每次旅行都会让$name长大一点。';
+    return '每完成一个任务，$name就会长大一点。';
   }
 
   @override
@@ -2287,11 +2121,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get liveTick => '完成';
-
-  @override
-  String journeyWidgetAway(String name) {
-    return '$name出去探险啦';
-  }
 
   @override
   String get alarmKitTitle => '该起床了';
@@ -2736,58 +2565,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeIgloo => '雪屋';
 
   @override
-  String get talesByKind =>
-      '我在一块石头旁边一动不动坐了一个小时。结果麻雀落错了对象。|我发现一堵暖暖的墙，不趴上去不行。这趟旅行大半时间都花在这儿了。值得。|我跑过整片田野，耳朵都飞起来了。太开心了，就又跑了回来。|我跟一个蜂窝握了握手。蜜蜂们还挺客气。现在我离远一点。|我从台阶上跳下来扑腾了几下。飞得很短，但确实飞了。|我一路把一根树枝扛回家。到门口卡住了。我们俩还在商量。|我悄悄地跟着一串脚印走了好久。原来是我自己的。|我肚皮贴地从山坡上滑下去。到了下面，又一本正经地走了上来。|我跟一条鱼打招呼，它回了句什么。大概是在聊天气。|我从一场野餐上空飘过，给他们遮了点阴凉。有人跟那棵树说了谢谢。|我想吓一吓一个南瓜。它一动不动。真是个勇敢的南瓜。|我挂在一片叶子上倒着看世界。其实一样，只是鸭子们看起来很惊讶。';
-
-  @override
-  String get talesByStage =>
-      '今天我自己走过了磨坊。过了那里路还在往前。我一直很好奇。|现在我够得到最低的树枝了。上面什么也没有。我检查了两遍。|芦苇里停着一条旧船，我爬上去当船长。上来一只鸭子，接着又来了四只。我们商量好了航向，但谁也没划桨。太阳快落山时我宣布到了，大家心满意足地下了船。|我遇到一只要挖地道去海边的鼹鼠。我说那可远了。他说他每天只挖到午饭前。我帮了一会儿忙，挖到了一个萝卜。他很高兴，计划里可没有萝卜。|我回到了最早几次旅行去过的池塘。记得它大得不得了，其实挺小的，青蛙也当爷爷了。起初他没认出我。后来他像从前那样往旁边挪了挪，我就坐下了。|一只很小的刺猬问我去森林边怎么走。我认识路，就照着他的速度一起走过去，走了整整一下午。他给我讲了好多道理，大约一半是真的。';
-
-  @override
-  String get situationTales =>
-      '我织了一条围巾。一头比另一头宽一倍。我觉得棒极了。|我朝田里的一个人挥了好久的手。结果是个稻草人。这事就我们俩知道。|我编了个笑话。蜗牛为什么拎着行李箱？因为它要搬家。到现在还没有蜗牛笑。|我用泥做了个杯子。歪歪的，左边漏水，所以我从右边喝。非常好用。|我练了一整天怎么跟猫头鹰打招呼。等她来了，我说“请慢用”。她根本没在吃东西。|我整整一周每天跟一丛灌木说早安，还给它浇水。原来是只刺猬。他可真有耐心。';
-
-  @override
-  String get situationRecalls =>
-      '路上我围着自己织的围巾。宽的那头用来挡风。|我又路过那个稻草人。这次只点了点头。|我把行李箱的笑话讲给另一只蜗牛听。他还在想。|我带上了那个歪杯子。现在右边也漏了。我喝快一点就好。|我遇见了猫头鹰，规规矩矩地说了晚上好。然后撞到了门上。|今天刺猬先跟我说了早安。我正拎着洒水壶。习惯了。';
-
-  @override
-  String get situationOpen => '家里发生了件小事';
-
-  @override
-  String get situationClose => '谢谢你告诉我';
-
-  @override
-  String get journeyAbilities => '给你讲旅行见闻|偶尔不带干粮也能找到远方的东西|讲更长的故事|有时能带回两样东西';
-
-  @override
-  String journeyNextAbility(String stage, String ability) {
-    return '接下来（$stage）：$ability';
-  }
-
-  @override
-  String get tasteNames =>
-      '浆果|热面包|汤面|蜂蜜|腌菜|胡萝卜|安静的池塘|高高的山丘|老图书馆|热闹的集市|幽深的森林|海边|小雨|新雪|晨雾|大风|暖阳|打雷';
-
-  @override
-  String get tasteTitle => '喜欢和不喜欢';
-
-  @override
-  String tasteLikes(String things) {
-    return '喜欢：$things';
-  }
-
-  @override
-  String tasteDislikes(String things) {
-    return '不太喜欢：$things';
-  }
-
-  @override
-  String tasteMore(String name) {
-    return '每一次旅行，你都会更了解$name。';
-  }
-
-  @override
   String get petSectionRoom => '房间';
 
   @override
@@ -2946,11 +2723,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get petTabCloset => '衣橱';
-
-  @override
-  String petAbout(String name) {
-    return '更多关于$name';
-  }
 
   @override
   String get storyNew => '花园添了新东西';
@@ -3379,4 +3151,49 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatSigns => '我能记的东西';
+
+  @override
+  String get quickGuideTitle => '怎么写一行';
+
+  @override
+  String get quickGuideSpend => '写花在哪里、多少钱。一次写几笔也可以。';
+
+  @override
+  String get quickGuideSpendMany => '午饭 30元，打车 20元';
+
+  @override
+  String get quickGuideTodo => '写要做的事。加上日期和时间就会提醒你。';
+
+  @override
+  String get quickGuideTodoWeekly => '每周一7点 健身';
+
+  @override
+  String get quickGuideNotice => '从通知栏写';
+
+  @override
+  String quickGuideNoticeOpen(String name) {
+    return '下拉通知栏，找到“$name”。';
+  }
+
+  @override
+  String get quickGuideIsland => '从灵动岛写';
+
+  @override
+  String get quickGuideIslandOpen => '长按灵动岛，或看锁定屏幕。';
+
+  @override
+  String quickGuideTap(String action) {
+    return '点“$action”。';
+  }
+
+  @override
+  String get quickGuideSend => '写一行并发送，马上就知道有没有加上。';
+
+  @override
+  String islandGuide(String action, String example) {
+    return '点$action，输入“$example”';
+  }
+
+  @override
+  String get calendarAddEvent => '要记住的日子';
 }

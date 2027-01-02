@@ -24,7 +24,6 @@ import 'package:companion/domain/models/expense.dart';
 import 'package:companion/ui/features/notes/view_models/spending_view_model.dart';
 import 'package:companion/ui/features/notes/view_models/wallet_view_model.dart';
 import 'package:companion/ui/features/notes/views/notes_screen.dart';
-import 'package:companion/domain/models/journey.dart';
 import 'package:companion/domain/models/pet.dart';
 import 'package:companion/domain/models/task.dart';
 import 'package:companion/l10n/app_localizations.dart';
@@ -524,7 +523,7 @@ void main() {
         PetScreen(
           viewModel: viewModel,
           companionName: 'Momo',
-          onOpenMission: () {},
+          today: const SizedBox.shrink(),
         ),
       ),
     );

@@ -64,6 +64,20 @@ class MainActivity : FlutterActivity() {
             it.setMethodCallHandler(::onSurfaceCall)
         }
         runningSurfaces = surfaces
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LOCK)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "canSet" -> inBackground(result) { LockScreen.canSet(this) }
+                    "save" -> inBackground(result) {
+                        LockScreen.save(this, call.arguments<Map<String, Any?>>().orEmpty())
+                    }
+                    "clear" -> inBackground(result) {
+                        LockScreen.clear(this)
+                        null
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         alarms = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ALARMS).also {
             it.setMethodCallHandler(::onAlarmCall)
         }
@@ -511,6 +525,7 @@ class MainActivity : FlutterActivity() {
             private set
         private const val CHANNEL = "companion/blocker"
         const val SURFACES = "companion/surfaces"
+        private const val LOCK = "companion/lock"
         private const val ALARMS = "companion/alarms"
         private const val AUTH = "companion/auth"
         private const val AUTH_REQUEST = 4711

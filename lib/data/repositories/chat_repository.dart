@@ -60,7 +60,6 @@ class ChatRepository {
     Currency Function()? currency,
     required AppLocalizations Function() l10n,
     required String Function() companionName,
-    String Function()? character,
     DateTime Function() clock = DateTime.now,
   }) : _preferences = preferences,
        _assistantService = assistantService,
@@ -76,7 +75,6 @@ class ChatRepository {
        _quickEntryRepository = quickEntryRepository,
        _l10n = l10n,
        _companionName = companionName,
-       _character = character,
        _clock = clock;
 
   static const _historyKey = 'chat_history';
@@ -139,9 +137,6 @@ class ChatRepository {
 
   /// The companion, which knows today's mission.
   final Future<Pet> Function(DateTime today)? _pet;
-
-  /// What the companion has become and where it is, in plain English.
-  final String Function()? _character;
 
   /// The currency amounts are shown in, when the user has chosen one.
   final Currency Function()? _currency;
@@ -571,7 +566,6 @@ class ChatRepository {
       plant.isBloomed
           ? "Today's plant has flowered."
           : "Today's plant: ${plant.steps}/$plantFullSteps steps.",
-      ?_character?.call(),
       if (counts != null)
         'Paused apps (social media) today: opened ${counts.continued} '
             'times, held back ${counts.resisted} times.',
@@ -1131,20 +1125,7 @@ class ChatRepository {
       text: [
         if (actions.isNotEmpty) l10n.chatQuickNoted,
         if (hasFailed) l10n.quickFailed,
-        for (final problem in read.problems)
-          switch (problem.gap) {
-            QuickGap.amount => l10n.chatNeedAmount(
-              quickExample(l10n, problem.command!),
-            ),
-            QuickGap.day => l10n.chatNeedDay(
-              quickExample(l10n, problem.command!),
-            ),
-            QuickGap.words => l10n.chatNeedWords(
-              quickExample(l10n, problem.command!),
-            ),
-            QuickGap.past => l10n.eventPassed,
-            QuickGap.unread => l10n.chatUnread(_short(problem.text)),
-          },
+        for (final problem in read.problems) quickProblemText(l10n, problem),
         if (read.asksHelp) quickHelp(l10n),
       ].join('\n'),
       actions: actions,
@@ -1211,6 +1192,18 @@ String quickExample(AppLocalizations l10n, QuickCommand command) {
   };
   return '${quickSign(command)} $example'.trim();
 }
+
+/// What is missing from a line, and how to write it.
+String quickProblemText(
+  AppLocalizations l10n,
+  QuickProblem problem,
+) => switch (problem.gap) {
+  QuickGap.amount => l10n.chatNeedAmount(quickExample(l10n, problem.command!)),
+  QuickGap.day => l10n.chatNeedDay(quickExample(l10n, problem.command!)),
+  QuickGap.words => l10n.chatNeedWords(quickExample(l10n, problem.command!)),
+  QuickGap.past => l10n.eventPassed,
+  QuickGap.unread => l10n.chatUnread(ChatRepository._short(problem.text)),
+};
 
 /// Everything that can be typed, one line each.
 String quickHelp(AppLocalizations l10n) {

@@ -16,7 +16,7 @@ struct CompanionWidgets: WidgetBundle {
     if #available(iOS 18.0, *) {
       ExpenseControl()
       TodoControl()
-      VoiceControl()
+      NoteControl()
     }
   }
 }

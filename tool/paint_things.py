@@ -299,17 +299,6 @@ class Thing(scenes.Scene):
         self.line([(0.66, 0.47), (0.66, 0.56)], 0.014, "F7C04A", "D98A2B", angle=1.5)
         self.grass_foot(0.32, 0.50, count=6)
 
-    def signpost(self):
-        """A plank on a post, pointing the way; the app writes on the plank."""
-        self.poly(curve((0.455, 0.98), (0.462, 0.5), (0.458, 0.10)) + curve((0.535, 0.10), (0.532, 0.5), (0.542, 0.98)), "B98258", "70482F", angle=1.5)
-        plank = self.poly([(0.045, 0.215), (0.30, 0.200), (0.80, 0.180), (0.965, 0.330), (0.815, 0.490), (0.40, 0.505), (0.055, 0.495), (0.075, 0.36)], "F6DDB0", "D2A26C", angle=0.05)
-        for y, x0, x1 in ((0.262, 0.10, 0.56), (0.440, 0.34, 0.78), (0.462, 0.10, 0.28), (0.240, 0.64, 0.79)):
-            self.line(curve((x0, y), ((x0 + x1) / 2, y - 0.012), (x1, y - 0.004)), 0.007, "B07F4C", part=0.45, only=plank)
-        self.shade(plank, [(0.05, 0.470), (0.40, 0.482), (0.82, 0.464), (0.97, 0.33), (0.83, 0.52), (0.04, 0.53)], 0.30)
-        for x, y in ((0.492, 0.238), (0.500, 0.462)):
-            self.oval(x, y, 0.014, 0.014, "9A6A44", "5E3B25")
-        self.grass_foot(0.33, 0.67, count=12)
-
     def blossom(self):
         self.poly(curve((0.45, 0.50), (0.47, 0.80), (0.38, 0.98)) + curve((0.64, 0.98), (0.55, 0.80), (0.57, 0.50)), "9A7060", "5F4046", angle=1.5)
         for a, b in (((0.50, 0.62), (0.25, 0.40)), ((0.52, 0.60), (0.78, 0.38))):
@@ -460,7 +449,7 @@ def strokes(size=384):
 NAMES = {
     **{n: 256 for n in "daisy cosmos tulip forgetMeNot sunflower moonflower sprout bud soil grass".split()},
     **{f"home_{n}": 384 for n in "tent mushroom cabin treehouse igloo".split()},
-    "fence": 256, "signpost": 384, "lantern": 256, "blossom": 384, "cloud": 320, "strokes": 384,
+    "fence": 256, "lantern": 256, "blossom": 384, "cloud": 320, "strokes": 384,
     **{f"icon_{n}": 128 for n in "bell wallet gear flame leaf star cookie".split()},
     "butterfly": 128, "puff": 96, "petal_one": 64, "leaf": 64, "flake": 48,
 }

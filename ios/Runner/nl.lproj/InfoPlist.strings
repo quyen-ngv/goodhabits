@@ -3,5 +3,5 @@
 "NSCameraUsageDescription" = "Maak foto's van documenten en bonnen, en scan de code die een wekker uitzet.";
 "NSMotionUsageDescription" = "Telt hoe vaak je schudt of hoeveel stappen je zet om een wekker uit te zetten.";
 "NSPhotoLibraryUsageDescription" = "Kies foto's voor in je portemonnee.";
-"NSMicrophoneUsageDescription" = "Spreek je taken en berichten in, zodat je niet hoeft te typen.";
+"NSMicrophoneUsageDescription" = "Spreek je taken en uitgaven in, zodat je niet hoeft te typen.";
 "NSSpeechRecognitionUsageDescription" = "Zet wat je zegt om in tekst.";

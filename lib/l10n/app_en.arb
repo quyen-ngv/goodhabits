@@ -1153,12 +1153,48 @@
   "voiceNetwork": "Speech recognition needs the network.",
   "walletCardLocal": "Only on this phone",
   "settingsScene": "Scenery",
-  "sceneAuto": "Automatic",
+  "sceneAuto": "With my companion",
   "sceneHills": "Green hills",
   "sceneRice": "Rice fields",
   "sceneBeach": "Beach",
   "sceneMountains": "Mountains",
   "sceneCity": "City",
+  "sceneLavender": "Lavender fields",
+  "sceneCanal": "Canal town",
+  "sceneLighthouse": "Lighthouse coast",
+  "sceneCanyon": "Red canyon",
+  "sceneAutumn": "Autumn forest",
+  "sceneFuji": "Mount Fuji",
+  "sceneTorii": "Shrine gate",
+  "sceneHanok": "Hanok village",
+  "sceneJeju": "Jeju island",
+  "lockTitle": "Lock screen",
+  "lockShow": "Show on the lock screen",
+  "lockShowHint": "It replaces your lock screen picture, and anyone who sees the phone can read it. Turn it off and your home screen picture is used there.",
+  "lockApps": "Blocked",
+  "lockAppsCount": "{count, plural, =1{1 app blocked} other{{count} apps blocked}}",
+  "@lockAppsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lockNothing": "Nothing left to do",
+  "lockFailed": "This phone did not let the picture be changed.",
+  "lockIosIntro": "On iPhone only the Shortcuts app can change the picture. Set it up once:",
+  "lockIosTime": "In Shortcuts, tap Automation, then + and Time of Day. Choose 5:00, Daily and Run Immediately.",
+  "lockIosAction": "Add the action “{action}” from Socius.",
+  "@lockIosAction": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "lockIosSet": "After it, add the action that sets the wallpaper photo. Choose Lock Screen and turn off Show Preview.",
+  "lockIosRepeat": "Do the same for 11:00, 17:00 and 21:00, so the scenery follows the day.",
+  "lockIosOpen": "Open Shortcuts",
   "walletCardKeeper": "Kept by {name}",
   "@walletCardKeeper": {
     "placeholders": {
@@ -2111,184 +2147,10 @@
   "widgetQuickExpense": "Spending",
   "widgetQuickTodo": "To-do",
   "widgetQuickVoice": "Speak",
-  "journeyTitle": "{name}'s journeys",
-  "@journeyTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "journeyHomeHint": "Finish today's list, or make the plant flower, and {name} sets off on a trip.",
-  "@journeyHomeHint": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "journeyDoneToday": "{name} has been out today. Another trip tomorrow.",
-  "@journeyDoneToday": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "journeyAway": "{name} is out on a trip. Back at {time} with a story for you",
-  "@journeyAway": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "journeyBack": "{name} is back with a story",
-  "@journeyBack": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "journeyHear": "Hear the story",
-  "journeyFound": "{name} brought back: {thing}",
-  "@journeyFound": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "thing": {
-        "type": "String"
-      }
-    }
-  },
-  "journeyJustListen": "Just listen",
-  "journeyStageBaby": "Baby",
-  "journeyStageSmall": "Little one",
-  "journeyStageBig": "Big one",
-  "journeyStageGrown": "Grown-up",
-  "journeyGrow": "{count, plural, =1{1 more trip until {name} grows} other{{count} more trips until {name} grows}}",
-  "@journeyGrow": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "journeyGrownUp": "{name} is fully grown",
-  "@journeyGrownUp": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "journeyTrips": "{count, plural, =0{No trips yet} =1{1 trip} other{{count} trips}}",
-  "@journeyTrips": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "traitCurious": "Curious",
-  "traitCalm": "Calm",
-  "traitPlayful": "Playful",
-  "traitCaring": "Caring",
-  "traitBrave": "Brave",
-  "journeyCharacter": "Character",
-  "journeyCharacterEmpty": "Answer {name}'s questions and its character takes shape.",
-  "@journeyCharacterEmpty": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "journeyBook": "Finds · {count} of {total}",
-  "@journeyBook": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "journeyUnknown": "Not found yet",
-  "journeyEnergy": "Meals for the road · {count} of {max}",
-  "@journeyEnergy": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      }
-    }
-  },
-  "journeyEnergyHint": "A well-fed {name} goes further and finds rarer things.",
-  "@journeyEnergyHint": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tale0": "I followed a line of ants all the way to their hill. They carry things ten times their size and never complain.",
-  "tale1": "I sat by the pond until a frog trusted me enough to sit too. Neither of us said a word. It was perfect.",
-  "tale2": "The wind turned me around and I was lost for a while. Then I saw our hill and everything was fine again.",
-  "tale3": "I met a snail going the same way. We raced. I won't say who won.",
-  "tale4": "It rained, so I waited under a big leaf and listened. Rain sounds different on every leaf.",
-  "tale5": "I climbed the highest rock I could find. From up there a whole day looks small and doable.",
-  "tale6": "A bird taught me three notes of its song. I practised the whole way home.",
-  "tale7": "I found a place where the grass is so soft I nearly fell asleep. I am keeping it to show you one day.",
-  "tale8": "I helped a beetle back onto its feet. It walked off without a thank-you, which is fine.",
-  "tale9": "I watched the clouds, and one looked exactly like you finishing your list.",
-  "tale10": "I crossed the stream on stepping stones. The third one wobbled. I went anyway.",
-  "tale11": "I walked until the light turned golden, and then all I wanted was to come home and tell you.",
-  "find0": "A smooth river pebble",
-  "find1": "A feather",
-  "find2": "An acorn",
-  "find3": "A four-leaf clover",
-  "find4": "A seashell",
-  "find5": "A pine cone",
-  "find6": "A red button",
-  "find7": "A dried flower",
-  "find8": "A tiny lantern",
-  "find9": "A map with one corner missing",
-  "find10": "A star-shaped stone",
-  "find11": "A jar of morning mist",
-  "find12": "A silver bell",
-  "find13": "A leaf turned to stone",
-  "find14": "A compass that points home",
-  "find15": "A marble with a galaxy inside",
-  "ask0": "When you find a path you don't know, do you follow it or stop and look first?",
-  "ask0a": "Follow it",
-  "ask0b": "Stop and look",
-  "ask1": "What makes a good day better: a silly game, or doing something kind for someone?",
-  "ask1a": "A silly game",
-  "ask1b": "Something kind",
-  "ask2": "When something feels a little scary, do you go anyway or wait until it feels right?",
-  "ask2a": "Go anyway",
-  "ask2b": "Wait a little",
-  "ask3": "With one free hour, would you learn something new or just play?",
-  "ask3a": "Learn something",
-  "ask3b": "Just play",
-  "ask4": "A friend is having a bad day. Do you stay close, or go and fix what is wrong?",
-  "ask4a": "Stay close",
-  "ask4b": "Go and fix it",
-  "ask5": "How do you like your evenings: quiet, or full of fun?",
-  "ask5a": "Quiet",
-  "ask5b": "Full of fun",
+  "stageBaby": "Baby",
+  "stageSmall": "Little one",
+  "stageBig": "Big one",
+  "stageGrown": "Grown-up",
   "guardOffTitle": "Pausing apps has stopped",
   "guardOffBody": "The permission was switched off. Tap to switch it back on.",
   "reminderNoPermission": "Saved, but notifications are switched off for this app, so the reminder cannot ring. Switch them on in the phone's settings.",
@@ -2381,7 +2243,7 @@
       }
     }
   },
-  "rewardTreatsUse": "Treats are {name}’s food. Well fed, it sets off on trips and grows.",
+  "rewardTreatsUse": "Treats are {name}’s food. Give one whenever you like.",
   "@rewardTreatsUse": {
     "description": "The celebration shown when something is earned for the companion",
     "placeholders": {
@@ -2390,7 +2252,7 @@
       }
     }
   },
-  "rewardGrewUse": "Every trip makes {name} a little bigger.",
+  "rewardGrewUse": "Every mission you finish makes {name} a little bigger.",
   "@rewardGrewUse": {
     "description": "The celebration shown when something is earned for the companion",
     "placeholders": {
@@ -2440,14 +2302,6 @@
     }
   },
   "liveTick": "Done",
-  "journeyWidgetAway": "{name} is out on a trip",
-  "@journeyWidgetAway": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "alarmKitTitle": "Time to get up",
   "alarmKitOpen": "Turn off in Socius",
   "alarmKitUsage": "Socius rings your alarms even when the phone is silent or in a Focus.",
@@ -2991,79 +2845,6 @@
   "@homeIgloo": {
     "description": "Home"
   },
-  "talesByKind": "I sat still beside a rock for an hour. A sparrow landed on the wrong one of us.|I found a warm wall and had to lie down on it. It took most of the trip. Worth it.|I ran across the whole field with my ears flying. Then I ran back, because it was that good.|I shook hands with a beehive. They were polite about it. I keep my distance now.|I jumped off a step and flapped. It was a short flight, but it was a flight.|I carried a stick home the whole way. At the gate it did not fit through. We are still talking about it.|I followed some tracks very quietly for a long time. They were mine.|I slid down the hill on my belly. At the bottom I walked up again, very seriously.|I said hello to a fish, and it said something back. I think it was about the weather.|I floated over a picnic and gave them some shade. Somebody said thank you to the tree.|I tried to scare a pumpkin. It did not move at all. Very brave, that pumpkin.|I hung from a leaf to see the world upside down. It is the same, only the ducks look surprised.",
-  "@talesByKind": {
-    "description": "Trip stories told in the first person by the companion, one each for: pebble, cat, bunny, bear, chick, puppy, fox, penguin, axolotl, cloud, ghost, water drop. Entries are separated by \"|\": keep their number and order, and use no other \"|\"."
-  },
-  "talesByStage": "I went past the mill today, all by myself. The path goes on after it. I had always wondered.|I can reach the lowest branch now. There was nothing on it. I checked twice.|An old boat lay in the reeds, so I climbed in and played captain. A duck came aboard, then four more. We agreed on a course, and nobody rowed. When the sun got low I said we had arrived, and everyone got off quite satisfied.|I met a mole who was digging to the sea. It is a long way, I told him. He said he only digs until lunch, every day. I helped for a while and we got as far as a turnip. He was pleased. He had not planned for a turnip.|I went back to the pond from my first trips. I remembered it as enormous. It is quite small, and the frog is a grandfather now. He did not know me at first. Then he moved over a little, as he used to, and I sat down.|A very small hedgehog asked me the way to the edge of the forest. I knew it, so we walked there together, at his speed. It took all afternoon. He explained many things to me. About half of them were true.",
-  "@talesByStage": {
-    "description": "Trip stories told by the companion: two when small, two when big, two when fully grown. Entries are separated by \"|\": keep their number and order, and use no other \"|\"."
-  },
-  "situationTales": "I knitted a scarf. One end is twice as wide as the other. I think it is magnificent.|I waved at someone in a field for a long while. It was a scarecrow. Let us keep that between us.|I made up a joke. Why did the snail carry a suitcase? It was moving house. No snail has laughed yet.|I made a cup out of clay. It is crooked and leaks on the left, so I drink from the right. It works perfectly.|I practised greeting the owl all day. When she came I said “enjoy your meal”. She was not eating.|I said good morning to a bush every day for a week, and watered it too. It was a hedgehog. He was very patient.",
-  "@situationTales": {
-    "description": "Small things that happened to the companion at home, told once. Entries are separated by \"|\": keep their number and order, and use no other \"|\"."
-  },
-  "situationRecalls": "I wore my scarf on the way. The wide end is for wind.|I passed the scarecrow again. This time I only nodded.|I told my suitcase joke to another snail. He is still thinking about it.|I took my crooked cup along. It now leaks on the right as well. I drink fast.|I met the owl. I said good evening, quite correctly. Then I walked into a door.|The hedgehog said good morning first today. I had the watering can with me. Habit.",
-  "@situationRecalls": {
-    "description": "How it comes back later to each of the things in situationTales. Entries are separated by \"|\": keep their number and order, and use no other \"|\"."
-  },
-  "situationOpen": "Something small happened at home",
-  "@situationOpen": {
-    "description": "Button that opens a short anecdote of the companion"
-  },
-  "situationClose": "Thanks for telling me",
-  "@situationClose": {
-    "description": "Closes the anecdote"
-  },
-  "journeyAbilities": "Tells you about its trips|Now and then finds far-away things without a meal|Tells longer stories|May bring home two things",
-  "@journeyAbilities": {
-    "description": "What the companion can do as a baby, when small, big and fully grown. Entries are separated by \"|\": keep their number and order, and use no other \"|\"."
-  },
-  "journeyNextAbility": "Next ({stage}): {ability}",
-  "@journeyNextAbility": {
-    "description": "The next ability, with the name of the stage that brings it",
-    "placeholders": {
-      "stage": {
-        "type": "String"
-      },
-      "ability": {
-        "type": "String"
-      }
-    }
-  },
-  "tasteNames": "berries|warm bread|noodle soup|honey|pickles|carrots|quiet ponds|high hills|old libraries|busy markets|deep forests|the seaside|light rain|fresh snow|morning fog|strong wind|warm sun|thunder",
-  "@tasteNames": {
-    "description": "Things the companion likes or not, used in a list in the middle of a line: 6 foods, 6 places, 6 kinds of weather. Entries are separated by \"|\": keep their number and order, and use no other \"|\"."
-  },
-  "tasteTitle": "Likes and dislikes",
-  "@tasteTitle": {
-    "description": "Heading"
-  },
-  "tasteLikes": "Likes: {things}",
-  "@tasteLikes": {
-    "placeholders": {
-      "things": {
-        "type": "String"
-      }
-    }
-  },
-  "tasteDislikes": "Not so keen on: {things}",
-  "@tasteDislikes": {
-    "placeholders": {
-      "things": {
-        "type": "String"
-      }
-    }
-  },
-  "tasteMore": "You get to know {name} trip by trip.",
-  "@tasteMore": {
-    "description": "While some tastes are not known yet",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "petSectionRoom": "Room",
   "@petSectionRoom": {
     "description": "Heading over two switches in the companion’s room"
@@ -3253,15 +3034,6 @@
   "breakAskConfirm": "Turn off",
   "petTabGarden": "Garden",
   "petTabCloset": "Wardrobe",
-  "petAbout": "More about {name}",
-  "@petAbout": {
-    "description": "Hint over the companion in its room",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "storyNew": "New in the garden",
   "@storyNew": {
     "description": "The story of the garden that grows around the companion, one chapter at a time"
@@ -3429,7 +3201,9 @@
     "description": "Under that switch"
   },
   "widgetGuardSpent": "Spent",
-  "@widgetGuardSpent": {"description": "Home-screen widget: small label above the time spent on social media today, such as 1h 5m"},
+  "@widgetGuardSpent": {
+    "description": "Home-screen widget: small label above the time spent on social media today, such as 1h 5m"
+  },
   "noticesReadAll": "Mark all as read",
   "@noticesReadAll": {
     "description": "Notices, messages before something is due, and the use of AI"
@@ -3519,9 +3293,21 @@
   },
   "billOnce": "Once",
   "billStarts": "Starts {date}",
-  "@billStarts": {"placeholders": {"date": {"type": "String"}}},
+  "@billStarts": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "billNext": "Next payment: {date}",
-  "@billNext": {"placeholders": {"date": {"type": "String"}}},
+  "@billNext": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "howBlooms": "Make four good choices in one day and its plant flowers. Each day grows one flower at most.",
   "treatsHowTitle": "How to get treats",
   "goodItem": "Finish something on your list",
@@ -3529,7 +3315,13 @@
   "goodFocus": "Finish a focus session",
   "growToday": "Today's plant",
   "growLeft": "{count, plural, =1{One more good choice and it flowers.} other{{count} more good choices and it flowers.}}",
-  "@growLeft": {"placeholders": {"count": {"type": "int"}}},
+  "@growLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "growDone": "It has flowered. Tomorrow brings a new seed, and a new flower.",
   "growHow": "Each of these is one step. A day grows one flower at most, so more days mean more flowers.",
   "flowerUnknownTitle": "A flower you have not met yet",
@@ -3550,38 +3342,104 @@
   "cutbackStopBody": "Your progress in this plan will be removed. The apps stay paused as they are.",
   "missionToday": "Today's mission",
   "missionWithin": "At most {goal} on the apps you chose",
-  "@missionWithin": {"placeholders": {"goal": {"type": "String"}}},
+  "@missionWithin": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
   "missionLeft": "{left} left today",
-  "@missionLeft": {"placeholders": {"left": {"type": "String"}}},
+  "@missionLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
   "missionOver": "Past today's goal. That happens. Tomorrow brings a new mission.",
   "missionDone": "Done for today",
   "missionDaysDone": "{count, plural, =1{1 mission done} other{{count} missions done}}",
-  "@missionDaysDone": {"placeholders": {"count": {"type": "int"}}},
+  "@missionDaysDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "missionHow": "One mission a day. It gets a little harder over the weeks. The days need not be in a row.",
   "giftNext": "Next gift",
   "giftAfter": "{count, plural, =1{Comes after 1 mission} other{Comes after {count} missions}}",
-  "@giftAfter": {"placeholders": {"count": {"type": "int"}}},
+  "@giftAfter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rewardMissionDone": "Mission done",
   "cutbackUsual": "Over the last 7 days you used these apps about {time} a day.",
-  "@cutbackUsual": {"placeholders": {"time": {"type": "String"}}},
+  "@cutbackUsual": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "cutbackGuess": "About how long do you use these apps on a normal day?",
   "cutbackGuessNote": "A rough guess is fine. If it was too low, it is put right after three days.",
   "cutbackTarget": "Where you want to end up",
   "cutbackPerDay": "{time} a day",
-  "@cutbackPerDay": {"placeholders": {"time": {"type": "String"}}},
+  "@cutbackPerDay": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "cutbackWeeks": "{count, plural, =1{Today's goal: {goal}. About 1 week to get there.} other{Today's goal: {goal}. About {count} weeks to get there.}}",
-  "@cutbackWeeks": {"placeholders": {"count": {"type": "int"}, "goal": {"type": "String"}}},
+  "@cutbackWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
   "cutbackFromTo": "From {from} down to {to} a day",
-  "@cutbackFromTo": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "@cutbackFromTo": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "cutbackWeek": "Week {week}",
-  "@cutbackWeek": {"placeholders": {"week": {"type": "int"}}},
+  "@cutbackWeek": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
   "cutbackThen": "After that you keep it there. If it creeps up again, the goal takes a step back and comes down with you once more.",
   "cutbackDown": "Last week went well, so the goal is a step lower.",
   "cutbackStay": "Last week was mixed, so the goal stays where it is.",
   "cutbackUp": "Last week was hard, so the goal took a step back. Nothing is lost.",
   "cutbackThere": "You are there. Now it is about keeping it.",
   "cutbackKept": "{count, plural, =1{Kept for 1 week. Your companion goes on watching with you.} other{Kept for {count} weeks. Your companion goes on watching with you.}}",
-  "@cutbackKept": {"placeholders": {"count": {"type": "int"}}},
+  "@cutbackKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "cutbackChange": "Change the target",
   "cutbackRough": "iPhone only tells roughly how long apps were used, so the minutes here are approximate.",
   "commandSpendExample": "4.50 coffee",
@@ -3591,17 +3449,89 @@
   "commandNoteExample": "gift idea: a blue scarf",
   "chatHelpIntro": "Start with a sign and I write it down right away, without AI:",
   "chatHelpOwn": "{words} work too.",
-  "@chatHelpOwn": {"description": "The same signs in the language of the app", "placeholders": {"words": {"type": "String"}}},
+  "@chatHelpOwn": {
+    "description": "The same signs in the language of the app",
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
   "chatNeedAmount": "How much was it? Like this: {example}",
-  "@chatNeedAmount": {"description": "Spending without an amount", "placeholders": {"example": {"type": "String"}}},
+  "@chatNeedAmount": {
+    "description": "Spending without an amount",
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
   "chatNeedDay": "Which day is it? Like this: {example}",
-  "@chatNeedDay": {"description": "An event without a day", "placeholders": {"example": {"type": "String"}}},
+  "@chatNeedDay": {
+    "description": "An event without a day",
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
   "chatNeedWords": "Write it behind the sign: {example}",
-  "@chatNeedWords": {"description": "A sign with nothing behind it", "placeholders": {"example": {"type": "String"}}},
+  "@chatNeedWords": {
+    "description": "A sign with nothing behind it",
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
   "chatUnread": "I could not read “{text}”.",
-  "@chatUnread": {"description": "A line that is none of the things that can be noted", "placeholders": {"text": {"type": "String"}}},
+  "@chatUnread": {
+    "description": "A line that is none of the things that can be noted",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "quickAddedNote": "Added to your notes",
   "quickEveryDay": "every day",
   "chatHintSigns": "Coffee 4.50, or type @",
-  "chatSigns": "What I can write down"
+  "chatSigns": "What I can write down",
+  "quickGuideTitle": "How to write a line",
+  "quickGuideSpend": "What it was and how much. Several at once work too.",
+  "quickGuideSpendMany": "lunch 12, taxi 8",
+  "quickGuideTodo": "What to do. Add a day and a time and you are reminded.",
+  "quickGuideTodoWeekly": "gym every Monday 7am",
+  "quickGuideNotice": "From the notifications",
+  "quickGuideNoticeOpen": "Pull down the notifications and find “{name}”.",
+  "@quickGuideNoticeOpen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quickGuideIsland": "From the Dynamic Island",
+  "quickGuideIslandOpen": "Press and hold the Dynamic Island, or look at the Lock Screen.",
+  "quickGuideTap": "Tap “{action}”.",
+  "@quickGuideTap": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "quickGuideSend": "Type one line and send it. You are told at once whether it was added.",
+  "islandGuide": "Tap {action}, then type “{example}”",
+  "@islandGuide": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarAddEvent": "Day to remember"
 }

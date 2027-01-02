@@ -10,11 +10,12 @@ import 'scene_things.dart';
 
 /// The companion as a PNG on a clear background, drawn on a square of [size]
 /// pixels and cut to what was painted, for places outside the app such as the widget on
-/// the home screen. It wears the colours of the daytime scene.
+/// the home screen. It wears the colours of the scene at [phase].
 Future<Uint8List> renderCompanionPng(
   PetLook look,
   DayPlant plant, {
   int size = 240,
+  DayPhase phase = DayPhase.day,
 }) async {
   await SceneThings.load();
   final recorder = ui.PictureRecorder();
@@ -34,7 +35,7 @@ Future<Uint8List> renderCompanionPng(
     ui.Canvas(recorder)..translate(margin.toDouble(), margin.toDouble()),
     ui.Size.square(size.toDouble()),
     pose,
-    sceneCompanionColors(DayPhase.day),
+    sceneCompanionColors(phase),
   );
   final image = await recorder.endRecording().toImage(side, side);
   try {

@@ -1,22 +1,19 @@
-import 'package:companion/data/repositories/journey_repository.dart';
-import 'package:companion/domain/models/journey.dart';
+import 'package:companion/config/features.dart';
 import 'package:companion/domain/models/task.dart';
 import 'package:companion/l10n/app_localizations.dart';
 import 'package:companion/ui/core/widgets/app_toast.dart';
-import 'package:companion/ui/core/widgets/companion_character.dart';
-import 'package:companion/ui/core/widgets/rebuild_at.dart';
-import 'package:companion/ui/core/widgets/scene_things.dart';
+import 'package:companion/ui/core/widgets/expense_sheet.dart';
 import 'package:companion/ui/core/theme/app_theme.dart';
 import 'package:companion/ui/features/chat/view_models/chat_view_model.dart';
 import 'package:companion/ui/features/home/view_models/home_view_model.dart';
 import 'package:companion/ui/features/home/views/day_list.dart';
 import 'package:companion/ui/features/home/views/home_screen.dart';
+import 'package:companion/ui/features/home/views/home_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:companion/data/repositories/settings_repository.dart';
 import 'package:companion/ui/features/settings/view_models/settings_view_model.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fakes/fake_services.dart';
@@ -33,6 +30,7 @@ void main() {
   late HomeViewModel viewModel;
   late SettingsViewModel settings;
   late ChatViewModel chat;
+  late InMemoryExpenseRepository expenses;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -42,11 +40,12 @@ void main() {
       ),
     );
     final tasks = InMemoryTaskRepository();
+    expenses = InMemoryExpenseRepository();
     final garden = FakeGardenRepository();
     viewModel = HomeViewModel(
       taskRepository: tasks,
       gardenRepository: garden,
-      expenseRepository: InMemoryExpenseRepository(),
+      expenseRepository: expenses,
       clock: () => DateTime(2026, 3, 10, 9),
     );
     chat = await offlineChatViewModel(
@@ -59,7 +58,6 @@ void main() {
   Future<void> pumpHome(
     WidgetTester tester, {
     Locale locale = const Locale('en'),
-    JourneyRepository? journeys,
   }) async {
     // A tall phone, so the whole list is on screen below the scene.
     tester.view.devicePixelRatio = 1;
@@ -77,70 +75,11 @@ void main() {
           data: MediaQuery.of(context).copyWith(disableAnimations: true),
           child: child!,
         ),
-        home: ListenableProvider<JourneyRepository?>.value(
-          value: journeys,
-          child: HomeScreen(
-            viewModel: viewModel,
-            settings: settings,
-            chat: chat,
-          ),
-        ),
+        home: HomeScreen(viewModel: viewModel, settings: settings, chat: chat),
       ),
     );
     await tester.pump();
   }
-
-  testWidgets('while the companion is out, a sign stands in its place', (
-    tester,
-  ) async {
-    var now = DateTime.now();
-    final journeys = JourneyRepository(
-      preferences: await SharedPreferences.getInstance(),
-      clock: () => now,
-    );
-    final spot = find.byKey(const ValueKey('home-companion'));
-    final companion = find.descendant(
-      of: spot,
-      matching: find.byType(CompanionCharacter),
-    );
-    await pumpHome(tester, journeys: journeys);
-    expect(companion, findsOneWidget);
-
-    await journeys.depart();
-    await tester.pumpAndSettle();
-    expect(companion, findsNothing);
-    expect(
-      find.descendant(of: spot, matching: find.byType(ThingImage)),
-      findsOneWidget,
-    );
-    // No words over the scene; a screen reader still hears where it is.
-    expect(find.textContaining('is out on a trip'), findsNothing);
-    expect(find.bySemanticsLabel(RegExp('is out on a trip')), findsOneWidget);
-
-    now = now.add(Journey.tripLength);
-    await journeys.hear();
-    await tester.pumpAndSettle();
-    expect(companion, findsOneWidget);
-  });
-
-  testWidgets('what waits for a time is built again when it comes', (
-    tester,
-  ) async {
-    var builds = 0;
-    await tester.pumpWidget(
-      RebuildAt(
-        at: DateTime.now().add(const Duration(minutes: 1)),
-        builder: (_) {
-          builds++;
-          return const SizedBox();
-        },
-      ),
-    );
-    await tester.pump(const Duration(seconds: 30));
-    expect(builds, 1);
-    await tester.pump(const Duration(seconds: 40));
-    expect(builds, 2);
-  });
 
   testWidgets('shows guidance when nothing is planned', (tester) async {
     await pumpHome(tester);
@@ -172,6 +111,8 @@ void main() {
   testWidgets('the alarm shortcut sets one at the next hour, name or not', (
     tester,
   ) async {
+    Features.assistant = true;
+    addTearDown(() => Features.assistant = false);
     await pumpHome(tester);
 
     // There is one plus on the list; alarms are behind the one of the box
@@ -261,6 +202,8 @@ void main() {
   testWidgets('the shortcuts of the message box are there only in the chat', (
     tester,
   ) async {
+    Features.assistant = true;
+    addTearDown(() => Features.assistant = false);
     await pumpHome(tester);
     expect(find.byTooltip('Shortcuts'), findsNothing);
 
@@ -478,6 +421,8 @@ void main() {
 
   testWidgets('an answer is written out once: the chat opened again shows '
       'it whole', (tester) async {
+    Features.assistant = true;
+    addTearDown(() => Features.assistant = false);
     await pumpHome(tester);
 
     await tester.enterText(find.byType(TextField).last, 'Water the plants');
@@ -491,6 +436,8 @@ void main() {
 
   testWidgets('typing @ in the chat shows the signs, and a tap puts one '
       'into the message', (tester) async {
+    Features.assistant = true;
+    addTearDown(() => Features.assistant = false);
     await pumpHome(tester);
     await tester.tap(find.byType(TextField).last);
     await tester.pumpAndSettle();
@@ -514,6 +461,8 @@ void main() {
   });
 
   testWidgets('writing to the companion opens the chat', (tester) async {
+    Features.assistant = true;
+    addTearDown(() => Features.assistant = false);
     await pumpHome(tester);
 
     await tester.enterText(find.byType(TextField).last, 'Water the plants');
@@ -530,5 +479,114 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('0/1'), findsOneWidget);
+  });
+
+  group('the bar at the foot', () {
+    final plus = find.byKey(const ValueKey('bar-add'));
+    final todo = find.byKey(const ValueKey('bar-todo'));
+    final expense = find.byKey(const ValueKey('bar-expense'));
+
+    testWidgets('has the wallet and the settings, and no box to type in', (
+      tester,
+    ) async {
+      await pumpHome(tester);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.byKey(const ValueKey('bar-wallet')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bar-settings')), findsOneWidget);
+      // Not a second time in the scene.
+      expect(find.byTooltip('Wallet'), findsNothing);
+      expect(find.byTooltip('Settings'), findsNothing);
+      // Each with its name under the picture.
+      expect(find.text('Wallet'), findsOneWidget);
+      expect(find.text('Settings'), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(HomeBar)).height,
+        moreOrLessEquals(HomeBar.height, epsilon: 2),
+      );
+    });
+
+    testWidgets('the plus opens it; a tap elsewhere or Back closes it', (
+      tester,
+    ) async {
+      await pumpHome(tester);
+      expect(todo, findsNothing);
+
+      await tester.tap(plus);
+      await tester.pumpAndSettle();
+      expect(todo, findsOneWidget);
+      expect(expense, findsOneWidget);
+
+      await tester.tapAt(const Offset(210, 700));
+      await tester.pumpAndSettle();
+      expect(todo, findsNothing);
+
+      await tester.tap(plus);
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(todo, findsNothing);
+      expect(plus, findsOneWidget);
+    });
+
+    testWidgets('a to-do added from it is in the list', (tester) async {
+      await pumpHome(tester);
+      await tester.tap(plus);
+      await tester.pumpAndSettle();
+      await tester.tap(todo);
+      await tester.pumpAndSettle();
+      expect(todo, findsNothing);
+      await tester.enterText(find.byType(TextField).last, 'Call mum');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Add').last);
+      await tester.pumpAndSettle();
+      expect(viewModel.items.single.task.title, 'Call mum');
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('spending opens its sheet', (tester) async {
+      await pumpHome(tester);
+      await tester.tap(plus);
+      await tester.pumpAndSettle();
+      await tester.tap(expense);
+      await tester.pumpAndSettle();
+      expect(find.byType(ExpenseSheet), findsOneWidget);
+    });
+
+    testWidgets('fits a small phone with large letters, in every language', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 600);
+      addTearDown(tester.view.reset);
+      for (final locale in AppLocalizations.supportedLocales) {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                disableAnimations: true,
+                textScaler: const TextScaler.linear(2),
+              ),
+              child: child!,
+            ),
+            home: Scaffold(
+              bottomNavigationBar: HomeBar(
+                isOpen: true,
+                onOpenChanged: (_) {},
+                onAddTodo: () {},
+                onAddExpense: () {},
+                onOpenWallet: () {},
+                onOpenSettings: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '$locale');
+      }
+    });
   });
 }

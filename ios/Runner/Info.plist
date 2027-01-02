@@ -97,7 +97,7 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose photos to keep in your wallet.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Speak instead of typing your to-dos and messages.</string>
+	<string>Speak instead of typing your to-dos and expenses.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Turn what you say into text.</string>
 </dict>

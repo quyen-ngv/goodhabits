@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import '../../../domain/models/journey.dart';
 import '../../../domain/models/pet.dart';
 
 const _cream = Color(0xFFFFF4DC);

@@ -10,12 +10,15 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../config/app_info.dart';
+import '../../../../config/features.dart';
 import '../../../../config/links.dart';
 import '../../../../data/repositories/credit_repository.dart';
 import '../../../../data/repositories/event_repository.dart';
+import '../../../../data/repositories/lock_screen_repository.dart';
 import '../../../../data/repositories/task_repository.dart';
 import '../../../../data/repositories/user_data_repository.dart';
 import '../../../core/widgets/app_dialog.dart';
+import '../../../core/widgets/quick_guide.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../routing/routes.dart';
@@ -28,6 +31,7 @@ import '../../../core/widgets/companion_character.dart';
 import '../../../core/widgets/day_scene.dart';
 import '../../plan/view_models/plan_view_model.dart';
 import '../view_models/settings_view_model.dart';
+import 'lock_screen_sheet.dart';
 import '../../../../domain/models/expense.dart';
 import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/app_sheet.dart';
@@ -40,7 +44,11 @@ class SettingsScreen extends StatefulWidget {
     required this.onOpenPet,
     required this.onOpenMemories,
     this.userData,
+    this.lockScreen,
   });
+
+  /// The picture on the lock screen; null where there is none.
+  final LockScreenRepository? lockScreen;
 
   /// Everything kept about the user, to export or delete. Without it the
   /// rows for that are not shown.
@@ -60,6 +68,16 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  /// Turns a place to write lines on or off; who turns it on is shown how
+  /// the lines have to look.
+  Future<void> _setWithGuide(
+    Future<void> Function(bool) change,
+    bool isOn,
+  ) async {
+    await change(isOn);
+    if (isOn && mounted) await showQuickGuide(context);
+  }
+
   /// Each language is shown in its own name so it can be found from any
   /// current language.
   static const _nativeNames = {
@@ -100,6 +118,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     SceneKind.beach => l10n.sceneBeach,
     SceneKind.mountains => l10n.sceneMountains,
     SceneKind.city => l10n.sceneCity,
+    SceneKind.lavender => l10n.sceneLavender,
+    SceneKind.canal => l10n.sceneCanal,
+    SceneKind.lighthouse => l10n.sceneLighthouse,
+    SceneKind.canyon => l10n.sceneCanyon,
+    SceneKind.autumn => l10n.sceneAutumn,
+    SceneKind.fuji => l10n.sceneFuji,
+    SceneKind.torii => l10n.sceneTorii,
+    SceneKind.hanok => l10n.sceneHanok,
+    SceneKind.jeju => l10n.sceneJeju,
+    // The home of a companion is only ever shown as "with my companion".
+    _ => l10n.sceneAuto,
   };
 
   /// A short sheet for one choice, so the page itself stays a short list.
@@ -224,18 +253,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 crossAxisSpacing: AppSpacing.sm + AppSpacing.xs,
                 childAspectRatio: 1.25,
                 children: [
-                  for (final scene in <SceneKind?>[null, ...SceneKind.values])
+                  for (final scene in <SceneKind?>[null, ...SceneKind.places])
                     _SceneChoice(
                       name: _sceneName(l10n, scene),
                       kind:
                           scene ??
-                          SceneKind.forRegion(
-                            WidgetsBinding
-                                .instance
-                                .platformDispatcher
-                                .locale
-                                .countryCode,
-                            l10n.localeName,
+                          SceneKind.homeOf(
+                            (PetLookScope.maybeOf(context) ?? const PetLook())
+                                .kind,
                           ),
                       isSelected: viewModel.scene == scene,
                       onTap: () => viewModel.setScene(scene),
@@ -265,11 +290,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         builder: (context, _) => ListView(
           padding: WideLayout.page(
             context,
-            const EdgeInsets.fromLTRB(
+            EdgeInsets.fromLTRB(
               AppSpacing.md,
               AppSpacing.sm,
               AppSpacing.md,
-              AppSpacing.xl,
+              AppSpacing.xl + MediaQuery.paddingOf(context).bottom,
             ),
           ),
           children: [
@@ -307,11 +332,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   label: l10n.settingsChangeLook,
                   onTap: widget.onOpenPet,
                 ),
-                _Row(
-                  icon: LucideIcons.brain,
-                  label: l10n.memoriesTitle(viewModel.companionName),
-                  onTap: widget.onOpenMemories,
-                ),
+                if (Features.assistant)
+                  _Row(
+                    icon: LucideIcons.brain,
+                    label: l10n.memoriesTitle(viewModel.companionName),
+                    onTap: widget.onOpenMemories,
+                  ),
                 _Row(
                   icon: LucideIcons.award,
                   label: l10n.planTitle,
@@ -437,6 +463,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   value: _sceneName(l10n, viewModel.scene),
                   onTap: () => _pickScene(l10n),
                 ),
+                if (widget.lockScreen case final lockScreen?)
+                  _Row(
+                    icon: LucideIcons.smartphone,
+                    label: l10n.lockTitle,
+                    onTap: () => showLockScreenSheet(context, lockScreen),
+                  ),
               ],
             ),
             _Section(
@@ -471,7 +503,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: Text(l10n.settingsLiveDay),
                     subtitle: Text(l10n.settingsLiveDayHint),
                     value: viewModel.hasLiveDay,
-                    onChanged: viewModel.setHasLiveDay,
+                    onChanged: (isOn) =>
+                        _setWithGuide(viewModel.setHasLiveDay, isOn),
                   ),
                 // Only Android lets a notification take typed text.
                 if (theme.platform == TargetPlatform.android)
@@ -480,8 +513,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: Text(l10n.settingsQuickNotice),
                     subtitle: Text(l10n.settingsQuickNoticeHint),
                     value: viewModel.hasQuickNotice,
-                    onChanged: viewModel.setHasQuickNotice,
+                    onChanged: (isOn) =>
+                        _setWithGuide(viewModel.setHasQuickNotice, isOn),
                   ),
+                _Row(
+                  icon: LucideIcons.circle_question_mark,
+                  label: l10n.quickGuideTitle,
+                  onTap: () => showQuickGuide(context),
+                ),
               ],
             ),
             // A build with its own chat server has nothing to set here.

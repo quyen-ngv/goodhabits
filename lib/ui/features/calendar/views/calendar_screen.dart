@@ -4,6 +4,11 @@ import '../../plan/plan_gate.dart';
 import '../../../core/fx.dart';
 import '../../../core/widgets/app_dialog.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/app_sheet.dart';
+import '../../../core/widgets/expense_category.dart';
+import '../../../core/widgets/expense_sheet.dart';
+import '../../../core/reminder_permission.dart';
+import '../../home/views/item_sheet.dart';
 
 import '../../../core/widgets/steady_dismissible.dart';
 import '../../../../domain/models/bill.dart';
@@ -35,13 +40,88 @@ class CalendarScreen extends StatelessWidget {
   final bool showsLunar;
   final Currency currency;
 
+  /// Asks what to put on [day], then opens the sheet for it.
+  Future<void> _add(BuildContext context, DateTime day) async {
+    if (!mayAdd(context)) return;
+    final what = await showAppSheet<_Addition>(
+      context: context,
+      builder: (_) => const _AddSheet(),
+    );
+    if (!context.mounted) return;
+    switch (what) {
+      case _Addition.todo:
+        await _addTodo(context, day);
+      case _Addition.expense:
+        await _addExpense(context, day);
+      case _Addition.event:
+        await _edit(context, day: day);
+      case null:
+    }
+  }
+
+  Future<void> _addTodo(BuildContext context, DateTime day) async {
+    final today = DateUtils.dateOnly(viewModel.today);
+    final result = await showAppSheet<ItemSheetResult>(
+      context: context,
+      // Nothing can be left to do on a day that is over.
+      builder: (_) => ItemSheet(day: day.isBefore(today) ? today : day),
+    );
+    if (result is! SaveItem) return;
+    await viewModel.addTask(
+      result.title,
+      result.kind,
+      reminderMinutes: result.reminderMinutes,
+      icon: result.icon,
+      schedule: result.schedule,
+      dueDate: result.dueDate,
+    );
+    // The day it landed on, where it can be seen.
+    await viewModel.show(result.dueDate ?? today);
+    if (result.reminderMinutes != null && context.mounted) {
+      await warnIfSilent(context);
+    }
+  }
+
+  Future<void> _addExpense(BuildContext context, DateTime day) async {
+    final today = DateUtils.dateOnly(viewModel.today);
+    final result = await showExpenseSheet(
+      context,
+      today: today,
+      // Nothing is spent yet on a day still to come.
+      day: day.isAfter(today) ? today : day,
+    );
+    if (result is! SaveExpense) return;
+    await viewModel.addExpense(
+      amount: result.amount,
+      note: result.note,
+      category: result.category,
+      day: result.day,
+      photoPath: result.photoPath,
+      minutes: result.minutes,
+      cycle: result.cycle,
+    );
+    await viewModel.show(result.day);
+    if (result.cycle case final cycle? when context.mounted) {
+      showNextPayment(
+        context,
+        Bill(
+          id: 0,
+          name: result.note,
+          amount: result.amount,
+          cycle: cycle,
+          firstDay: result.day,
+        ),
+        viewModel.today,
+      );
+    }
+  }
+
   /// Opens the sheet for [event], or for a new one on [day].
   Future<void> _edit(
     BuildContext context, {
     LifeEvent? event,
     DateTime? day,
   }) async {
-    if (event == null && !mayAdd(context)) return;
     final result = await showEventSheet(
       context,
       initial: event,
@@ -161,7 +241,7 @@ class CalendarScreen extends StatelessWidget {
             final month = _Month(
               viewModel: viewModel,
               showsLunar: showsLunar,
-              onAdd: (day) => _edit(context, day: day),
+              onAdd: (day) => _add(context, day),
             );
             final day = [
               _Day(
@@ -169,7 +249,7 @@ class CalendarScreen extends StatelessWidget {
                 currency: currency,
                 onEdit: (event) => _edit(context, event: event),
                 onDelete: (event) => _delete(context, event),
-                onAdd: () => _edit(context),
+                onAdd: () => _add(context, viewModel.selected),
                 onFinish: (item) => _finish(context, item),
                 onUnfinish: _unfinish,
                 onOpenTask: (task) => _openTask(context, task),
@@ -224,6 +304,54 @@ class CalendarScreen extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+/// What can be put on a day.
+enum _Addition { todo, expense, event }
+
+/// Three choices, the likeliest first; pops with the one tapped.
+class _AddSheet extends StatelessWidget {
+  const _AddSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (what, icon, color, label) in [
+          (
+            _Addition.todo,
+            LucideIcons.circle_check_big,
+            AppColors.green,
+            l10n.kindTodo,
+          ),
+          (
+            _Addition.expense,
+            LucideIcons.banknote,
+            AppColors.amber,
+            l10n.spendingTitle,
+          ),
+          (
+            _Addition.event,
+            LucideIcons.calendar_heart,
+            AppColors.violet,
+            l10n.calendarAddEvent,
+          ),
+        ])
+          ListTile(
+            key: ValueKey('add-${what.name}'),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+            ),
+            leading: Icon(icon, color: color),
+            title: Text(label),
+            onTap: () => Navigator.of(context).pop(what),
+          ),
+        const SizedBox(height: AppSpacing.sm),
+      ],
     );
   }
 }
@@ -602,7 +730,7 @@ class _Day extends StatelessWidget {
                   color: AppColors.violet,
                   title: l10n.calendarFocus(journal.focusMinutes),
                 ),
-              if (journal.spent > 0)
+              if (journal.expenses.isNotEmpty) ...[
                 _JournalLine(
                   icon: LucideIcons.banknote,
                   color: AppColors.amber,
@@ -610,6 +738,13 @@ class _Day extends StatelessWidget {
                     formatMoney(journal.spent, l10n.localeName, currency),
                   ),
                 ),
+                for (final expense in journal.expenses)
+                  _ExpenseLine(
+                    key: ValueKey('calendar-expense-${expense.id}'),
+                    expense: expense,
+                    currency: currency,
+                  ),
+              ],
               for (final note in journal.notes)
                 _JournalLine(
                   icon: LucideIcons.sticky_note,
@@ -863,6 +998,57 @@ class _JournalLine extends StatelessWidget {
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One thing that was spent: what it was, and how much.
+class _ExpenseLine extends StatelessWidget {
+  const _ExpenseLine({
+    super.key,
+    required this.expense,
+    required this.currency,
+  });
+
+  final Expense expense;
+  final Currency currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final style = Theme.of(context).textTheme.bodyMedium;
+    final (icon, color) = expenseCategoryLook(expense.category);
+    return Padding(
+      // Under the words of the day's total.
+      padding: const EdgeInsetsDirectional.only(
+        start: 20 + AppSpacing.sm,
+        top: AppSpacing.xs,
+        bottom: AppSpacing.xs,
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              expense.note.isEmpty
+                  ? expenseCategoryName(l10n, expense.category)
+                  : expense.note,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: style,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            formatMoney(expense.amount, l10n.localeName, currency),
+            style: style?.copyWith(
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],

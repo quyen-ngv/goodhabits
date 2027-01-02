@@ -3,5 +3,5 @@
 "NSCameraUsageDescription" = "서류와 영수증을 촬영하고, 알람을 끄는 코드를 스캔합니다.";
 "NSMotionUsageDescription" = "흔든 횟수나 걸음 수를 세어 알람을 끕니다.";
 "NSPhotoLibraryUsageDescription" = "지갑에 보관할 사진을 선택합니다.";
-"NSMicrophoneUsageDescription" = "할 일과 메시지를 입력하는 대신 말로 전하세요.";
+"NSMicrophoneUsageDescription" = "할 일과 지출을 입력하는 대신 말로 전하세요.";
 "NSSpeechRecognitionUsageDescription" = "말한 내용을 텍스트로 바꿉니다.";

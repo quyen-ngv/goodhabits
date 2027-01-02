@@ -318,7 +318,7 @@ void paintWorld(
       },
     ));
   }
-  if (kind != SceneKind.beach) {
+  if (kind.hasGrass) {
     for (var i = 1; i <= 11; i++) {
       final x = (0.3 + i * 0.6180339887) % 1;
       final y = 0.15 + 0.85 * ((i * 0.37) % 1);

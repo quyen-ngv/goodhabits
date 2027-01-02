@@ -1000,7 +1000,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsScene => 'Landskap';
 
   @override
-  String get sceneAuto => 'Automatiskt';
+  String get sceneAuto => 'Som min vän';
 
   @override
   String get sceneHills => 'Gröna kullar';
@@ -1016,6 +1016,87 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get sceneCity => 'Stad';
+
+  @override
+  String get sceneLavender => 'Lavendelfält';
+
+  @override
+  String get sceneCanal => 'Kanalstad';
+
+  @override
+  String get sceneLighthouse => 'Fyrkust';
+
+  @override
+  String get sceneCanyon => 'Röd kanjon';
+
+  @override
+  String get sceneAutumn => 'Höstskog';
+
+  @override
+  String get sceneFuji => 'Fuji';
+
+  @override
+  String get sceneTorii => 'Torii-port';
+
+  @override
+  String get sceneHanok => 'Hanok-by';
+
+  @override
+  String get sceneJeju => 'Jejuön';
+
+  @override
+  String get lockTitle => 'Låsskärm';
+
+  @override
+  String get lockShow => 'Visa på låsskärmen';
+
+  @override
+  String get lockShowHint =>
+      'Den ersätter din låsskärmsbild, och alla som ser telefonen kan läsa den. Stänger du av den används hemskärmens bild där.';
+
+  @override
+  String get lockApps => 'Blockerade';
+
+  @override
+  String lockAppsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count appar blockerade',
+      one: '1 app blockerad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockNothing => 'Inget kvar att göra';
+
+  @override
+  String get lockFailed => 'Telefonen tillät inte att bilden byttes.';
+
+  @override
+  String get lockIosIntro =>
+      'På iPhone kan bara appen Genvägar byta bilden. Ställ in det en gång:';
+
+  @override
+  String get lockIosTime =>
+      'Tryck på Automatisering i Genvägar, sedan på + och Tid på dagen. Välj 5:00, Dagligen och Kör direkt.';
+
+  @override
+  String lockIosAction(String action) {
+    return 'Lägg till åtgärden ”$action” från Socius.';
+  }
+
+  @override
+  String get lockIosSet =>
+      'Lägg sedan till åtgärden som ställer in bakgrundsbilden. Välj Låsskärm och stäng av förhandsvisningen.';
+
+  @override
+  String get lockIosRepeat =>
+      'Gör samma sak för 11:00, 17:00 och 21:00 så följer landskapet dagen.';
+
+  @override
+  String get lockIosOpen => 'Öppna Genvägar';
 
   @override
   String walletCardKeeper(String name) {
@@ -1997,276 +2078,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get widgetQuickVoice => 'Tala';
 
   @override
-  String journeyTitle(String name) {
-    return '${name}s resor';
-  }
+  String get stageBaby => 'Bebis';
 
   @override
-  String journeyHomeHint(String name) {
-    return 'Gör klart dagens lista eller få växten att blomma, så ger sig $name ut på en resa.';
-  }
+  String get stageSmall => 'Liten';
 
   @override
-  String journeyDoneToday(String name) {
-    return '$name har redan varit ute i dag. Ny resa i morgon.';
-  }
+  String get stageBig => 'Stor';
 
   @override
-  String journeyAway(String name, String time) {
-    return '$name är på utflykt. Tillbaka $time med en historia till dig';
-  }
-
-  @override
-  String journeyBack(String name) {
-    return '$name är tillbaka med en historia';
-  }
-
-  @override
-  String get journeyHear => 'Hör historien';
-
-  @override
-  String journeyFound(String name, String thing) {
-    return '$name hade med sig: $thing';
-  }
-
-  @override
-  String get journeyJustListen => 'Bara lyssna';
-
-  @override
-  String get journeyStageBaby => 'Bebis';
-
-  @override
-  String get journeyStageSmall => 'Liten';
-
-  @override
-  String get journeyStageBig => 'Stor';
-
-  @override
-  String get journeyStageGrown => 'Vuxen';
-
-  @override
-  String journeyGrow(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count resor till, sedan växer $name',
-      one: '1 resa till, sedan växer $name',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String journeyGrownUp(String name) {
-    return '$name är fullvuxen';
-  }
-
-  @override
-  String journeyTrips(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count resor',
-      one: '1 resa',
-      zero: 'Inga resor än',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get traitCurious => 'Nyfiken';
-
-  @override
-  String get traitCalm => 'Lugn';
-
-  @override
-  String get traitPlayful => 'Lekfull';
-
-  @override
-  String get traitCaring => 'Omtänksam';
-
-  @override
-  String get traitBrave => 'Modig';
-
-  @override
-  String get journeyCharacter => 'Personlighet';
-
-  @override
-  String journeyCharacterEmpty(String name) {
-    return 'Svara på ${name}s frågor så tar personligheten form.';
-  }
-
-  @override
-  String journeyBook(int count, int total) {
-    return 'Fynd · $count av $total';
-  }
-
-  @override
-  String get journeyUnknown => 'Inte hittat än';
-
-  @override
-  String journeyEnergy(int count, int max) {
-    return 'Matsäck · $count av $max';
-  }
-
-  @override
-  String journeyEnergyHint(String name) {
-    return 'Med mätt mage går $name längre och hittar ovanligare saker.';
-  }
-
-  @override
-  String get tale0 =>
-      'Jag följde en rad myror ända till stacken. De bär saker tio gånger så stora som de själva och klagar aldrig.';
-
-  @override
-  String get tale1 =>
-      'Jag satt vid dammen tills en groda vågade sätta sig bredvid. Ingen av oss sa ett ord. Det var perfekt.';
-
-  @override
-  String get tale2 =>
-      'Vinden snurrade runt mig och jag gick vilse ett tag. Sedan såg jag vår kulle och allt blev bra igen.';
-
-  @override
-  String get tale3 =>
-      'Jag mötte en snigel som skulle åt samma håll. Vi tävlade. Jag säger inte vem som vann.';
-
-  @override
-  String get tale4 =>
-      'Det regnade, så jag väntade under ett stort löv och lyssnade. Regnet låter olika på varje löv.';
-
-  @override
-  String get tale5 =>
-      'Jag klättrade upp på den högsta stenen jag hittade. Därifrån ser en hel dag liten och överkomlig ut.';
-
-  @override
-  String get tale6 =>
-      'En fågel lärde mig tre toner ur sin sång. Jag övade hela vägen hem.';
-
-  @override
-  String get tale7 =>
-      'Jag hittade en plats med så mjukt gräs att jag nästan somnade. Den ska jag visa dig någon dag.';
-
-  @override
-  String get tale8 =>
-      'Jag hjälpte en skalbagge upp på benen igen. Den gick utan att tacka, men det gör inget.';
-
-  @override
-  String get tale9 =>
-      'Jag tittade på molnen, och ett såg precis ut som du när du är klar med din lista.';
-
-  @override
-  String get tale10 =>
-      'Jag gick över bäcken på stenar. Den tredje vickade. Jag gick ändå.';
-
-  @override
-  String get tale11 =>
-      'Jag gick tills ljuset blev gyllene, och sedan ville jag bara hem och berätta för dig.';
-
-  @override
-  String get find0 => 'En slät flodsten';
-
-  @override
-  String get find1 => 'En fjäder';
-
-  @override
-  String get find2 => 'Ett ekollon';
-
-  @override
-  String get find3 => 'En fyrklöver';
-
-  @override
-  String get find4 => 'En snäcka';
-
-  @override
-  String get find5 => 'En kotte';
-
-  @override
-  String get find6 => 'En röd knapp';
-
-  @override
-  String get find7 => 'En torkad blomma';
-
-  @override
-  String get find8 => 'En pytteliten lykta';
-
-  @override
-  String get find9 => 'En karta med ett hörn borta';
-
-  @override
-  String get find10 => 'En stjärnformad sten';
-
-  @override
-  String get find11 => 'En burk morgondimma';
-
-  @override
-  String get find12 => 'En silverklocka';
-
-  @override
-  String get find13 => 'Ett förstenat löv';
-
-  @override
-  String get find14 => 'En kompass som pekar hem';
-
-  @override
-  String get find15 => 'En kula med en galax inuti';
-
-  @override
-  String get ask0 =>
-      'När du hittar en okänd stig, följer du den eller stannar du och tittar först?';
-
-  @override
-  String get ask0a => 'Följa den';
-
-  @override
-  String get ask0b => 'Titta först';
-
-  @override
-  String get ask1 =>
-      'Vad gör en bra dag ännu bättre: en tokig lek eller att göra något snällt för någon?';
-
-  @override
-  String get ask1a => 'En tokig lek';
-
-  @override
-  String get ask1b => 'Något snällt';
-
-  @override
-  String get ask2 =>
-      'När något känns lite läskigt, gör du det ändå eller väntar du tills det känns rätt?';
-
-  @override
-  String get ask2a => 'Göra det ändå';
-
-  @override
-  String get ask2b => 'Vänta lite';
-
-  @override
-  String get ask3 =>
-      'Med en ledig timme, skulle du lära dig något nytt eller bara leka?';
-
-  @override
-  String get ask3a => 'Lära mig något';
-
-  @override
-  String get ask3b => 'Bara leka';
-
-  @override
-  String get ask4 =>
-      'En vän har en dålig dag. Stannar du nära eller går du och fixar det som är fel?';
-
-  @override
-  String get ask4a => 'Stanna nära';
-
-  @override
-  String get ask4b => 'Fixa det';
-
-  @override
-  String get ask5 => 'Hur gillar du dina kvällar: lugna eller fulla av skoj?';
-
-  @override
-  String get ask5a => 'Lugna';
-
-  @override
-  String get ask5b => 'Fulla av skoj';
+  String get stageGrown => 'Vuxen';
 
   @override
   String get guardOffTitle => 'Pausningen av appar har stannat';
@@ -2339,12 +2160,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String rewardTreatsUse(String name) {
-    return 'Godbitar är maten för $name. Mätt ger den sig ut på resor och växer.';
+    return 'Godbitar är maten för $name. Ge en när du vill.';
   }
 
   @override
   String rewardGrewUse(String name) {
-    return 'Varje resa gör $name lite större.';
+    return 'Varje klart uppdrag gör $name lite större.';
   }
 
   @override
@@ -2383,11 +2204,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get liveTick => 'Klar';
-
-  @override
-  String journeyWidgetAway(String name) {
-    return '$name är ute och utforskar';
-  }
 
   @override
   String get alarmKitTitle => 'Dags att gå upp';
@@ -2857,59 +2673,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get homeIgloo => 'Igloo';
 
   @override
-  String get talesByKind =>
-      'Jag satt stilla bredvid en sten i en timme. En sparv landade på fel en av oss.|Jag hittade en varm mur och var bara tvungen att lägga mig på den. Det tog nästan hela resan. Det var värt det.|Jag sprang över hela ängen med fladdrande öron. Sedan sprang jag tillbaka, så härligt var det.|Jag skakade hand med en bikupa. Bina var artiga. Nu håller jag avstånd.|Jag hoppade från ett trappsteg och flaxade. Det blev en kort flygtur, men det var en flygtur.|Jag bar hem en pinne hela vägen. Vid grinden gick den inte igenom. Vi diskuterar fortfarande saken.|Jag följde några spår alldeles tyst jättelänge. De var mina.|Jag kanade nerför backen på magen. Längst ner gick jag upp igen, väldigt allvarligt.|Jag sa hej till en fisk, och den sa något tillbaka. Jag tror det handlade om vädret.|Jag svävade över en picknick och gav dem lite skugga. Någon tackade trädet.|Jag försökte skrämma en pumpa. Den rörde sig inte alls. Väldigt modig, den pumpan.|Jag hängde i ett löv för att se världen upp och ner. Den är likadan, bara ankorna ser förvånade ut.';
-
-  @override
-  String get talesByStage =>
-      'I dag gick jag förbi kvarnen, alldeles själv. Stigen fortsätter efter den. Det har jag alltid undrat.|Nu når jag den lägsta grenen. Det fanns ingenting på den. Jag kollade två gånger.|Det låg en gammal båt i vassen, så jag klättrade i och lekte kapten. En anka steg ombord, sedan fyra till. Vi kom överens om en kurs, och ingen rodde. När solen stod lågt sa jag att vi var framme, och alla gick i land väldigt nöjda.|Jag träffade en mullvad som grävde till havet. Det är långt, sa jag. Han sa att han bara gräver till lunch, varje dag. Jag hjälpte till ett tag och vi kom fram till en rova. Han blev glad. Han hade inte räknat med någon rova.|Jag gick tillbaka till dammen från mina första resor. Jag mindes den som enorm. Den är ganska liten, och grodan är morfar nu. Först kände han inte igen mig. Sedan flyttade han sig lite, som förr, och jag satte mig.|En pytteliten igelkott frågade mig om vägen till skogsbrynet. Den kunde jag, så vi gick dit tillsammans, i hans takt. Det tog hela eftermiddagen. Han förklarade många saker för mig. Ungefär hälften stämde.';
-
-  @override
-  String get situationTales =>
-      'Jag har stickat en halsduk. Ena änden är dubbelt så bred som den andra. Jag tycker den är magnifik.|Jag vinkade länge åt någon ute på ett fält. Det var en fågelskrämma. Det stannar mellan oss.|Jag hittade på ett skämt. Varför bar snigeln på en resväska? Den skulle flytta. Ingen snigel har skrattat än.|Jag gjorde en mugg av lera. Den är sned och läcker till vänster, så jag dricker till höger. Fungerar perfekt.|Jag övade hela dagen på att hälsa på ugglan. När hon kom sa jag ”smaklig måltid”. Hon åt inte.|Jag sa god morgon till en buske varje dag i en vecka, och vattnade den också. Det var en igelkott. Han hade stort tålamod.';
-
-  @override
-  String get situationRecalls =>
-      'Jag hade min halsduk på mig på vägen. Den breda änden är mot blåsten.|Jag gick förbi fågelskrämman igen. Den här gången nickade jag bara.|Jag berättade mitt resväskeskämt för en annan snigel. Den tänker fortfarande på det.|Jag tog med min sneda mugg. Nu läcker den till höger också. Jag dricker fort.|Jag träffade ugglan. Jag sa god kväll, helt korrekt. Sedan gick jag in i en dörr.|I dag sa igelkotten god morgon först. Jag hade vattenkannan med mig. Vanans makt.';
-
-  @override
-  String get situationOpen => 'Det har hänt en liten sak hemma';
-
-  @override
-  String get situationClose => 'Tack för att du berättade';
-
-  @override
-  String get journeyAbilities =>
-      'Berättar om sina resor|Hittar då och då saker långt bortifrån även utan matsäck|Berättar längre historier|Kan ta med sig två saker hem';
-
-  @override
-  String journeyNextAbility(String stage, String ability) {
-    return 'Härnäst ($stage): $ability';
-  }
-
-  @override
-  String get tasteNames =>
-      'bär|varmt bröd|nudelsoppa|honung|inlagd gurka|morötter|stilla dammar|höga kullar|gamla bibliotek|livliga marknader|djupa skogar|havet|duggregn|nysnö|morgondimma|hård vind|varm sol|åska';
-
-  @override
-  String get tasteTitle => 'Gillar och ogillar';
-
-  @override
-  String tasteLikes(String things) {
-    return 'Gillar: $things';
-  }
-
-  @override
-  String tasteDislikes(String things) {
-    return 'Inte så förtjust i: $things';
-  }
-
-  @override
-  String tasteMore(String name) {
-    return 'Resa för resa lär du känna $name.';
-  }
-
-  @override
   String get petSectionRoom => 'Rum';
 
   @override
@@ -3072,11 +2835,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get petTabCloset => 'Garderob';
-
-  @override
-  String petAbout(String name) {
-    return 'Mer om $name';
-  }
 
   @override
   String get storyNew => 'Nytt i trädgården';
@@ -3534,4 +3292,53 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get chatSigns => 'Det jag kan anteckna';
+
+  @override
+  String get quickGuideTitle => 'Så skriver du en rad';
+
+  @override
+  String get quickGuideSpend =>
+      'Vad det var och hur mycket. Flera på en gång går också.';
+
+  @override
+  String get quickGuideSpendMany => 'lunch 120 kr, taxi 80 kr';
+
+  @override
+  String get quickGuideTodo =>
+      'Vad som ska göras. Med dag och tid får du en påminnelse.';
+
+  @override
+  String get quickGuideTodoWeekly => 'gym varje måndag kl 7';
+
+  @override
+  String get quickGuideNotice => 'Från aviseringarna';
+
+  @override
+  String quickGuideNoticeOpen(String name) {
+    return 'Dra ner aviseringarna och leta upp ”$name”.';
+  }
+
+  @override
+  String get quickGuideIsland => 'Från Dynamic Island';
+
+  @override
+  String get quickGuideIslandOpen =>
+      'Håll in Dynamic Island, eller titta på låsskärmen.';
+
+  @override
+  String quickGuideTap(String action) {
+    return 'Tryck på ”$action”.';
+  }
+
+  @override
+  String get quickGuideSend =>
+      'Skriv en rad och skicka. Du får veta direkt om den lades till.';
+
+  @override
+  String islandGuide(String action, String example) {
+    return 'Tryck på $action, skriv ”$example”';
+  }
+
+  @override
+  String get calendarAddEvent => 'Dag att minnas';
 }

@@ -1,0 +1,18 @@
+Socius helps people open social media less. There is no account and no sign-in; everything works right after installing.
+
+HOW TO TRY THE MAIN FEATURE (needs a real iPhone; Screen Time does not work in the Simulator)
+1. Go through the first screens. On the page about apps, allow Screen Time access and choose one or more apps in Apple's picker.
+2. Leave Socius and open one of those apps. The shield appears.
+3. On iOS 26.5 and later, its button opens Socius, where the user waits and then decides. On earlier versions, the choice is made on the shield itself.
+
+WHY FAMILY CONTROLS
+We use FamilyControls with individual authorization, ManagedSettings and DeviceActivity so that people can limit their own apps on their own device. The apps chosen are opaque tokens to us. Nothing from Screen Time leaves the device.
+
+SUBSCRIPTION
+All features are open for the first 3 days without payment details. The plans are in Settings > Your plan, with Restore purchases, Terms and Privacy on the same page. After the free days, what was saved stays readable.
+
+ALARMS
+On iOS 26 and later alarms use AlarmKit. To try one: tap +, To-do, and turn the alarm on.
+
+PRIVACY
+What users write is stored on the device. The only data that leaves it is the purchase and a random identifier, sent to RevenueCat to check the subscription.

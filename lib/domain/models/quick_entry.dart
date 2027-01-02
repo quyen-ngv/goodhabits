@@ -1816,6 +1816,27 @@ bool isSpendingList(String text) {
   return parts.length > 1 && parts.every(_hasMoney);
 }
 
+/// Whether every thing listed in [text] would be spending on its own where
+/// all is noted: "lunch 12, taxi 8" names no money, yet says it twice.
+bool isPlainSpendingList(
+  String text,
+  DateTime now, {
+  bool isMonthFirst = false,
+}) {
+  final parts = text.split(_between);
+  return parts.length > 1 &&
+      parts.every(
+        (part) =>
+            parseQuickEntry(
+                  part.trim(),
+                  now,
+                  isCapture: true,
+                  isMonthFirst: isMonthFirst,
+                )
+                is QuickExpense,
+      );
+}
+
 /// A to-do out of [text], whatever it says; null when nothing is left of
 /// it without the day and the time.
 QuickTodo? parseQuickTodo(

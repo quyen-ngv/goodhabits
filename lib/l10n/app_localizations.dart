@@ -1731,7 +1731,7 @@ abstract class AppLocalizations {
   /// No description provided for @sceneAuto.
   ///
   /// In en, this message translates to:
-  /// **'Automatic'**
+  /// **'With my companion'**
   String get sceneAuto;
 
   /// No description provided for @sceneHills.
@@ -1763,6 +1763,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'City'**
   String get sceneCity;
+
+  /// No description provided for @sceneLavender.
+  ///
+  /// In en, this message translates to:
+  /// **'Lavender fields'**
+  String get sceneLavender;
+
+  /// No description provided for @sceneCanal.
+  ///
+  /// In en, this message translates to:
+  /// **'Canal town'**
+  String get sceneCanal;
+
+  /// No description provided for @sceneLighthouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighthouse coast'**
+  String get sceneLighthouse;
+
+  /// No description provided for @sceneCanyon.
+  ///
+  /// In en, this message translates to:
+  /// **'Red canyon'**
+  String get sceneCanyon;
+
+  /// No description provided for @sceneAutumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Autumn forest'**
+  String get sceneAutumn;
+
+  /// No description provided for @sceneFuji.
+  ///
+  /// In en, this message translates to:
+  /// **'Mount Fuji'**
+  String get sceneFuji;
+
+  /// No description provided for @sceneTorii.
+  ///
+  /// In en, this message translates to:
+  /// **'Shrine gate'**
+  String get sceneTorii;
+
+  /// No description provided for @sceneHanok.
+  ///
+  /// In en, this message translates to:
+  /// **'Hanok village'**
+  String get sceneHanok;
+
+  /// No description provided for @sceneJeju.
+  ///
+  /// In en, this message translates to:
+  /// **'Jeju island'**
+  String get sceneJeju;
+
+  /// No description provided for @lockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock screen'**
+  String get lockTitle;
+
+  /// No description provided for @lockShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on the lock screen'**
+  String get lockShow;
+
+  /// No description provided for @lockShowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It replaces your lock screen picture, and anyone who sees the phone can read it. Turn it off and your home screen picture is used there.'**
+  String get lockShowHint;
+
+  /// No description provided for @lockApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get lockApps;
+
+  /// No description provided for @lockAppsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 app blocked} other{{count} apps blocked}}'**
+  String lockAppsCount(int count);
+
+  /// No description provided for @lockNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left to do'**
+  String get lockNothing;
+
+  /// No description provided for @lockFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone did not let the picture be changed.'**
+  String get lockFailed;
+
+  /// No description provided for @lockIosIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'On iPhone only the Shortcuts app can change the picture. Set it up once:'**
+  String get lockIosIntro;
+
+  /// No description provided for @lockIosTime.
+  ///
+  /// In en, this message translates to:
+  /// **'In Shortcuts, tap Automation, then + and Time of Day. Choose 5:00, Daily and Run Immediately.'**
+  String get lockIosTime;
+
+  /// No description provided for @lockIosAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the action “{action}” from Socius.'**
+  String lockIosAction(String action);
+
+  /// No description provided for @lockIosSet.
+  ///
+  /// In en, this message translates to:
+  /// **'After it, add the action that sets the wallpaper photo. Choose Lock Screen and turn off Show Preview.'**
+  String get lockIosSet;
+
+  /// No description provided for @lockIosRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Do the same for 11:00, 17:00 and 21:00, so the scenery follows the day.'**
+  String get lockIosRepeat;
+
+  /// No description provided for @lockIosOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Shortcuts'**
+  String get lockIosOpen;
 
   /// No description provided for @walletCardKeeper.
   ///
@@ -3306,437 +3438,29 @@ abstract class AppLocalizations {
   /// **'Speak'**
   String get widgetQuickVoice;
 
-  /// No description provided for @journeyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'{name}\'s journeys'**
-  String journeyTitle(String name);
-
-  /// No description provided for @journeyHomeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish today\'s list, or make the plant flower, and {name} sets off on a trip.'**
-  String journeyHomeHint(String name);
-
-  /// No description provided for @journeyDoneToday.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} has been out today. Another trip tomorrow.'**
-  String journeyDoneToday(String name);
-
-  /// No description provided for @journeyAway.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} is out on a trip. Back at {time} with a story for you'**
-  String journeyAway(String name, String time);
-
-  /// No description provided for @journeyBack.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} is back with a story'**
-  String journeyBack(String name);
-
-  /// No description provided for @journeyHear.
-  ///
-  /// In en, this message translates to:
-  /// **'Hear the story'**
-  String get journeyHear;
-
-  /// No description provided for @journeyFound.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} brought back: {thing}'**
-  String journeyFound(String name, String thing);
-
-  /// No description provided for @journeyJustListen.
-  ///
-  /// In en, this message translates to:
-  /// **'Just listen'**
-  String get journeyJustListen;
-
-  /// No description provided for @journeyStageBaby.
+  /// No description provided for @stageBaby.
   ///
   /// In en, this message translates to:
   /// **'Baby'**
-  String get journeyStageBaby;
+  String get stageBaby;
 
-  /// No description provided for @journeyStageSmall.
+  /// No description provided for @stageSmall.
   ///
   /// In en, this message translates to:
   /// **'Little one'**
-  String get journeyStageSmall;
+  String get stageSmall;
 
-  /// No description provided for @journeyStageBig.
+  /// No description provided for @stageBig.
   ///
   /// In en, this message translates to:
   /// **'Big one'**
-  String get journeyStageBig;
+  String get stageBig;
 
-  /// No description provided for @journeyStageGrown.
+  /// No description provided for @stageGrown.
   ///
   /// In en, this message translates to:
   /// **'Grown-up'**
-  String get journeyStageGrown;
-
-  /// No description provided for @journeyGrow.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 more trip until {name} grows} other{{count} more trips until {name} grows}}'**
-  String journeyGrow(int count, String name);
-
-  /// No description provided for @journeyGrownUp.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} is fully grown'**
-  String journeyGrownUp(String name);
-
-  /// No description provided for @journeyTrips.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No trips yet} =1{1 trip} other{{count} trips}}'**
-  String journeyTrips(int count);
-
-  /// No description provided for @traitCurious.
-  ///
-  /// In en, this message translates to:
-  /// **'Curious'**
-  String get traitCurious;
-
-  /// No description provided for @traitCalm.
-  ///
-  /// In en, this message translates to:
-  /// **'Calm'**
-  String get traitCalm;
-
-  /// No description provided for @traitPlayful.
-  ///
-  /// In en, this message translates to:
-  /// **'Playful'**
-  String get traitPlayful;
-
-  /// No description provided for @traitCaring.
-  ///
-  /// In en, this message translates to:
-  /// **'Caring'**
-  String get traitCaring;
-
-  /// No description provided for @traitBrave.
-  ///
-  /// In en, this message translates to:
-  /// **'Brave'**
-  String get traitBrave;
-
-  /// No description provided for @journeyCharacter.
-  ///
-  /// In en, this message translates to:
-  /// **'Character'**
-  String get journeyCharacter;
-
-  /// No description provided for @journeyCharacterEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Answer {name}\'s questions and its character takes shape.'**
-  String journeyCharacterEmpty(String name);
-
-  /// No description provided for @journeyBook.
-  ///
-  /// In en, this message translates to:
-  /// **'Finds · {count} of {total}'**
-  String journeyBook(int count, int total);
-
-  /// No description provided for @journeyUnknown.
-  ///
-  /// In en, this message translates to:
-  /// **'Not found yet'**
-  String get journeyUnknown;
-
-  /// No description provided for @journeyEnergy.
-  ///
-  /// In en, this message translates to:
-  /// **'Meals for the road · {count} of {max}'**
-  String journeyEnergy(int count, int max);
-
-  /// No description provided for @journeyEnergyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'A well-fed {name} goes further and finds rarer things.'**
-  String journeyEnergyHint(String name);
-
-  /// No description provided for @tale0.
-  ///
-  /// In en, this message translates to:
-  /// **'I followed a line of ants all the way to their hill. They carry things ten times their size and never complain.'**
-  String get tale0;
-
-  /// No description provided for @tale1.
-  ///
-  /// In en, this message translates to:
-  /// **'I sat by the pond until a frog trusted me enough to sit too. Neither of us said a word. It was perfect.'**
-  String get tale1;
-
-  /// No description provided for @tale2.
-  ///
-  /// In en, this message translates to:
-  /// **'The wind turned me around and I was lost for a while. Then I saw our hill and everything was fine again.'**
-  String get tale2;
-
-  /// No description provided for @tale3.
-  ///
-  /// In en, this message translates to:
-  /// **'I met a snail going the same way. We raced. I won\'t say who won.'**
-  String get tale3;
-
-  /// No description provided for @tale4.
-  ///
-  /// In en, this message translates to:
-  /// **'It rained, so I waited under a big leaf and listened. Rain sounds different on every leaf.'**
-  String get tale4;
-
-  /// No description provided for @tale5.
-  ///
-  /// In en, this message translates to:
-  /// **'I climbed the highest rock I could find. From up there a whole day looks small and doable.'**
-  String get tale5;
-
-  /// No description provided for @tale6.
-  ///
-  /// In en, this message translates to:
-  /// **'A bird taught me three notes of its song. I practised the whole way home.'**
-  String get tale6;
-
-  /// No description provided for @tale7.
-  ///
-  /// In en, this message translates to:
-  /// **'I found a place where the grass is so soft I nearly fell asleep. I am keeping it to show you one day.'**
-  String get tale7;
-
-  /// No description provided for @tale8.
-  ///
-  /// In en, this message translates to:
-  /// **'I helped a beetle back onto its feet. It walked off without a thank-you, which is fine.'**
-  String get tale8;
-
-  /// No description provided for @tale9.
-  ///
-  /// In en, this message translates to:
-  /// **'I watched the clouds, and one looked exactly like you finishing your list.'**
-  String get tale9;
-
-  /// No description provided for @tale10.
-  ///
-  /// In en, this message translates to:
-  /// **'I crossed the stream on stepping stones. The third one wobbled. I went anyway.'**
-  String get tale10;
-
-  /// No description provided for @tale11.
-  ///
-  /// In en, this message translates to:
-  /// **'I walked until the light turned golden, and then all I wanted was to come home and tell you.'**
-  String get tale11;
-
-  /// No description provided for @find0.
-  ///
-  /// In en, this message translates to:
-  /// **'A smooth river pebble'**
-  String get find0;
-
-  /// No description provided for @find1.
-  ///
-  /// In en, this message translates to:
-  /// **'A feather'**
-  String get find1;
-
-  /// No description provided for @find2.
-  ///
-  /// In en, this message translates to:
-  /// **'An acorn'**
-  String get find2;
-
-  /// No description provided for @find3.
-  ///
-  /// In en, this message translates to:
-  /// **'A four-leaf clover'**
-  String get find3;
-
-  /// No description provided for @find4.
-  ///
-  /// In en, this message translates to:
-  /// **'A seashell'**
-  String get find4;
-
-  /// No description provided for @find5.
-  ///
-  /// In en, this message translates to:
-  /// **'A pine cone'**
-  String get find5;
-
-  /// No description provided for @find6.
-  ///
-  /// In en, this message translates to:
-  /// **'A red button'**
-  String get find6;
-
-  /// No description provided for @find7.
-  ///
-  /// In en, this message translates to:
-  /// **'A dried flower'**
-  String get find7;
-
-  /// No description provided for @find8.
-  ///
-  /// In en, this message translates to:
-  /// **'A tiny lantern'**
-  String get find8;
-
-  /// No description provided for @find9.
-  ///
-  /// In en, this message translates to:
-  /// **'A map with one corner missing'**
-  String get find9;
-
-  /// No description provided for @find10.
-  ///
-  /// In en, this message translates to:
-  /// **'A star-shaped stone'**
-  String get find10;
-
-  /// No description provided for @find11.
-  ///
-  /// In en, this message translates to:
-  /// **'A jar of morning mist'**
-  String get find11;
-
-  /// No description provided for @find12.
-  ///
-  /// In en, this message translates to:
-  /// **'A silver bell'**
-  String get find12;
-
-  /// No description provided for @find13.
-  ///
-  /// In en, this message translates to:
-  /// **'A leaf turned to stone'**
-  String get find13;
-
-  /// No description provided for @find14.
-  ///
-  /// In en, this message translates to:
-  /// **'A compass that points home'**
-  String get find14;
-
-  /// No description provided for @find15.
-  ///
-  /// In en, this message translates to:
-  /// **'A marble with a galaxy inside'**
-  String get find15;
-
-  /// No description provided for @ask0.
-  ///
-  /// In en, this message translates to:
-  /// **'When you find a path you don\'t know, do you follow it or stop and look first?'**
-  String get ask0;
-
-  /// No description provided for @ask0a.
-  ///
-  /// In en, this message translates to:
-  /// **'Follow it'**
-  String get ask0a;
-
-  /// No description provided for @ask0b.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop and look'**
-  String get ask0b;
-
-  /// No description provided for @ask1.
-  ///
-  /// In en, this message translates to:
-  /// **'What makes a good day better: a silly game, or doing something kind for someone?'**
-  String get ask1;
-
-  /// No description provided for @ask1a.
-  ///
-  /// In en, this message translates to:
-  /// **'A silly game'**
-  String get ask1a;
-
-  /// No description provided for @ask1b.
-  ///
-  /// In en, this message translates to:
-  /// **'Something kind'**
-  String get ask1b;
-
-  /// No description provided for @ask2.
-  ///
-  /// In en, this message translates to:
-  /// **'When something feels a little scary, do you go anyway or wait until it feels right?'**
-  String get ask2;
-
-  /// No description provided for @ask2a.
-  ///
-  /// In en, this message translates to:
-  /// **'Go anyway'**
-  String get ask2a;
-
-  /// No description provided for @ask2b.
-  ///
-  /// In en, this message translates to:
-  /// **'Wait a little'**
-  String get ask2b;
-
-  /// No description provided for @ask3.
-  ///
-  /// In en, this message translates to:
-  /// **'With one free hour, would you learn something new or just play?'**
-  String get ask3;
-
-  /// No description provided for @ask3a.
-  ///
-  /// In en, this message translates to:
-  /// **'Learn something'**
-  String get ask3a;
-
-  /// No description provided for @ask3b.
-  ///
-  /// In en, this message translates to:
-  /// **'Just play'**
-  String get ask3b;
-
-  /// No description provided for @ask4.
-  ///
-  /// In en, this message translates to:
-  /// **'A friend is having a bad day. Do you stay close, or go and fix what is wrong?'**
-  String get ask4;
-
-  /// No description provided for @ask4a.
-  ///
-  /// In en, this message translates to:
-  /// **'Stay close'**
-  String get ask4a;
-
-  /// No description provided for @ask4b.
-  ///
-  /// In en, this message translates to:
-  /// **'Go and fix it'**
-  String get ask4b;
-
-  /// No description provided for @ask5.
-  ///
-  /// In en, this message translates to:
-  /// **'How do you like your evenings: quiet, or full of fun?'**
-  String get ask5;
-
-  /// No description provided for @ask5a.
-  ///
-  /// In en, this message translates to:
-  /// **'Quiet'**
-  String get ask5a;
-
-  /// No description provided for @ask5b.
-  ///
-  /// In en, this message translates to:
-  /// **'Full of fun'**
-  String get ask5b;
+  String get stageGrown;
 
   /// No description provided for @guardOffTitle.
   ///
@@ -3855,13 +3579,13 @@ abstract class AppLocalizations {
   /// The celebration shown when something is earned for the companion
   ///
   /// In en, this message translates to:
-  /// **'Treats are {name}’s food. Well fed, it sets off on trips and grows.'**
+  /// **'Treats are {name}’s food. Give one whenever you like.'**
   String rewardTreatsUse(String name);
 
   /// The celebration shown when something is earned for the companion
   ///
   /// In en, this message translates to:
-  /// **'Every trip makes {name} a little bigger.'**
+  /// **'Every mission you finish makes {name} a little bigger.'**
   String rewardGrewUse(String name);
 
   /// The celebration shown when something is earned for the companion
@@ -3923,12 +3647,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get liveTick;
-
-  /// No description provided for @journeyWidgetAway.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} is out on a trip'**
-  String journeyWidgetAway(String name);
 
   /// No description provided for @alarmKitTitle.
   ///
@@ -4494,84 +4212,6 @@ abstract class AppLocalizations {
   /// **'Igloo'**
   String get homeIgloo;
 
-  /// Trip stories told in the first person by the companion, one each for: pebble, cat, bunny, bear, chick, puppy, fox, penguin, axolotl, cloud, ghost, water drop. Entries are separated by "|": keep their number and order, and use no other "|".
-  ///
-  /// In en, this message translates to:
-  /// **'I sat still beside a rock for an hour. A sparrow landed on the wrong one of us.|I found a warm wall and had to lie down on it. It took most of the trip. Worth it.|I ran across the whole field with my ears flying. Then I ran back, because it was that good.|I shook hands with a beehive. They were polite about it. I keep my distance now.|I jumped off a step and flapped. It was a short flight, but it was a flight.|I carried a stick home the whole way. At the gate it did not fit through. We are still talking about it.|I followed some tracks very quietly for a long time. They were mine.|I slid down the hill on my belly. At the bottom I walked up again, very seriously.|I said hello to a fish, and it said something back. I think it was about the weather.|I floated over a picnic and gave them some shade. Somebody said thank you to the tree.|I tried to scare a pumpkin. It did not move at all. Very brave, that pumpkin.|I hung from a leaf to see the world upside down. It is the same, only the ducks look surprised.'**
-  String get talesByKind;
-
-  /// Trip stories told by the companion: two when small, two when big, two when fully grown. Entries are separated by "|": keep their number and order, and use no other "|".
-  ///
-  /// In en, this message translates to:
-  /// **'I went past the mill today, all by myself. The path goes on after it. I had always wondered.|I can reach the lowest branch now. There was nothing on it. I checked twice.|An old boat lay in the reeds, so I climbed in and played captain. A duck came aboard, then four more. We agreed on a course, and nobody rowed. When the sun got low I said we had arrived, and everyone got off quite satisfied.|I met a mole who was digging to the sea. It is a long way, I told him. He said he only digs until lunch, every day. I helped for a while and we got as far as a turnip. He was pleased. He had not planned for a turnip.|I went back to the pond from my first trips. I remembered it as enormous. It is quite small, and the frog is a grandfather now. He did not know me at first. Then he moved over a little, as he used to, and I sat down.|A very small hedgehog asked me the way to the edge of the forest. I knew it, so we walked there together, at his speed. It took all afternoon. He explained many things to me. About half of them were true.'**
-  String get talesByStage;
-
-  /// Small things that happened to the companion at home, told once. Entries are separated by "|": keep their number and order, and use no other "|".
-  ///
-  /// In en, this message translates to:
-  /// **'I knitted a scarf. One end is twice as wide as the other. I think it is magnificent.|I waved at someone in a field for a long while. It was a scarecrow. Let us keep that between us.|I made up a joke. Why did the snail carry a suitcase? It was moving house. No snail has laughed yet.|I made a cup out of clay. It is crooked and leaks on the left, so I drink from the right. It works perfectly.|I practised greeting the owl all day. When she came I said “enjoy your meal”. She was not eating.|I said good morning to a bush every day for a week, and watered it too. It was a hedgehog. He was very patient.'**
-  String get situationTales;
-
-  /// How it comes back later to each of the things in situationTales. Entries are separated by "|": keep their number and order, and use no other "|".
-  ///
-  /// In en, this message translates to:
-  /// **'I wore my scarf on the way. The wide end is for wind.|I passed the scarecrow again. This time I only nodded.|I told my suitcase joke to another snail. He is still thinking about it.|I took my crooked cup along. It now leaks on the right as well. I drink fast.|I met the owl. I said good evening, quite correctly. Then I walked into a door.|The hedgehog said good morning first today. I had the watering can with me. Habit.'**
-  String get situationRecalls;
-
-  /// Button that opens a short anecdote of the companion
-  ///
-  /// In en, this message translates to:
-  /// **'Something small happened at home'**
-  String get situationOpen;
-
-  /// Closes the anecdote
-  ///
-  /// In en, this message translates to:
-  /// **'Thanks for telling me'**
-  String get situationClose;
-
-  /// What the companion can do as a baby, when small, big and fully grown. Entries are separated by "|": keep their number and order, and use no other "|".
-  ///
-  /// In en, this message translates to:
-  /// **'Tells you about its trips|Now and then finds far-away things without a meal|Tells longer stories|May bring home two things'**
-  String get journeyAbilities;
-
-  /// The next ability, with the name of the stage that brings it
-  ///
-  /// In en, this message translates to:
-  /// **'Next ({stage}): {ability}'**
-  String journeyNextAbility(String stage, String ability);
-
-  /// Things the companion likes or not, used in a list in the middle of a line: 6 foods, 6 places, 6 kinds of weather. Entries are separated by "|": keep their number and order, and use no other "|".
-  ///
-  /// In en, this message translates to:
-  /// **'berries|warm bread|noodle soup|honey|pickles|carrots|quiet ponds|high hills|old libraries|busy markets|deep forests|the seaside|light rain|fresh snow|morning fog|strong wind|warm sun|thunder'**
-  String get tasteNames;
-
-  /// Heading
-  ///
-  /// In en, this message translates to:
-  /// **'Likes and dislikes'**
-  String get tasteTitle;
-
-  /// No description provided for @tasteLikes.
-  ///
-  /// In en, this message translates to:
-  /// **'Likes: {things}'**
-  String tasteLikes(String things);
-
-  /// No description provided for @tasteDislikes.
-  ///
-  /// In en, this message translates to:
-  /// **'Not so keen on: {things}'**
-  String tasteDislikes(String things);
-
-  /// While some tastes are not known yet
-  ///
-  /// In en, this message translates to:
-  /// **'You get to know {name} trip by trip.'**
-  String tasteMore(String name);
-
   /// Heading over two switches in the companion’s room
   ///
   /// In en, this message translates to:
@@ -4847,12 +4487,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wardrobe'**
   String get petTabCloset;
-
-  /// Hint over the companion in its room
-  ///
-  /// In en, this message translates to:
-  /// **'More about {name}'**
-  String petAbout(String name);
 
   /// The story of the garden that grows around the companion, one chapter at a time
   ///
@@ -5501,6 +5135,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What I can write down'**
   String get chatSigns;
+
+  /// No description provided for @quickGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to write a line'**
+  String get quickGuideTitle;
+
+  /// No description provided for @quickGuideSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'What it was and how much. Several at once work too.'**
+  String get quickGuideSpend;
+
+  /// No description provided for @quickGuideSpendMany.
+  ///
+  /// In en, this message translates to:
+  /// **'lunch 12, taxi 8'**
+  String get quickGuideSpendMany;
+
+  /// No description provided for @quickGuideTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'What to do. Add a day and a time and you are reminded.'**
+  String get quickGuideTodo;
+
+  /// No description provided for @quickGuideTodoWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'gym every Monday 7am'**
+  String get quickGuideTodoWeekly;
+
+  /// No description provided for @quickGuideNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'From the notifications'**
+  String get quickGuideNotice;
+
+  /// No description provided for @quickGuideNoticeOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull down the notifications and find “{name}”.'**
+  String quickGuideNoticeOpen(String name);
+
+  /// No description provided for @quickGuideIsland.
+  ///
+  /// In en, this message translates to:
+  /// **'From the Dynamic Island'**
+  String get quickGuideIsland;
+
+  /// No description provided for @quickGuideIslandOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold the Dynamic Island, or look at the Lock Screen.'**
+  String get quickGuideIslandOpen;
+
+  /// No description provided for @quickGuideTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap “{action}”.'**
+  String quickGuideTap(String action);
+
+  /// No description provided for @quickGuideSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Type one line and send it. You are told at once whether it was added.'**
+  String get quickGuideSend;
+
+  /// No description provided for @islandGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap {action}, then type “{example}”'**
+  String islandGuide(String action, String example);
+
+  /// No description provided for @calendarAddEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Day to remember'**
+  String get calendarAddEvent;
 }
 
 class _AppLocalizationsDelegate

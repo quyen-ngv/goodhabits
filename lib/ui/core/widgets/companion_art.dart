@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import '../../../domain/models/journey.dart';
 import '../../../domain/models/pet.dart';
 import '../../../domain/models/plant.dart';
 import 'companion_species.dart';

@@ -47,7 +47,7 @@ class BlockedAppsScreen extends StatelessWidget {
               if (viewModel.hasChosen) ...[
                 MissionTile(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  onOpen: () => context.push(Routes.cutback),
+                  onOpen: () => context.push(Routes.pet),
                 ),
                 BreakSection(viewModel: viewModel),
                 if (viewModel.isMuting case final isMuting?) ...[

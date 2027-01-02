@@ -3,5 +3,5 @@
 "NSCameraUsageDescription" = "Fotografe documentos e recibos e leia o código que desliga um alarme.";
 "NSMotionUsageDescription" = "Conta as sacudidas ou os passos para desligar um alarme.";
 "NSPhotoLibraryUsageDescription" = "Escolha fotos para guardar na sua carteira.";
-"NSMicrophoneUsageDescription" = "Fale suas tarefas e mensagens em vez de digitar.";
+"NSMicrophoneUsageDescription" = "Fale suas tarefas e gastos em vez de digitar.";
 "NSSpeechRecognitionUsageDescription" = "Transforma o que você diz em texto.";

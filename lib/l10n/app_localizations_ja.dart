@@ -976,7 +976,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsScene => '景色';
 
   @override
-  String get sceneAuto => '自動';
+  String get sceneAuto => '相棒に合わせる';
 
   @override
   String get sceneHills => '緑の丘';
@@ -992,6 +992,83 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sceneCity => '街';
+
+  @override
+  String get sceneLavender => 'ラベンダー畑';
+
+  @override
+  String get sceneCanal => '運河の街';
+
+  @override
+  String get sceneLighthouse => '灯台の海岸';
+
+  @override
+  String get sceneCanyon => '赤い峡谷';
+
+  @override
+  String get sceneAutumn => '秋の森';
+
+  @override
+  String get sceneFuji => '富士山';
+
+  @override
+  String get sceneTorii => '鳥居';
+
+  @override
+  String get sceneHanok => '韓屋村';
+
+  @override
+  String get sceneJeju => '済州島';
+
+  @override
+  String get lockTitle => 'ロック画面';
+
+  @override
+  String get lockShow => 'ロック画面に表示';
+
+  @override
+  String get lockShowHint =>
+      '今のロック画面の画像と入れ替わり、スマホを見た人は誰でも読めます。オフにすると、ホーム画面の画像が使われます。';
+
+  @override
+  String get lockApps => 'ブロック中';
+
+  @override
+  String lockAppsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のアプリをブロック中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockNothing => 'やることはもうありません';
+
+  @override
+  String get lockFailed => 'この端末では画像を変更できませんでした。';
+
+  @override
+  String get lockIosIntro => 'iPhoneでは「ショートカット」アプリだけが画像を変えられます。設定は一度だけです。';
+
+  @override
+  String get lockIosTime =>
+      '「ショートカット」で「オートメーション」、「+」、「時刻」の順にタップし、5:00、毎日、すぐに実行を選びます。';
+
+  @override
+  String lockIosAction(String action) {
+    return 'Sociusのアクション「$action」を追加します。';
+  }
+
+  @override
+  String get lockIosSet => '続けて壁紙を設定するアクションを追加し、ロック画面を選んでプレビューをオフにします。';
+
+  @override
+  String get lockIosRepeat => '11:00、17:00、21:00も同じように設定すると、景色が時間に合わせて変わります。';
+
+  @override
+  String get lockIosOpen => 'ショートカットを開く';
 
   @override
   String walletCardKeeper(String name) {
@@ -1945,257 +2022,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get widgetQuickVoice => '話す';
 
   @override
-  String journeyTitle(String name) {
-    return '$nameのおでかけ';
-  }
+  String get stageBaby => '赤ちゃん';
 
   @override
-  String journeyHomeHint(String name) {
-    return '今日のリストを終えるか、植物に花を咲かせると、$nameがおでかけするよ。';
-  }
+  String get stageSmall => 'ちびっこ';
 
   @override
-  String journeyDoneToday(String name) {
-    return '$nameは今日もうおでかけしたよ。また明日ね。';
-  }
+  String get stageBig => 'おにいさん';
 
   @override
-  String journeyAway(String name, String time) {
-    return '$nameはおでかけ中。$timeにお話を持って帰るよ';
-  }
-
-  @override
-  String journeyBack(String name) {
-    return '$nameがお話を持って帰ってきたよ';
-  }
-
-  @override
-  String get journeyHear => 'お話を聞く';
-
-  @override
-  String journeyFound(String name, String thing) {
-    return '$nameのおみやげ: $thing';
-  }
-
-  @override
-  String get journeyJustListen => '聞くだけ';
-
-  @override
-  String get journeyStageBaby => '赤ちゃん';
-
-  @override
-  String get journeyStageSmall => 'ちびっこ';
-
-  @override
-  String get journeyStageBig => 'おにいさん';
-
-  @override
-  String get journeyStageGrown => 'おとな';
-
-  @override
-  String journeyGrow(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'あと$count回おでかけすると$nameが大きくなるよ',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String journeyGrownUp(String name) {
-    return '$nameはすっかりおとなになったよ';
-  }
-
-  @override
-  String journeyTrips(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'おでかけ$count回',
-      zero: 'まだおでかけしていないよ',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get traitCurious => '知りたがり';
-
-  @override
-  String get traitCalm => 'おだやか';
-
-  @override
-  String get traitPlayful => 'あそび好き';
-
-  @override
-  String get traitCaring => 'やさしい';
-
-  @override
-  String get traitBrave => 'ゆうかん';
-
-  @override
-  String get journeyCharacter => 'せいかく';
-
-  @override
-  String journeyCharacterEmpty(String name) {
-    return '$nameの質問に答えると、せいかくが育っていくよ。';
-  }
-
-  @override
-  String journeyBook(int count, int total) {
-    return '見つけたもの · $count/$total';
-  }
-
-  @override
-  String get journeyUnknown => 'まだ見つけていないよ';
-
-  @override
-  String journeyEnergy(int count, int max) {
-    return 'おべんとう · $count/$max';
-  }
-
-  @override
-  String journeyEnergyHint(String name) {
-    return 'おなかいっぱいの$nameは、もっと遠くまで行って、めずらしいものを見つけるよ。';
-  }
-
-  @override
-  String get tale0 => 'アリの行列を巣までついて行ったよ。自分の10倍もある荷物を運んでるのに、文句ひとつ言わないんだ。';
-
-  @override
-  String get tale1 => '池のそばに座ってたら、カエルが安心して隣に来たよ。どっちもひと言もしゃべらなかった。最高だった。';
-
-  @override
-  String get tale2 => '風にくるっと回されて、ちょっと迷子になったんだ。でも、ぼくらの丘が見えたら、もう大丈夫だった。';
-
-  @override
-  String get tale3 => '同じ方へ行くカタツムリに会って、かけっこしたよ。どっちが勝ったかは、ないしょ。';
-
-  @override
-  String get tale4 => '雨だから、大きな葉っぱの下で耳をすませて待ったよ。雨の音は、葉っぱごとに違うんだ。';
-
-  @override
-  String get tale5 => 'いちばん高い岩に登ったよ。上から見ると、一日ぜんぶが小さくて、なんとかなりそうに見えるんだ。';
-
-  @override
-  String get tale6 => '鳥さんが歌を3音だけ教えてくれたよ。帰り道ずっと練習したんだ。';
-
-  @override
-  String get tale7 => 'ふかふかの草の場所を見つけて、寝ちゃいそうになった。いつかきみに見せるために、とっておくね。';
-
-  @override
-  String get tale8 => 'ひっくり返ったコガネムシを起こしてあげたよ。お礼もなしに行っちゃったけど、いいんだ。';
-
-  @override
-  String get tale9 => '雲を見てたら、リストを終えたときのきみにそっくりなのがあったよ。';
-
-  @override
-  String get tale10 => '飛び石で小川を渡ったよ。3つ目はぐらぐらした。それでも進んだんだ。';
-
-  @override
-  String get tale11 => '光が金色になるまで歩いたら、おうちに帰ってきみに話したくてたまらなくなった。';
-
-  @override
-  String get find0 => 'すべすべの川の石';
-
-  @override
-  String get find1 => '羽根';
-
-  @override
-  String get find2 => 'どんぐり';
-
-  @override
-  String get find3 => '四つ葉のクローバー';
-
-  @override
-  String get find4 => '貝がら';
-
-  @override
-  String get find5 => 'まつぼっくり';
-
-  @override
-  String get find6 => '赤いボタン';
-
-  @override
-  String get find7 => 'おし花';
-
-  @override
-  String get find8 => 'ちいさなランタン';
-
-  @override
-  String get find9 => '角がひとつ欠けた地図';
-
-  @override
-  String get find10 => '星の形の石';
-
-  @override
-  String get find11 => '朝もやのびん詰め';
-
-  @override
-  String get find12 => '銀のすず';
-
-  @override
-  String get find13 => '石になった葉っぱ';
-
-  @override
-  String get find14 => 'おうちを指すコンパス';
-
-  @override
-  String get find15 => '銀河が入ったビー玉';
-
-  @override
-  String get ask0 => '知らない道を見つけたら、進んでみる？ それとも、まず立ち止まって見る？';
-
-  @override
-  String get ask0a => '進んでみる';
-
-  @override
-  String get ask0b => 'まず見る';
-
-  @override
-  String get ask1 => 'いい日がもっと良くなるのは、どっち？ おかしな遊び？ それとも誰かに親切にすること？';
-
-  @override
-  String get ask1a => 'おかしな遊び';
-
-  @override
-  String get ask1b => '親切なこと';
-
-  @override
-  String get ask2 => 'ちょっとこわいときは、それでもやる？ それとも、大丈夫と思えるまで待つ？';
-
-  @override
-  String get ask2a => 'それでもやる';
-
-  @override
-  String get ask2b => '少し待つ';
-
-  @override
-  String get ask3 => '1時間ひまだったら、新しいことを学ぶ？ それとも遊ぶだけ？';
-
-  @override
-  String get ask3a => '学ぶ';
-
-  @override
-  String get ask3b => '遊ぶだけ';
-
-  @override
-  String get ask4 => '友だちが落ち込んでいたら、そばにいる？ それとも原因をなんとかしに行く？';
-
-  @override
-  String get ask4a => 'そばにいる';
-
-  @override
-  String get ask4b => 'なんとかする';
-
-  @override
-  String get ask5 => '夜はどんなふうに過ごしたい？ 静かに？ それとも、わいわい？';
-
-  @override
-  String get ask5a => '静かに';
-
-  @override
-  String get ask5b => 'わいわい';
+  String get stageGrown => 'おとな';
 
   @override
   String get guardOffTitle => 'アプリの一時停止が止まっています';
@@ -2267,12 +2103,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String rewardTreatsUse(String name) {
-    return 'おやつは$nameのごはんです。おなかがいっぱいになると旅に出て、大きくなります。';
+    return 'おやつは$nameのごはんです。好きなときにあげてください。';
   }
 
   @override
   String rewardGrewUse(String name) {
-    return '旅をするたびに$nameは少しずつ大きくなります。';
+    return 'ミッションを達成するたびに$nameは少しずつ大きくなります。';
   }
 
   @override
@@ -2311,11 +2147,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get liveTick => '完了';
-
-  @override
-  String journeyWidgetAway(String name) {
-    return '$nameは探検中';
-  }
 
   @override
   String get alarmKitTitle => '起きる時間です';
@@ -2761,59 +2592,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeIgloo => 'かまくら';
 
   @override
-  String get talesByKind =>
-      '岩のとなりで一時間じっとしてたんだ。すずめは、岩じゃないほうにとまったよ。|あったかい塀を見つけて、寝そべらずにはいられなかった。おでかけのほとんどがそれ。でも大満足。|耳をぱたぱたさせて野原を走りぬけたよ。楽しすぎて、また走って戻ったんだ。|ハチの巣と握手したよ。みんな礼儀正しかった。今は少し離れて歩いてる。|段の上からジャンプして羽ばたいたよ。短かったけど、ちゃんと飛んだんだ。|棒を一本、ずっと持って帰ってきたの。門で引っかかって通らない。まだ棒と相談中。|足あとをそーっと長いあいだ追いかけたよ。自分のだった。|おなかで丘をすべりおりたんだ。下に着いたら、すごくまじめな顔で歩いて登った。|お魚にこんにちはって言ったら、何か返事してくれた。たぶん天気の話。|ピクニックの上をふわふわ浮いて、日かげを作ったよ。だれかが木にお礼を言ってた。|かぼちゃをおどかそうとしたんだ。ぴくりとも動かない。勇気のあるかぼちゃだよ。|葉っぱにぶら下がって、さかさまの世界を見たよ。いつもと同じ。アヒルがびっくり顔なだけ。';
-
-  @override
-  String get talesByStage =>
-      '今日、ひとりで水車小屋の先まで行ったよ。道はまだ続いてた。ずっと気になってたんだ。|いちばん下の枝に手が届くようになったよ。何ものってなかった。二回たしかめた。|アシの中に古い舟があったから、乗りこんで船長ごっこ。アヒルが一羽乗って、あと四羽も来た。行き先はみんなで決めて、だれもこがなかった。日がかたむいたころ「到着」って言ったら、みんな満足そうに降りていったよ。|海まで穴を掘ってるモグラに会ったんだ。すごく遠いよって言ったら、毎日お昼までしか掘らないんだって。しばらく手伝ったら、カブに行き当たった。モグラさんは大喜び。カブは予定になかったんだって。|はじめのころのおでかけで行った池に、また行ったよ。とっても大きかった気がしたのに、けっこう小さかった。カエルはもうおじいちゃん。最初は気づかなかったけど、昔みたいに少し寄ってくれたから、となりに座ったんだ。|ちっちゃなハリネズミに、森のはしへの道を聞かれたよ。知ってたから、その子の速さで一緒に歩いた。午後いっぱいかかった。いろいろ教えてくれたよ。半分くらいは本当だった。';
-
-  @override
-  String get situationTales =>
-      'マフラーを編んだよ。片方のはしが、もう片方の倍の幅なの。りっぱだと思う。|野原にいるだれかに、ずっと手をふってたんだ。かかしだった。ここだけの話にしてね。|ジョークを考えたよ。カタツムリがスーツケースを持ってたのはなぜ？お引っ越しだから。まだどのカタツムリも笑ってない。|ねんどでコップを作ったよ。ゆがんでて左からもれるから、右から飲むの。完ぺきに使えるよ。|一日じゅうフクロウさんへのあいさつを練習したんだ。いざ来たら「めしあがれ」って言っちゃった。何も食べてないのに。|一週間まいにち、茂みにおはようって言って、お水もあげてた。ハリネズミだったよ。がまん強い子だ。';
-
-  @override
-  String get situationRecalls =>
-      'おでかけに手編みのマフラーをしていったよ。太いほうは風よけ。|またかかしの前を通ったよ。今度は会釈だけ。|ほかのカタツムリにスーツケースのジョークを話したよ。まだ考え中みたい。|ゆがんだコップを持っていったよ。今は右からももれる。急いで飲むね。|フクロウさんに会って、ちゃんと「こんばんは」って言えたよ。そのあとドアにぶつかった。|今日はハリネズミが先におはようって言ってくれた。じょうろを持ってたんだ。くせでね。';
-
-  @override
-  String get situationOpen => 'おうちでちょっとしたことがあったよ';
-
-  @override
-  String get situationClose => '話してくれてありがとう';
-
-  @override
-  String get journeyAbilities =>
-      'おでかけの話をしてくれる|ときどき、おべんとうなしでも遠くのものを見つける|もっと長いお話をしてくれる|二つ持って帰ることもある';
-
-  @override
-  String journeyNextAbility(String stage, String ability) {
-    return '次は（$stage）：$ability';
-  }
-
-  @override
-  String get tasteNames =>
-      '木の実|焼きたてのパン|あったかい麺|はちみつ|おつけもの|にんじん|静かな池|高い丘|古い図書館|にぎやかな市場|深い森|海辺|小雨|新雪|朝もや|強い風|ぽかぽかお日さま|かみなり';
-
-  @override
-  String get tasteTitle => 'すき・にがて';
-
-  @override
-  String tasteLikes(String things) {
-    return 'すき：$things';
-  }
-
-  @override
-  String tasteDislikes(String things) {
-    return 'ちょっとにがて：$things';
-  }
-
-  @override
-  String tasteMore(String name) {
-    return 'おでかけのたびに、$nameのことがわかってくるよ。';
-  }
-
-  @override
   String get petSectionRoom => 'おへや';
 
   @override
@@ -2972,11 +2750,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get petTabCloset => 'きせかえ';
-
-  @override
-  String petAbout(String name) {
-    return '$nameについてもっと見る';
-  }
 
   @override
   String get storyNew => '庭に新しい仲間';
@@ -3406,4 +3179,49 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get chatSigns => 'メモできること';
+
+  @override
+  String get quickGuideTitle => '書き方';
+
+  @override
+  String get quickGuideSpend => '何に、いくら使ったか。まとめて書いてもOK。';
+
+  @override
+  String get quickGuideSpendMany => '昼食 900円、タクシー 1500円';
+
+  @override
+  String get quickGuideTodo => 'やることを書きます。日と時間を入れるとお知らせします。';
+
+  @override
+  String get quickGuideTodoWeekly => '毎週月曜7時 ジム';
+
+  @override
+  String get quickGuideNotice => '通知から書く';
+
+  @override
+  String quickGuideNoticeOpen(String name) {
+    return '通知を下ろして「$name」を探します。';
+  }
+
+  @override
+  String get quickGuideIsland => 'Dynamic Islandから書く';
+
+  @override
+  String get quickGuideIslandOpen => 'Dynamic Islandを長押しするか、ロック画面を見ます。';
+
+  @override
+  String quickGuideTap(String action) {
+    return '「$action」をタップします。';
+  }
+
+  @override
+  String get quickGuideSend => '1行書いて送信。追加できたかすぐにわかります。';
+
+  @override
+  String islandGuide(String action, String example) {
+    return '$actionをタップして「$example」';
+  }
+
+  @override
+  String get calendarAddEvent => '覚えておきたい日';
 }

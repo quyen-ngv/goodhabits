@@ -9,8 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../fakes/fake_services.dart';
 
 void main() {
-  testWidgets('typing shows the amount as understood and lets the category '
-      'be changed', (tester) async {
+  testWidgets('the plus beside today opens the sheet, and what is noted '
+      'there is listed', (tester) async {
     final expenses = InMemoryExpenseRepository();
     final viewModel = SpendingViewModel(
       expenseRepository: expenses,
@@ -27,27 +27,23 @@ void main() {
     );
     await tester.pump();
 
-    await tester.enterText(find.byType(TextField), 'cà phê 300k');
+    // Nothing to type in on the page itself, and a way in on an empty month.
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('spending-add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'cà phê 300k');
     await tester.pump();
-
-    // No currency chosen: Vietnamese counts in đồng.
-    expect(find.text('300.000 đ'), findsOneWidget);
-    expect(
-      tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Ăn uống'))
-          .selected,
-      isTrue,
-    );
-
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Giải trí'));
-    await tester.pump();
-    await tester.tap(find.byTooltip('Ghi chi tiêu'));
+    await tester.ensureVisible(find.byType(FilledButton));
+    await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
 
     final saved = viewModel.expenses.single;
     expect(saved.amount, 300000);
     expect(saved.note, 'cà phê');
-    expect(saved.category, ExpenseCategory.fun);
+    expect(saved.category, ExpenseCategory.food);
+    expect(find.text('cà phê'), findsOneWidget);
+    // No currency chosen: Vietnamese counts in đồng.
+    expect(find.text('300.000 đ'), findsWidgets);
   });
 
   test('spending noted while another month is on show brings its own month '

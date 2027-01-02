@@ -20,8 +20,10 @@ from PIL import Image
 from scipy import ndimage as nd
 from scipy.interpolate import PchipInterpolator
 
+from scene_lands import HOMES, PLACES, Lands
+
 W, H = 1440, 900
-KINDS = ["hills", "rice", "beach", "mountains", "city"]
+KINDS = ["hills", "rice", "beach", "mountains", "city", *PLACES, *HOMES]
 PHASES = ["morning", "day", "evening", "night"]
 
 
@@ -63,7 +65,7 @@ SKY = {
 }
 
 
-class Scene:
+class Scene(Lands):
     def __init__(self, kind, phase):
         self.kind, self.phase, self.look = kind, phase, SKY[phase]
         self.rng = np.random.default_rng(23)
@@ -72,6 +74,8 @@ class Scene:
         self.base = np.zeros((H, W, 3))
         self.angle = np.zeros((H, W))
         self.fine = np.zeros((H, W))
+        # Where edges stay clear under the brush.
+        self.sharp = np.zeros((H, W))
 
     # --- Tools -----------------------------------------------------------
 
@@ -112,6 +116,7 @@ class Scene:
         """Colour where [mask] is, on the whole picture or its part [at]."""
         m = mask[..., None]
         self.base[at] = self.base[at] * (1 - m) + color * m
+        self.sharp[at] = self.sharp[at] * (1 - mask)
         if angle is not None:
             self.angle[at] = np.where(mask > 0.5, angle, self.angle[at])
         if fine is not None:
@@ -179,9 +184,9 @@ class Scene:
             (0.72, 0.30, 0.13, 0.75),
             (1.00, 0.14, 0.13, 0.70),
         ):
-            self.cloud(cx, cy, size * 1.22, part, light, shade)
+            self.one_cloud(cx, cy, size * 1.22, part, light, shade)
 
-    def cloud(self, cx, cy, size, part, light, shade):
+    def one_cloud(self, cx, cy, size, part, light, shade):
         """A heap of soft puffs over a flat foot that melts away."""
         rng = self.rng
         puffs = []
@@ -475,6 +480,15 @@ class Scene:
             area = canvas[t:b, l:r]
             area += (color - area) * alpha
 
+    def draft(self):
+        """The layout without the brush, to look at quickly."""
+        self.spots = []
+        self.grain_low = self.noise(150, 110)
+        self.paint_sky()
+        self.rng = np.random.default_rng(KINDS.index(self.kind) * 10 + 3)
+        getattr(self, self.kind)()
+        return np.clip(self.base, 0, 1)
+
     def paint(self):
         self.spots = []
         self.grain_low = self.noise(150, 110)
@@ -497,6 +511,9 @@ class Scene:
         self.stroke_over(canvas, 36, 10, 7, everywhere * np.clip(gap * 6 + self.fine * 0.35 - 0.10, 0, 1), 0.28, 0.026, 0.85)
         gap = nd.gaussian_filter(np.abs(self.base - canvas).sum(2), 2.5)
         self.stroke_over(canvas, 17, 5, 4, everywhere * np.clip(gap * 6 + self.fine * 0.2 - 0.18, 0, 1), 0.25, 0.02, 0.9)
+        # Walls and roofs keep their lines, with the brush still to be felt.
+        keep = self.sharp[..., None]
+        canvas = canvas * (1 - keep) + nd.gaussian_filter(self.base, (0.7, 0.7, 0)) * keep
         for x, y, r, color in self.spots:
             s = int(r * 1.8) + 2
             t, l = max(0, int(y) - s), max(0, int(x) - s)

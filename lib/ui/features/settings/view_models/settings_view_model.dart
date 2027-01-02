@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../config/features.dart';
 import '../../../../data/repositories/settings_repository.dart';
 import '../../../../domain/models/alarm_mission.dart';
 import '../../../../domain/models/blocking.dart';
@@ -167,7 +168,7 @@ class SettingsViewModel extends ChangeNotifier {
   /// Whether the address of the chat server can be typed: only while
   /// developing. In a released app it would let anyone point the chat, and
   /// what is said in it, at a server of their choosing.
-  bool get showsAssistantServer => kDebugMode;
+  bool get showsAssistantServer => kDebugMode && Features.assistant;
 
   /// Where the chat is answered, or empty for answers from the device.
   String get assistantServerUrl => _settingsRepository.assistantServerUrl;

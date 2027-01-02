@@ -1,3 +1,4 @@
+import 'package:companion/config/features.dart';
 import 'package:companion/data/repositories/settings_repository.dart';
 import 'package:companion/domain/models/alarm_mission.dart';
 import 'package:companion/domain/models/blocking.dart';
@@ -9,6 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  // The parts a model answers are hidden for now; they still have to work.
+  setUp(() => Features.assistant = true);
+  tearDown(() => Features.assistant = false);
+
   late SharedPreferences preferences;
   late SettingsRepository repository;
   late SettingsViewModel settings;

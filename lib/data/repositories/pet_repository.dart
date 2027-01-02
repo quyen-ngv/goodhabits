@@ -5,7 +5,6 @@ import '../../domain/models/blocking.dart';
 import '../../domain/models/cutback.dart';
 import '../../domain/models/day.dart';
 import '../../domain/models/garden_story.dart';
-import '../../domain/models/journey.dart';
 import '../../domain/models/pet.dart';
 import '../../domain/models/plant.dart';
 import '../services/database_service.dart';
@@ -24,13 +23,11 @@ class PetRepository {
     required GardenRepository gardenRepository,
     required BlockerRepository blockerRepository,
     CutbackRepository? cutbackRepository,
-    GrowthStage Function()? stage,
   }) : _preferences = preferences,
        _databaseService = databaseService,
        _gardenRepository = gardenRepository,
        _blockerRepository = blockerRepository,
-       _cutbackRepository = cutbackRepository,
-       _stage = stage;
+       _cutbackRepository = cutbackRepository;
 
   static const _kindKey = 'pet_kind';
   static const _accessoryKey = 'pet_accessory';
@@ -60,9 +57,6 @@ class PetRepository {
   final BlockerRepository _blockerRepository;
   final CutbackRepository? _cutbackRepository;
 
-  /// How grown the companion is, for its look.
-  final GrowthStage Function()? _stage;
-
   /// The shape chosen for the companion, for those that only need that.
   static CompanionKind kindIn(SharedPreferences preferences) =>
       _byName(CompanionKind.values, preferences.getString(_kindKey)) ??
@@ -72,8 +66,13 @@ class PetRepository {
   PetLook get look => PetLook(
     kind: kindIn(_preferences),
     accessory: _byName(Accessory.values, _preferences.getString(_accessoryKey)),
-    stage: _stage?.call(),
+    stage: GrowthStage.of(_missionsCounted),
   );
+
+  /// Days whose mission was done, as far as they have been counted.
+  int get _missionsCounted =>
+      (_preferences.getInt(_missionsBeforeKey) ?? 0) +
+      {...?_preferences.getStringList(_missionDaysKey)}.length;
 
   /// Whether the user wants the scene decorated for the time of year.
   bool get showsSeasons => _preferences.getBool(_seasonsKey) ?? true;

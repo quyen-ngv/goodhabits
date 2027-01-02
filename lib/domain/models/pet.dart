@@ -1,10 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 import 'cutback.dart';
-import 'journey.dart';
 
-/// The shapes the companion can take. All of them are free to choose. New
-/// ones go at the end: [JourneyBook] numbers their stories by this order.
+/// The shapes the companion can take. All of them are free to choose.
 enum CompanionKind {
   pebble,
   cat,
@@ -196,6 +194,23 @@ class DayRecap {
   /// Whether there is nothing to tell about the day.
   bool get isEmpty =>
       done == 0 && walkedAway == 0 && opened == 0 && !bloomed && !wasQuiet;
+}
+
+/// How grown-up the companion is. It grows with the missions done, not with
+/// days in a row, so a few days off never shrink it.
+enum GrowthStage {
+  baby(0),
+  small(3),
+  big(10),
+  grown(25);
+
+  const GrowthStage(this.missions);
+
+  /// The missions it takes to get here.
+  final int missions;
+
+  static GrowthStage of(int missions) =>
+      values.lastWhere((stage) => missions >= stage.missions);
 }
 
 /// How the companion looks.

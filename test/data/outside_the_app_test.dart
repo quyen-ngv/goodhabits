@@ -150,7 +150,6 @@ void main() {
     late _Surfaces surfaces;
     final now = DateTime(2027, 1, 15, 10);
     var isLive = true;
-    String? journey;
 
     Future<SurfacePublisher> publisher() async {
       final garden = FakeGardenRepository(tasks: tasks);
@@ -174,7 +173,6 @@ void main() {
         companionName: () => 'Momo',
         picture: (_, _) async => Uint8List(0),
         showsLiveDay: () => isLive,
-        journeyLine: (_, _) => journey,
         clock: () => now,
       );
     }
@@ -188,7 +186,6 @@ void main() {
       tasks = InMemoryTaskRepository();
       surfaces = _Surfaces();
       isLive = true;
-      journey = null;
     });
 
     tearDown(() => databaseService.close());
@@ -217,15 +214,6 @@ void main() {
       await (await publisher()).publish();
 
       expect(surfaces.content!.toMap()['live'], isFalse);
-    });
-
-    test('a companion that is out says so on the widgets', () async {
-      await tasks.add(title: 'Water', kind: TaskKind.habit);
-      journey = 'Momo is out exploring';
-
-      await (await publisher()).publish();
-
-      expect(surfaces.content!.footer, 'Momo is out exploring');
     });
   });
 

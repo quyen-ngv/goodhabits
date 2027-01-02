@@ -1,48 +1,76 @@
+import 'pet.dart';
+
 /// The land the companion's little world shows.
 enum SceneKind {
   hills,
   rice,
   beach,
   mountains,
-  city;
+  city,
+  lavender,
+  canal,
+  lighthouse,
+  canyon,
+  autumn,
+  fuji,
+  torii,
+  hanok,
+  jeju,
 
-  /// The land that feels like home where the phone is used: by its region
-  /// ([countryCode], like `VN`) and, failing that, by [languageCode].
-  static SceneKind forRegion(String? countryCode, String languageCode) =>
-      switch (countryCode?.toUpperCase()) {
-        'VN' || 'LA' || 'KH' || 'MM' || 'CN' || 'TW' => rice,
-        'TH' ||
-        'ID' ||
-        'PH' ||
-        'MY' ||
-        'ES' ||
-        'PT' ||
-        'IT' ||
-        'GR' ||
-        'BR' ||
-        'MX' ||
-        'AU' ||
-        'NZ' => beach,
-        'DE' ||
-        'AT' ||
-        'CH' ||
-        'NO' ||
-        'SE' ||
-        'FI' ||
-        'CA' ||
-        'JP' ||
-        'KR' ||
-        'NP' => mountains,
-        'SG' || 'HK' || 'AE' || 'QA' => city,
-        'US' || 'GB' || 'IE' || 'FR' || 'NL' || 'BE' => hills,
-        _ => switch (languageCode.split(RegExp('[_-]')).first) {
-          'vi' => rice,
-          'es' => beach,
-          'de' => mountains,
-          _ => hills,
-        },
-      };
+  // Where each companion is at home; named like its [CompanionKind].
+  pebble,
+  cat,
+  bunny,
+  bear,
+  chick,
+  puppy,
+  fox,
+  penguin,
+  axolotl,
+  cloud,
+  ghost,
+  drop;
 
-  /// The kind saved as [name], or null when there is no such one.
+  /// The lands one can choose, whoever the companion is.
+  static const places = [
+    hills,
+    lavender,
+    canal,
+    lighthouse,
+    canyon,
+    autumn,
+    fuji,
+    torii,
+    hanok,
+    jeju,
+    mountains,
+    beach,
+    city,
+    rice,
+  ];
+
+  /// Where [companion] is at home.
+  static SceneKind homeOf(CompanionKind companion) => switch (companion) {
+    CompanionKind.pebble => pebble,
+    CompanionKind.cat => cat,
+    CompanionKind.bunny => bunny,
+    CompanionKind.bear => bear,
+    CompanionKind.chick => chick,
+    CompanionKind.puppy => puppy,
+    CompanionKind.fox => fox,
+    CompanionKind.penguin => penguin,
+    CompanionKind.axolotl => axolotl,
+    CompanionKind.cloud => cloud,
+    CompanionKind.ghost => ghost,
+    CompanionKind.drop => drop,
+  };
+
+  /// Whether tufts of grass belong on its near land.
+  bool get hasGrass => switch (this) {
+    beach || canyon || penguin || cloud || axolotl => false,
+    _ => true,
+  };
+
+  /// The land saved as [name], or null when there is no such one.
   static SceneKind? byName(String? name) => values.asNameMap()[name];
 }

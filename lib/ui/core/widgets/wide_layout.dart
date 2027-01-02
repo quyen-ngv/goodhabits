@@ -89,16 +89,22 @@ class TwoPane extends StatelessWidget {
   final Widget start;
   final Widget end;
 
+  static double _startWidth(MediaQueryData media) =>
+      WideLayout._fold(media)?.left ??
+      (media.size.width * 0.42).clamp(300.0, 560.0);
+
+  /// Where the second column begins, from the left edge of the window.
+  static double endLeft(MediaQueryData media) =>
+      WideLayout._fold(media)?.right ?? _startWidth(media);
+
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     final fold = WideLayout._fold(media);
-    final startWidth =
-        fold?.left ?? (media.size.width * 0.42).clamp(300.0, 560.0);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(width: startWidth, child: start),
+        SizedBox(width: _startWidth(media), child: start),
         SizedBox(width: fold?.width ?? 0),
         Expanded(child: end),
       ],

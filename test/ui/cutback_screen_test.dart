@@ -9,7 +9,7 @@ import 'package:companion/domain/models/blocking.dart';
 import 'package:companion/l10n/app_localizations.dart';
 import 'package:companion/ui/core/theme/app_theme.dart';
 import 'package:companion/ui/features/cutback/view_models/cutback_view_model.dart';
-import 'package:companion/ui/features/cutback/views/cutback_screen.dart';
+import 'package:companion/ui/features/cutback/views/cutback_section.dart';
 import 'package:companion/ui/features/pet/view_models/pet_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -131,10 +131,16 @@ void main() {
           data: MediaQuery.of(context).copyWith(disableAnimations: true),
           child: child!,
         ),
-        home: CutbackScreen(
-          viewModel: viewModel,
-          pets: pets,
-          onChooseApps: () async {},
+        home: Scaffold(
+          body: ListView(
+            children: [
+              ListenableBuilder(
+                listenable: pets,
+                builder: (context, _) => MissionCard(pet: pets.pet),
+              ),
+              CutbackSection(viewModel: viewModel, onChooseApps: () async {}),
+            ],
+          ),
         ),
       ),
     );

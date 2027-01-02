@@ -10,6 +10,7 @@ import '../../../../domain/models/bill.dart';
 import '../../../../domain/models/day.dart';
 import '../../../../domain/models/event.dart';
 import '../../../../domain/models/expense.dart';
+import '../../../../domain/models/schedule.dart';
 import '../../../../domain/models/task.dart';
 
 /// Something finished, and the day it was ticked off on: the day its tick
@@ -26,7 +27,7 @@ typedef DayLine = ({TodayItem item, DateTime? doneOn});
 class DayJournal {
   const DayJournal({
     this.lines = const [],
-    this.spent = 0,
+    this.expenses = const [],
     this.notes = const [],
     this.focusMinutes = 0,
     this.bills = const [],
@@ -52,7 +53,10 @@ class DayJournal {
     for (final line in lines)
       if (line.doneOn case final day?) (item: line.item, day: day),
   ];
-  final double spent;
+
+  /// What was spent that day, the latest first.
+  final List<Expense> expenses;
+  double get spent => totalOf(expenses);
 
   /// The notes written that day.
   final List<String> notes;
@@ -61,7 +65,7 @@ class DayJournal {
   bool get isEmpty =>
       lines.isEmpty &&
       bills.isEmpty &&
-      spent == 0 &&
+      expenses.isEmpty &&
       notes.isEmpty &&
       focusMinutes == 0;
 }
@@ -161,6 +165,65 @@ class CalendarViewModel extends ChangeNotifier {
     _selected = DateTime(day.year, day.month, day.day);
     return load();
   }
+
+  /// Shows [day] and the month it is in.
+  Future<void> show(DateTime day) {
+    _month = DateTime(day.year, day.month);
+    return select(day);
+  }
+
+  Future<void> addTask(
+    String title,
+    TaskKind kind, {
+    int? reminderMinutes,
+    String? icon,
+    Schedule schedule = const Schedule(),
+    DateTime? dueDate,
+  }) => _run(
+    () => _taskRepository.add(
+      title: title.trim(),
+      kind: kind,
+      reminderMinutes: reminderMinutes,
+      icon: icon,
+      schedule: schedule,
+      dueDate: dueDate,
+    ),
+  );
+
+  /// Notes an expense, or with a [cycle] one that comes back.
+  Future<void> addExpense({
+    required double amount,
+    required String note,
+    required ExpenseCategory category,
+    required DateTime day,
+    String? photoPath,
+    int? minutes,
+    BillingCycle? cycle,
+  }) => _run(() async {
+    final bills = this.bills;
+    if (cycle != null && bills != null) {
+      return bills.add(
+        Bill(
+          id: 0,
+          name: note,
+          amount: amount,
+          category: category,
+          cycle: cycle,
+          firstDay: DateTime(day.year, day.month, day.day),
+          minutes: minutes,
+        ),
+        photoPath: photoPath,
+      );
+    }
+    await _expenseRepository.add(
+      amount: amount,
+      note: note,
+      category: category,
+      day: day,
+      photoPath: photoPath,
+      minutes: minutes,
+    );
+  });
 
   /// Saves [event]: a new one when it has no id yet.
   Future<void> save(LifeEvent event) => _run(
@@ -271,7 +334,7 @@ class CalendarViewModel extends ChangeNotifier {
     final focus = await _focusRepository.totalsFor(day);
     return DayJournal(
       lines: lines,
-      spent: totalOf(await _expenseRepository.between(day, day)),
+      expenses: await _expenseRepository.between(day, day),
       notes: [
         for (final note in await _noteRepository.all())
           if (dayKey(note.createdAt) == key) note.body,

@@ -3,5 +3,5 @@
 "NSCameraUsageDescription" = "書類やレシートの撮影と、アラームを止めるコードの読み取りに使います。";
 "NSMotionUsageDescription" = "振った回数や歩数を数えてアラームを止めます。";
 "NSPhotoLibraryUsageDescription" = "ウォレットに保管する写真を選びます。";
-"NSMicrophoneUsageDescription" = "To-Doやメッセージを入力する代わりに声で伝えられます。";
+"NSMicrophoneUsageDescription" = "To-Doや支出を入力する代わりに声で伝えられます。";
 "NSSpeechRecognitionUsageDescription" = "話した内容をテキストに変換します。";

@@ -3,5 +3,5 @@
 "NSCameraUsageDescription" = "Chụp giấy tờ, hóa đơn và quét mã để tắt báo thức.";
 "NSMotionUsageDescription" = "Đếm số lần lắc hoặc số bước chân để tắt báo thức.";
 "NSPhotoLibraryUsageDescription" = "Chọn ảnh để cất vào ví.";
-"NSMicrophoneUsageDescription" = "Nói thay vì gõ việc cần làm và tin nhắn.";
+"NSMicrophoneUsageDescription" = "Nói thay vì gõ việc cần làm và chi tiêu.";
 "NSSpeechRecognitionUsageDescription" = "Chuyển lời bạn nói thành văn bản.";

@@ -105,3 +105,44 @@ class CommandList extends StatelessWidget {
     );
   }
 }
+
+/// The sign being typed where the cursor is: "@sp".
+final _typedSign = RegExp(r'(?:^|(?<=\s))[@＠]\S*$');
+
+RegExpMatch? _signAt(TextEditingValue value) {
+  final cursor = value.selection.isValid
+      ? value.selection.baseOffset
+      : value.text.length;
+  return _typedSign.firstMatch(value.text.substring(0, cursor));
+}
+
+/// The commands the sign being typed in [value] may become; none while no
+/// sign is being typed.
+List<QuickCommand> commandsBeingTyped(TextEditingValue value) =>
+    switch (_signAt(value)?.group(0)) {
+      final typed? => quickCommandsFor(typed),
+      null => const [],
+    };
+
+/// Puts the sign of [command] where one is being typed in [controller].
+void completeCommand(TextEditingController controller, QuickCommand command) {
+  final value = controller.value;
+  final typed = _signAt(value);
+  if (typed == null) return;
+  final sign = '${quickSign(command)} ';
+  controller.value = TextEditingValue(
+    text: value.text.replaceRange(typed.start, typed.end, sign),
+    selection: TextSelection.collapsed(offset: typed.start + sign.length),
+  );
+}
+
+/// Types the "@" that brings up the list.
+void startCommandSign(TextEditingController controller) {
+  final text = controller.text;
+  final needsSpace = text.isNotEmpty && !text.endsWith(' ');
+  final signed = '$text${needsSpace ? ' ' : ''}@';
+  controller.value = TextEditingValue(
+    text: signed,
+    selection: TextSelection.collapsed(offset: signed.length),
+  );
+}

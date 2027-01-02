@@ -27,7 +27,7 @@ String rankName(AppLocalizations l10n, GardenLevel level) =>
     };
 
 /// The companion in its little world: the garden it has
-/// grown around its home, the next day to remember, news of its trips, and the garden in three
+/// grown around its home, the next day to remember, and the garden in three
 /// numbers (streak, today's seed, level). Tapping it opens its room.
 class HomeScene extends StatelessWidget {
   const HomeScene({
@@ -41,9 +41,6 @@ class HomeScene extends StatelessWidget {
     required this.onOpenGarden,
     required this.onOpenPet,
     required this.petLabel,
-    this.petNews,
-    this.awayUntil,
-    required this.petIcon,
     this.eventLine,
     required this.header,
     this.topInset = 0,
@@ -78,15 +75,6 @@ class HomeScene extends StatelessWidget {
   /// What a screen reader calls the companion, which is the way in.
   final String petLabel;
 
-  /// What the companion has to tell when it is back with a story, and a
-  /// picture for it; null otherwise.
-  final String? petNews;
-
-  /// When the companion is back, while it is out: a sign with the time
-  /// stands in its place.
-  final String? awayUntil;
-  final IconData petIcon;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -108,33 +96,14 @@ class HomeScene extends StatelessWidget {
                 Fx.tap();
                 onOpenPet();
               },
-              // It leaves once it has cheered for the finished list.
-              child: AnimatedSwitcher(
-                duration: MediaQuery.disableAnimationsOf(context)
-                    ? Duration.zero
-                    : const Duration(milliseconds: 1800),
-                switchInCurve: const Interval(0.7, 1),
-                switchOutCurve: const Interval(0, 0.35),
-                layoutBuilder: (current, previous) => Stack(
-                  alignment: Alignment.bottomCenter,
-                  children: [...previous, ?current],
-                ),
-                child: switch (awayUntil) {
-                  final time? => _AwaySign(
-                    time: time,
-                    size: size,
-                    phase: phase,
-                  ),
-                  null => CompanionCharacter(
-                    mood: mood,
-                    size: size,
-                    growth: plant.growth,
-                    isBloomed: plant.isBloomed,
-                    flower: plant.kind,
-                    cheers: cheers,
-                    colors: sceneCompanionColors(phase),
-                  ),
-                },
+              child: CompanionCharacter(
+                mood: mood,
+                size: size,
+                growth: plant.growth,
+                isBloomed: plant.isBloomed,
+                flower: plant.kind,
+                cheers: cheers,
+                colors: sceneCompanionColors(phase),
               ),
             ),
           ),
@@ -144,8 +113,6 @@ class HomeScene extends StatelessWidget {
 
     final news = [
       if (eventLine case final eventLine?) _EventPill(label: eventLine),
-      if (petNews case final petNews?)
-        _PetPill(icon: petIcon, label: petNews, onTap: onOpenPet),
     ];
     final top = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,64 +236,6 @@ class HomeScene extends StatelessWidget {
   }
 }
 
-/// The painted signpost the companion leaves where it stood while it is
-/// out, with the time it is back.
-class _AwaySign extends StatelessWidget {
-  const _AwaySign({
-    required this.time,
-    required this.size,
-    required this.phase,
-  });
-
-  final String time;
-
-  /// The height of the companion it stands in for.
-  final double size;
-  final DayPhase phase;
-
-  @override
-  Widget build(BuildContext context) {
-    final side = size * 0.92;
-    final sign = SizedBox.square(
-      dimension: side,
-      child: Stack(
-        children: [
-          ThingImage('signpost', size: side),
-          // The plank, without its point.
-          Positioned(
-            left: side * 0.10,
-            top: side * 0.23,
-            width: side * 0.72,
-            height: side * 0.23,
-            child: Transform.rotate(
-              angle: -0.03,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  time,
-                  maxLines: 1,
-                  textScaler: TextScaler.noScaling,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: const Color(0xFF5B3415),
-                    fontSize: side * 0.19,
-                    height: 1,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-    // The same light as on the fence and the home next to it.
-    return switch (sceneLight(phase)) {
-      final light? => ColorFiltered(colorFilter: light, child: sign),
-      null => sign,
-    };
-  }
-}
-
 /// The next day to remember, when one is near. Only for reading: the
 /// calendar has its own button above the list.
 class _EventPill extends StatelessWidget {
@@ -367,81 +276,6 @@ class _EventPill extends StatelessWidget {
           ),
         ],
       ),
-    ),
-  );
-}
-
-/// A dark-glass button that reads on any sky.
-class _GlassPill extends StatelessWidget {
-  const _GlassPill({super.key, required this.onTap, required this.child});
-
-  /// Dark enough for white words to keep 4.5:1 even over a white cloud
-  /// (4.8:1 there).
-  static const _shade = 0.55;
-
-  final VoidCallback onTap;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: Material(
-      color: Colors.black.withValues(alpha: _shade),
-      borderRadius: BorderRadius.circular(24),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: kMinInteractiveDimension,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.xs + 2,
-            ),
-            child: child,
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-/// Where the companion is when it is out or back with a story; it opens the
-/// companion's room, where the story is.
-class _PetPill extends StatelessWidget {
-  const _PetPill({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => _GlassPill(
-    key: const ValueKey('home-pet'),
-    onTap: onTap,
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 18, color: const Color(0xFFFFD977)),
-        const SizedBox(width: AppSpacing.sm),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-      ],
     ),
   );
 }

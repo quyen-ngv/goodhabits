@@ -966,7 +966,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsScene => '배경 풍경';
 
   @override
-  String get sceneAuto => '자동';
+  String get sceneAuto => '내 친구에 맞춤';
 
   @override
   String get sceneHills => '초록 언덕';
@@ -982,6 +982,82 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sceneCity => '도시';
+
+  @override
+  String get sceneLavender => '라벤더밭';
+
+  @override
+  String get sceneCanal => '운하 마을';
+
+  @override
+  String get sceneLighthouse => '등대 해안';
+
+  @override
+  String get sceneCanyon => '붉은 협곡';
+
+  @override
+  String get sceneAutumn => '가을 숲';
+
+  @override
+  String get sceneFuji => '후지산';
+
+  @override
+  String get sceneTorii => '도리이';
+
+  @override
+  String get sceneHanok => '한옥마을';
+
+  @override
+  String get sceneJeju => '제주도';
+
+  @override
+  String get lockTitle => '잠금 화면';
+
+  @override
+  String get lockShow => '잠금 화면에 표시';
+
+  @override
+  String get lockShowHint =>
+      '지금 잠금 화면 사진을 대신하며, 휴대폰을 보는 누구나 읽을 수 있어요. 끄면 홈 화면 사진이 사용돼요.';
+
+  @override
+  String get lockApps => '차단 중';
+
+  @override
+  String lockAppsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '앱 $count개 차단 중',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockNothing => '남은 할 일이 없어요';
+
+  @override
+  String get lockFailed => '이 휴대폰에서는 사진을 바꿀 수 없었어요.';
+
+  @override
+  String get lockIosIntro => 'iPhone에서는 단축어 앱만 사진을 바꿀 수 있어요. 한 번만 설정하세요.';
+
+  @override
+  String get lockIosTime => '단축어에서 자동화, +, 시간을 차례로 누르고 5:00, 매일, 즉시 실행을 선택하세요.';
+
+  @override
+  String lockIosAction(String action) {
+    return 'Socius의 동작 ‘$action’을 추가하세요.';
+  }
+
+  @override
+  String get lockIosSet => '그다음 배경화면을 설정하는 동작을 추가하고, 잠금 화면을 고른 뒤 미리보기를 끄세요.';
+
+  @override
+  String get lockIosRepeat => '11:00, 17:00, 21:00도 똑같이 설정하면 풍경이 시간에 맞춰 바뀌어요.';
+
+  @override
+  String get lockIosOpen => '단축어 열기';
 
   @override
   String walletCardKeeper(String name) {
@@ -1933,257 +2009,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get widgetQuickVoice => '말하기';
 
   @override
-  String journeyTitle(String name) {
-    return '$name의 여행';
-  }
+  String get stageBaby => '아기';
 
   @override
-  String journeyHomeHint(String name) {
-    return '오늘 목록을 다 끝내거나 식물에 꽃을 피우면 $name이(가) 여행을 떠나요.';
-  }
+  String get stageSmall => '꼬마';
 
   @override
-  String journeyDoneToday(String name) {
-    return '$name은(는) 오늘 이미 다녀왔어요. 내일 또 가요.';
-  }
+  String get stageBig => '큰 친구';
 
   @override
-  String journeyAway(String name, String time) {
-    return '$name이(가) 놀러 나갔어요. $time에 이야기를 들고 돌아와요';
-  }
-
-  @override
-  String journeyBack(String name) {
-    return '$name이(가) 이야기를 가지고 돌아왔어요';
-  }
-
-  @override
-  String get journeyHear => '이야기 듣기';
-
-  @override
-  String journeyFound(String name, String thing) {
-    return '$name이(가) 가져온 것: $thing';
-  }
-
-  @override
-  String get journeyJustListen => '그냥 듣기';
-
-  @override
-  String get journeyStageBaby => '아기';
-
-  @override
-  String get journeyStageSmall => '꼬마';
-
-  @override
-  String get journeyStageBig => '큰 친구';
-
-  @override
-  String get journeyStageGrown => '어른';
-
-  @override
-  String journeyGrow(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '여행을 $count번 더 다녀오면 $name이(가) 자라요',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String journeyGrownUp(String name) {
-    return '$name은(는) 다 자랐어요';
-  }
-
-  @override
-  String journeyTrips(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '여행 $count번',
-      zero: '아직 여행이 없어요',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get traitCurious => '호기심쟁이';
-
-  @override
-  String get traitCalm => '차분함';
-
-  @override
-  String get traitPlayful => '장난꾸러기';
-
-  @override
-  String get traitCaring => '다정함';
-
-  @override
-  String get traitBrave => '용감함';
-
-  @override
-  String get journeyCharacter => '성격';
-
-  @override
-  String journeyCharacterEmpty(String name) {
-    return '$name의 질문에 답하면 성격이 만들어져요.';
-  }
-
-  @override
-  String journeyBook(int count, int total) {
-    return '발견한 것 · $count/$total';
-  }
-
-  @override
-  String get journeyUnknown => '아직 못 찾았어요';
-
-  @override
-  String journeyEnergy(int count, int max) {
-    return '여행 도시락 · $count/$max';
-  }
-
-  @override
-  String journeyEnergyHint(String name) {
-    return '배부른 $name은(는) 더 멀리 가서 더 귀한 걸 찾아요.';
-  }
-
-  @override
-  String get tale0 => '개미 줄을 따라 개미집까지 갔어. 개미들은 몸보다 열 배 큰 걸 나르면서도 불평을 안 해.';
-
-  @override
-  String get tale1 => '연못가에 앉아 있었더니 개구리가 나를 믿고 옆에 앉았어. 둘 다 한마디도 안 했어. 완벽했어.';
-
-  @override
-  String get tale2 => '바람에 빙 돌다가 한동안 길을 잃었어. 그러다 우리 언덕이 보이니까 다 괜찮아졌어.';
-
-  @override
-  String get tale3 => '같은 길을 가는 달팽이를 만나서 달리기 시합을 했어. 누가 이겼는지는 말 안 할래.';
-
-  @override
-  String get tale4 => '비가 와서 커다란 잎 아래에서 기다리며 귀를 기울였어. 빗소리는 잎마다 다르더라.';
-
-  @override
-  String get tale5 => '제일 높은 바위에 올라갔어. 거기서 보면 하루가 통째로 작아 보이고 해낼 수 있을 것 같아.';
-
-  @override
-  String get tale6 => '새가 자기 노래의 세 음을 가르쳐 줬어. 집에 오는 내내 연습했어.';
-
-  @override
-  String get tale7 => '풀이 너무 폭신해서 잠들 뻔한 곳을 찾았어. 언젠가 너한테 보여 주려고 아껴 둘게.';
-
-  @override
-  String get tale8 => '뒤집힌 딱정벌레를 일으켜 줬어. 고맙단 말도 없이 가 버렸지만 괜찮아.';
-
-  @override
-  String get tale9 => '구름을 봤는데, 하나가 목록을 다 끝낸 너랑 똑같이 생겼더라.';
-
-  @override
-  String get tale10 => '징검다리로 개울을 건넜어. 세 번째 돌이 흔들렸지만 그래도 갔어.';
-
-  @override
-  String get tale11 => '햇빛이 금빛이 될 때까지 걸었는데, 그러고 나니 집에 와서 너한테 얘기하고 싶기만 했어.';
-
-  @override
-  String get find0 => '매끈한 강 조약돌';
-
-  @override
-  String get find1 => '깃털';
-
-  @override
-  String get find2 => '도토리';
-
-  @override
-  String get find3 => '네잎클로버';
-
-  @override
-  String get find4 => '조개껍데기';
-
-  @override
-  String get find5 => '솔방울';
-
-  @override
-  String get find6 => '빨간 단추';
-
-  @override
-  String get find7 => '말린 꽃';
-
-  @override
-  String get find8 => '아주 작은 등불';
-
-  @override
-  String get find9 => '한쪽 귀퉁이가 없는 지도';
-
-  @override
-  String get find10 => '별 모양 돌';
-
-  @override
-  String get find11 => '아침 안개가 담긴 병';
-
-  @override
-  String get find12 => '은방울';
-
-  @override
-  String get find13 => '돌이 된 나뭇잎';
-
-  @override
-  String get find14 => '집을 가리키는 나침반';
-
-  @override
-  String get find15 => '은하가 담긴 구슬';
-
-  @override
-  String get ask0 => '모르는 길을 만나면 그냥 따라가? 아니면 먼저 멈춰서 살펴봐?';
-
-  @override
-  String get ask0a => '따라가기';
-
-  @override
-  String get ask0b => '살펴보기';
-
-  @override
-  String get ask1 => '좋은 하루를 더 좋게 만드는 건 뭘까? 웃긴 놀이, 아니면 누군가에게 친절하기?';
-
-  @override
-  String get ask1a => '웃긴 놀이';
-
-  @override
-  String get ask1b => '친절한 일';
-
-  @override
-  String get ask2 => '조금 무서운 일이 있으면 그래도 해? 아니면 괜찮아질 때까지 기다려?';
-
-  @override
-  String get ask2a => '그래도 하기';
-
-  @override
-  String get ask2b => '조금 기다리기';
-
-  @override
-  String get ask3 => '한 시간이 비면 새로운 걸 배울래, 아니면 그냥 놀래?';
-
-  @override
-  String get ask3a => '배우기';
-
-  @override
-  String get ask3b => '그냥 놀기';
-
-  @override
-  String get ask4 => '친구가 힘든 하루를 보내면 곁에 있어 줄래, 아니면 문제를 해결하러 갈래?';
-
-  @override
-  String get ask4a => '곁에 있기';
-
-  @override
-  String get ask4b => '해결하기';
-
-  @override
-  String get ask5 => '저녁은 어떤 게 좋아? 조용하게, 아니면 신나게?';
-
-  @override
-  String get ask5a => '조용하게';
-
-  @override
-  String get ask5b => '신나게';
+  String get stageGrown => '어른';
 
   @override
   String get guardOffTitle => '앱 일시 정지가 멈췄어요';
@@ -2255,12 +2090,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String rewardTreatsUse(String name) {
-    return '간식은 $name의 밥이에요. 배가 부르면 여행을 떠나고 자라요.';
+    return '간식은 $name의 밥이에요. 언제든 주세요.';
   }
 
   @override
   String rewardGrewUse(String name) {
-    return '여행할 때마다 $name이(가) 조금씩 자라요.';
+    return '미션을 완료할 때마다 $name이(가) 조금씩 자라요.';
   }
 
   @override
@@ -2299,11 +2134,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get liveTick => '완료';
-
-  @override
-  String journeyWidgetAway(String name) {
-    return '$name이(가) 탐험 중이에요';
-  }
 
   @override
   String get alarmKitTitle => '일어날 시간이에요';
@@ -2750,59 +2580,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeIgloo => '이글루';
 
   @override
-  String get talesByKind =>
-      '바위 옆에서 한 시간 동안 가만히 앉아 있었어. 참새가 바위 말고 나한테 앉더라.|따뜻한 담장을 발견해서 안 누울 수가 없었어. 여행 시간이 거의 다 갔지. 그럴 만했어.|귀를 휘날리며 들판을 끝까지 달렸어. 너무 좋아서 다시 달려서 돌아왔지.|벌집이랑 악수했어. 벌들은 예의 바르더라. 이제는 좀 떨어져 다녀.|계단에서 뛰어내리면서 파닥였어. 짧았지만 분명히 날았어.|나뭇가지를 집까지 내내 들고 왔어. 대문에서 안 들어가더라. 아직 상의 중이야.|발자국을 아주 조용히 한참 따라갔어. 내 거였어.|배를 깔고 언덕을 미끄러져 내려왔어. 다 내려와서는 아주 진지하게 걸어 올라갔지.|물고기한테 인사했더니 뭐라고 대답하더라. 날씨 얘기였던 것 같아.|소풍 자리 위를 둥둥 떠서 그늘을 만들어 줬어. 누가 나무한테 고맙다고 했어.|호박을 놀래 주려고 했어. 꿈쩍도 안 해. 정말 용감한 호박이야.|세상을 거꾸로 보려고 잎사귀에 매달렸어. 똑같더라. 오리들만 놀란 표정이고.';
-
-  @override
-  String get talesByStage =>
-      '오늘은 혼자서 방앗간 너머까지 갔어. 길이 계속 이어지더라. 늘 궁금했거든.|이제 제일 낮은 가지에 닿아. 위에는 아무것도 없었어. 두 번 확인했어.|갈대밭에 낡은 배가 있길래 올라타서 선장 놀이를 했어. 오리 한 마리가 타더니 네 마리가 더 왔어. 다 같이 방향을 정했는데 아무도 노를 안 저었어. 해가 기울 때 도착했다고 했더니, 다들 아주 만족해서 내렸어.|바다까지 땅을 파는 두더지를 만났어. 엄청 멀다고 했더니, 매일 점심 전까지만 판대. 잠깐 도와줬는데 순무가 나왔어. 두더지가 좋아했어. 순무는 계획에 없었대.|처음 여행 때 갔던 연못에 다시 갔어. 어마어마하게 큰 줄 알았는데 꽤 작더라. 개구리는 이제 할아버지가 됐어. 처음엔 날 못 알아보다가, 예전처럼 살짝 비켜 주길래 옆에 앉았어.|아주 작은 고슴도치가 숲 끝으로 가는 길을 물었어. 아는 길이라 그 애 속도에 맞춰 같이 걸었어. 오후가 다 갔지. 이것저것 많이 설명해 줬어. 절반쯤은 맞는 말이었어.';
-
-  @override
-  String get situationTales =>
-      '목도리를 떴어. 한쪽 끝이 다른 쪽보다 두 배 넓어. 내가 보기엔 훌륭해.|들판에 있는 누군가에게 한참 손을 흔들었어. 허수아비였어. 우리끼리 비밀로 하자.|농담을 하나 만들었어. 달팽이는 왜 여행 가방을 들었을까? 이사 가느라. 아직 웃은 달팽이는 없어.|점토로 컵을 만들었어. 삐뚤어서 왼쪽이 새길래 오른쪽으로 마셔. 완벽하게 잘 돼.|하루 종일 부엉이한테 인사하는 연습을 했어. 막상 오니까 “맛있게 드세요”라고 해 버렸어. 아무것도 안 먹고 있었는데.|일주일 동안 매일 덤불한테 좋은 아침이라고 하고 물도 줬어. 고슴도치였어. 참 잘 참아 줬지.';
-
-  @override
-  String get situationRecalls =>
-      '가는 길에 내가 뜬 목도리를 둘렀어. 넓은 쪽은 바람막이야.|허수아비 앞을 또 지나갔어. 이번엔 고개만 끄덕였어.|다른 달팽이한테 여행 가방 농담을 들려줬어. 아직 생각 중이야.|삐뚤어진 컵을 가져갔어. 이제 오른쪽도 새. 빨리 마시면 돼.|부엉이를 만나서 좋은 저녁이라고 제대로 인사했어. 그러고는 문에 부딪혔어.|오늘은 고슴도치가 먼저 좋은 아침이라고 했어. 난 물뿌리개를 들고 있었어. 습관이야.';
-
-  @override
-  String get situationOpen => '집에서 작은 일이 있었어요';
-
-  @override
-  String get situationClose => '얘기해 줘서 고마워';
-
-  @override
-  String get journeyAbilities =>
-      '여행 이야기를 들려줘요|가끔 도시락 없이도 먼 곳의 물건을 찾아요|더 긴 이야기를 들려줘요|두 가지를 가져오기도 해요';
-
-  @override
-  String journeyNextAbility(String stage, String ability) {
-    return '다음 ($stage): $ability';
-  }
-
-  @override
-  String get tasteNames =>
-      '산딸기|따뜻한 빵|국수|꿀|피클|당근|조용한 연못|높은 언덕|오래된 도서관|북적이는 시장|깊은 숲|바닷가|보슬비|첫눈 같은 새 눈|아침 안개|센 바람|따스한 햇볕|천둥';
-
-  @override
-  String get tasteTitle => '좋아하는 것, 싫어하는 것';
-
-  @override
-  String tasteLikes(String things) {
-    return '좋아해요: $things';
-  }
-
-  @override
-  String tasteDislikes(String things) {
-    return '별로예요: $things';
-  }
-
-  @override
-  String tasteMore(String name) {
-    return '여행을 다녀올 때마다 $name에 대해 더 알게 돼요.';
-  }
-
-  @override
   String get petSectionRoom => '방';
 
   @override
@@ -2961,11 +2738,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get petTabCloset => '옷장';
-
-  @override
-  String petAbout(String name) {
-    return '$name 더 알아보기';
-  }
 
   @override
   String get storyNew => '정원에 새로 생겼어요';
@@ -3397,4 +3169,49 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get chatSigns => '적을 수 있는 것';
+
+  @override
+  String get quickGuideTitle => '한 줄 쓰는 법';
+
+  @override
+  String get quickGuideSpend => '무엇에 얼마를 썼는지 쓰세요. 여러 개도 한 번에 돼요.';
+
+  @override
+  String get quickGuideSpendMany => '점심 9000원, 택시 8000원';
+
+  @override
+  String get quickGuideTodo => '할 일을 쓰세요. 날짜와 시간을 넣으면 알려 드려요.';
+
+  @override
+  String get quickGuideTodoWeekly => '매주 월요일 7시 헬스';
+
+  @override
+  String get quickGuideNotice => '알림에서 쓰기';
+
+  @override
+  String quickGuideNoticeOpen(String name) {
+    return '알림을 내려 “$name”를 찾으세요.';
+  }
+
+  @override
+  String get quickGuideIsland => 'Dynamic Island에서 쓰기';
+
+  @override
+  String get quickGuideIslandOpen => 'Dynamic Island를 길게 누르거나 잠금 화면을 보세요.';
+
+  @override
+  String quickGuideTap(String action) {
+    return '“$action”를 누르세요.';
+  }
+
+  @override
+  String get quickGuideSend => '한 줄 쓰고 보내세요. 추가됐는지 바로 알려 드려요.';
+
+  @override
+  String islandGuide(String action, String example) {
+    return '$action를 누르고 “$example”';
+  }
+
+  @override
+  String get calendarAddEvent => '기억할 날';
 }

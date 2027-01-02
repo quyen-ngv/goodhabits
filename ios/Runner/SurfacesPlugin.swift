@@ -14,6 +14,8 @@ final class SurfacesPlugin: NSObject {
     let channel = FlutterMethodChannel(name: "companion/surfaces", binaryMessenger: messenger)
     channel.setMethodCallHandler(plugin.handle)
     plugin.channel = channel
+    FlutterMethodChannel(name: "companion/lock", binaryMessenger: messenger)
+      .setMethodCallHandler(plugin.handleLock)
     NotificationCenter.default.addObserver(
       plugin,
       selector: #selector(passLaunchOn),
@@ -66,6 +68,22 @@ final class SurfacesPlugin: NSObject {
   @objc private func passFocusStopOn() {
     DispatchQueue.main.async {
       self.channel?.invokeMethod("onFocusStop", arguments: nil)
+    }
+  }
+
+  /// The picture for the lock screen. An app may not put it there itself;
+  /// the layers are kept for the action in the Shortcuts app.
+  private func handleLock(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    switch call.method {
+    case "canSet":
+      result(false)
+    case "save":
+      result(LockPicture.save(call.arguments as? [String: Any] ?? [:]))
+    case "clear":
+      LockPicture.clear()
+      result(nil)
+    default:
+      result(FlutterMethodNotImplemented)
     }
   }
 

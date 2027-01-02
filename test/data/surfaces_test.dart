@@ -198,13 +198,18 @@ void main() {
     });
   });
 
-  test('every land is drawn for every part of the day', () async {
-    for (final kind in SceneKind.values) {
-      for (final phase in DayPhase.values) {
-        final png = await renderScenePng(phase, kind, width: 96, height: 48);
-        // The first bytes of every PNG.
-        expect(png.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47], reason: '$kind');
+  test(
+    'every land is drawn for every part of the day',
+    () async {
+      for (final kind in SceneKind.values) {
+        for (final phase in DayPhase.values) {
+          final png = await renderScenePng(phase, kind, width: 96, height: 48);
+          // The first bytes of every PNG.
+          expect(png.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47], reason: '$kind');
+        }
       }
-    }
-  });
+      // Over a hundred pictures: slow when the whole suite runs at once.
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
 }

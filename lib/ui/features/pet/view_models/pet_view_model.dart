@@ -3,10 +3,8 @@ import 'package:flutter/foundation.dart';
 import '../../../../data/repositories/cutback_repository.dart';
 import '../../../../data/repositories/days_off_repository.dart';
 import '../../../../data/repositories/garden_repository.dart';
-import '../../../../data/repositories/journey_repository.dart';
 import '../../../../data/repositories/pet_repository.dart';
 import '../../../../domain/models/garden_story.dart';
-import '../../../../domain/models/journey.dart';
 import '../../../../domain/models/pet.dart';
 import '../../../../domain/models/plant.dart';
 
@@ -16,24 +14,20 @@ class PetViewModel extends ChangeNotifier {
   PetViewModel({
     required PetRepository petRepository,
     required GardenRepository gardenRepository,
-    JourneyRepository? journeyRepository,
     DaysOffRepository? daysOffRepository,
     CutbackRepository? cutbackRepository,
     DateTime Function() clock = DateTime.now,
   }) : _petRepository = petRepository,
        _gardenRepository = gardenRepository,
-       _journeyRepository = journeyRepository,
        _daysOffRepository = daysOffRepository,
        _cutbackRepository = cutbackRepository,
        _clock = clock,
        _pet = Pet(look: petRepository.look) {
-    _journeyRepository?.addListener(_onJourney);
     _cutbackRepository?.addListener(load);
   }
 
   final PetRepository _petRepository;
   final GardenRepository _gardenRepository;
-  final JourneyRepository? _journeyRepository;
   final DaysOffRepository? _daysOffRepository;
 
   /// A plan begun or ended changes today's mission.
@@ -57,17 +51,11 @@ class PetViewModel extends ChangeNotifier {
   /// Treats given since the screen opened; each one makes the companion hop.
   int get treatsGiven => _treatsGiven;
 
-  /// A trip may have made it grow, which shows on every screen.
-  void _onJourney() {
-    if (_petRepository.look != _pet.look) load();
-  }
-
   bool _isDisposed = false;
 
   @override
   void dispose() {
     _isDisposed = true;
-    _journeyRepository?.removeListener(_onJourney);
     _cutbackRepository?.removeListener(load);
     super.dispose();
   }
@@ -129,8 +117,6 @@ class PetViewModel extends ChangeNotifier {
   Future<void> feed() async {
     if (_pet.treats == 0) return;
     await _petRepository.feed();
-    // What it eats is what it travels on.
-    await _journeyRepository?.feed();
     _treatsGiven++;
     await load();
   }
@@ -138,7 +124,7 @@ class PetViewModel extends ChangeNotifier {
   /// The stage the companion has grown to since the user last saw it
   /// grow, once; null when it has not grown.
   Future<GrowthStage?> takeNewStage() async {
-    final stage = _journeyRepository?.journey.stage;
+    final stage = _pet.look.stage;
     if (stage == null) return null;
     final seen = _petRepository.seenStage;
     if (seen == stage) return null;

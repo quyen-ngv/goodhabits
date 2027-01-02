@@ -16,9 +16,12 @@ import 'package:companion/ui/core/theme/app_theme.dart';
 import 'package:companion/ui/core/widgets/day_scene.dart';
 import 'package:companion/ui/core/widgets/wide_layout.dart';
 import 'package:companion/ui/features/home/view_models/home_view_model.dart';
+import 'package:companion/ui/features/home/views/item_sheet.dart';
+import 'package:companion/ui/features/notes/views/notes_screen.dart';
 import 'package:companion/ui/features/plan/view_models/plan_view_model.dart';
 import 'package:companion/ui/features/pet/views/garden_section.dart';
-import 'package:companion/ui/features/summary/views/summary_screen.dart';
+import 'package:companion/ui/features/cutback/views/cutback_section.dart';
+import 'package:companion/ui/features/summary/views/social_progress_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,9 +53,7 @@ final _routes = {
   'settings': Routes.settings,
   'apps': Routes.apps,
   'wallet': Routes.wallet,
-  'summary': Routes.summary,
   'week': Routes.week,
-  'cutback': Routes.cutback,
   'pet': Routes.pet,
   'garden': Routes.garden,
   'focus': Routes.focus,
@@ -240,7 +241,7 @@ void main() {
     });
   }
 
-  testWidgets('the day has a way in of its own, without the garden', (
+  testWidgets('the mission and the day stand under the companion', (
     tester,
   ) async {
     await start(tester, const Size(412, 915));
@@ -249,11 +250,22 @@ void main() {
       tester.getRect(find.widgetWithText(TextButton, 'Calendar')).right,
       412 - 16,
     );
-    await tester.tap(find.byKey(const ValueKey('home-summary')));
+    expect(find.byKey(const ValueKey('home-summary')), findsNothing);
+    router.go(Routes.pet);
+    await settle(tester);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -500));
     await settle(tester);
 
-    expect(find.byType(SummaryScreen), findsOneWidget);
-    expect(find.text('Your garden'), findsNothing);
+    expect(find.byType(MissionCard), findsOneWidget);
+    expect(find.byType(SocialProgressSection), findsOneWidget);
+
+    // The plan is folded away until it is asked for.
+    expect(find.byType(CutbackSection), findsNothing);
+    await tester.ensureVisible(find.text('A little less each week'));
+    await settle(tester);
+    await tester.tap(find.text('A little less each week'));
+    await settle(tester);
+    expect(find.byType(CutbackSection), findsOneWidget);
     await finish(tester);
   });
 
@@ -305,23 +317,97 @@ void main() {
     });
   }
 
+  group('the bar at the foot', () {
+    final wallet = find.byKey(const ValueKey('bar-wallet'));
+    final settings = find.byKey(const ValueKey('bar-settings'));
+    final plus = find.byKey(const ValueKey('bar-add'));
+    String path() =>
+        router.routerDelegate.currentConfiguration.last.matchedLocation;
+
+    testWidgets('stays in its place on the wallet and the settings', (
+      tester,
+    ) async {
+      await start(tester, const Size(412, 915));
+      final place = tester.getRect(plus);
+      await tester.tap(wallet);
+      await settle(tester);
+      expect(find.byType(WalletScreen), findsOneWidget);
+      expect(tester.getRect(plus), place);
+
+      await tester.tap(settings);
+      await settle(tester);
+      expect(path(), Routes.settings);
+      expect(find.byType(WalletScreen), findsNothing);
+      expect(tester.getRect(plus), place);
+
+      // The lit one leads back to today, not to the wallet.
+      await tester.tap(settings);
+      await settle(tester);
+      expect(path(), Routes.home);
+      expect(find.byType(DayScene), findsOneWidget);
+      await finish(tester);
+    });
+
+    testWidgets('Back on it leads to today, with what was spent', (
+      tester,
+    ) async {
+      await start(tester, const Size(412, 915));
+      final home = tester.element(find.byType(DayScene)).read<HomeViewModel>();
+      final before = home.spentToday;
+      await tester.tap(settings);
+      await settle(tester);
+      await tester.tap(wallet);
+      await settle(tester);
+      await tester.tap(plus);
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('bar-expense')));
+      await settle(tester);
+      // Noted without leaving the wallet.
+      await tester.enterText(find.byType(TextField).last, 'noodles 31000');
+      await settle(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await settle(tester);
+      expect(path(), Routes.wallet);
+      expect(find.text('noodles'), findsWidgets);
+
+      await tester.tap(find.byType(BackButton));
+      await settle(tester, turns: 14);
+      expect(path(), Routes.home);
+      expect(home.spentToday, before + 31000);
+      await finish(tester);
+    });
+
+    testWidgets('a to-do from the settings opens on today', (tester) async {
+      await start(tester, const Size(412, 915));
+      await tester.tap(settings);
+      await settle(tester);
+      await tester.tap(plus);
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('bar-todo')));
+      await settle(tester);
+      expect(path(), Routes.home);
+      expect(find.byType(ItemSheet), findsOneWidget);
+      await finish(tester);
+    });
+  });
+
   testWidgets('unfolding the phone puts the scene beside the list, and '
-      'keeps what was being written', (tester) async {
+      'keeps the add menu open', (tester) async {
     await start(tester, const Size(412, 915));
     // Across the whole width and up behind the status bar.
     expect(tester.getTopLeft(find.byType(DayScene)), Offset.zero);
     expect(tester.getSize(find.byType(DayScene)).width, 412);
 
-    await tester.enterText(find.byType(TextField).last, 'half a thought');
+    await tester.tap(find.byKey(const Key('bar-add')));
     await settle(tester);
     resize(tester, const Size(884, 800));
     await settle(tester);
 
     expect(tester.takeException(), isNull);
     expect(find.byType(TwoPane), findsOneWidget);
-    // The companion stays in sight next to the chat.
+    // The companion stays in sight next to the list.
     expect(find.byType(DayScene), findsOneWidget);
-    expect(find.text('half a thought'), findsOneWidget);
+    expect(find.byKey(const Key('bar-todo')), findsOneWidget);
     await finish(tester);
   });
 }

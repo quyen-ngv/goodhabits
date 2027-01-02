@@ -1,3 +1,4 @@
+import 'package:companion/config/features.dart';
 import 'package:companion/data/repositories/settings_repository.dart';
 import 'package:companion/l10n/app_localizations.dart';
 import 'package:companion/ui/core/assistant_consent.dart';
@@ -7,6 +8,10 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  // The parts a model answers are hidden for now; they still have to work.
+  setUp(() => Features.assistant = true);
+  tearDown(() => Features.assistant = false);
+
   late SettingsRepository settings;
   bool? answer;
 

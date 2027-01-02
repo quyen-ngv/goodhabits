@@ -7,9 +7,11 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../domain/models/pet.dart';
 import '../../../domain/models/scene.dart';
 import '../../features/settings/view_models/settings_view_model.dart';
 import 'companion_art.dart';
+import 'companion_character.dart';
 import 'scene_things.dart';
 import 'scene_world.dart';
 import 'season.dart';
@@ -32,14 +34,11 @@ enum DayPhase {
   };
 }
 
-/// The scenery the user chose, or else the one of their region.
+/// The scenery the user chose, or else the home of their companion.
 SceneKind sceneOf(BuildContext context) {
-  final locale = Localizations.localeOf(context);
+  final companion = PetLookScope.maybeOf(context)?.kind;
   return context.watch<SettingsViewModel?>()?.scene ??
-      SceneKind.forRegion(
-        WidgetsBinding.instance.platformDispatcher.locale.countryCode,
-        locale.languageCode,
-      );
+      SceneKind.homeOf(companion ?? const PetLook().kind);
 }
 
 /// What the sky looks like before its picture is there, and where the sun or
@@ -467,25 +466,10 @@ Future<Uint8List> renderScenePng(
   final h = height.toDouble();
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder);
-  Future<void> lay(String asset, Rect rect) async {
-    final data = await rootBundle.load(asset);
-    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-    final image = (await codec.getNextFrame()).image;
-    codec.dispose();
-    paintImage(
-      canvas: canvas,
-      rect: rect,
-      image: image,
-      fit: BoxFit.cover,
-      alignment: _crop,
-      filterQuality: FilterQuality.medium,
-    );
-    image.dispose();
-  }
-
   final light = _lightWidth(w, h);
-  await lay(_skyOf(phase), Offset.zero & Size(w, h));
-  await lay(
+  await _lay(canvas, _skyOf(phase), Offset.zero & Size(w, h));
+  await _lay(
+    canvas,
     _lightOf(phase),
     Rect.fromCenter(
       center: Offset(w * 0.84, h * _lookOf(phase).light),
@@ -493,7 +477,7 @@ Future<Uint8List> renderScenePng(
       height: light,
     ),
   );
-  await lay(_landOf(phase, kind), Offset.zero & Size(w, h));
+  await _lay(canvas, _landOf(phase, kind), Offset.zero & Size(w, h));
   if (world != null) {
     paintWorld(
       canvas,
@@ -506,7 +490,55 @@ Future<Uint8List> renderScenePng(
       ground: _groundOf(w, h),
     );
   }
-  final image = await recorder.endRecording().toImage(width, height);
+  return pngOf(recorder.endRecording(), width, height);
+}
+
+/// Lays the picture [asset] over [rect].
+Future<void> _lay(Canvas canvas, String asset, Rect rect) async {
+  final data = await rootBundle.load(asset);
+  final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+  final image = (await codec.getNextFrame()).image;
+  codec.dispose();
+  paintImage(
+    canvas: canvas,
+    rect: rect,
+    image: image,
+    fit: BoxFit.cover,
+    alignment: _crop,
+    filterQuality: FilterQuality.medium,
+  );
+  image.dispose();
+}
+
+/// The scenery of [kind] at [phase] on a tall screen: the sky fills it, and
+/// the land keeps its own shape at the foot instead of being blown up.
+Future<void> paintTallScene(
+  Canvas canvas,
+  Size size,
+  DayPhase phase,
+  SceneKind kind,
+) async {
+  final w = size.width;
+  final h = size.height;
+  final land = h * 0.55;
+  final light = _lightWidth(w, land);
+  await _lay(canvas, _skyOf(phase), Offset.zero & size);
+  await _lay(
+    canvas,
+    _lightOf(phase),
+    Rect.fromCenter(
+      center: Offset(w * 0.80, h * 0.16),
+      width: light,
+      height: light,
+    ),
+  );
+  await _lay(canvas, _landOf(phase, kind), Rect.fromLTWH(0, h - land, w, land));
+}
+
+/// [picture] as a PNG of [width] by [height] pixels.
+Future<Uint8List> pngOf(ui.Picture picture, int width, int height) async {
+  final image = await picture.toImage(width, height);
+  picture.dispose();
   try {
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     return bytes!.buffer.asUint8List();

@@ -155,13 +155,15 @@ abstract interface class SurfaceService {
 
   /// Pins a notification with a box to type an expense or a to-do into
   /// without opening the app. Does nothing where the platform has none.
-  /// The `notYet` texts are for the platform to show by itself when a line
+  /// The `guide` shows how to write a line once it is pulled open. The
+  /// `notYet` texts are for the platform to show by itself when a line
   /// could not be saved without the app being opened.
   Future<void> showQuickEntry({
     required String title,
     required String body,
     required String action,
     required String hint,
+    required String guide,
     required String notYetTitle,
     required String notYetBody,
     required String channelName,
@@ -268,6 +270,7 @@ class MethodChannelSurfaceService implements SurfaceService {
     required String body,
     required String action,
     required String hint,
+    required String guide,
     required String notYetTitle,
     required String notYetBody,
     required String channelName,
@@ -279,6 +282,7 @@ class MethodChannelSurfaceService implements SurfaceService {
         'body': body,
         'action': action,
         'hint': hint,
+        'guide': guide,
         'notYetTitle': notYetTitle,
         'notYetBody': notYetBody,
         'channelName': channelName,
@@ -453,6 +457,7 @@ class NoSurfaceService implements SurfaceService {
     required String body,
     required String action,
     required String hint,
+    required String guide,
     required String notYetTitle,
     required String notYetBody,
     required String channelName,

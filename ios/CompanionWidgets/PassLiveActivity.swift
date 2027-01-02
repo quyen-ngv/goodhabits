@@ -205,7 +205,7 @@ struct QuickButton: View {
           .lineLimit(1)
           .minimumScaleFactor(0.8)
           .frame(maxWidth: .infinity)
-          .padding(.vertical, 7)
+          .padding(.vertical, 5)
       }
       .buttonStyle(.plain)
       .foregroundStyle(.white)
@@ -214,13 +214,24 @@ struct QuickButton: View {
   }
 }
 
-/// Expense, to-do and voice side by side: three choices, no more.
+/// Expense, to-do and a line to write side by side: three choices, no more.
+/// Under them, how to write that line.
 struct QuickRow: View {
   var body: some View {
-    HStack(spacing: 6) {
-      QuickButton(action: "expense", symbol: "creditcard", fallback: "Expense")
-      QuickButton(action: "todo", symbol: "plus.circle", fallback: "To-do")
-      QuickButton(action: "voice", symbol: "mic", fallback: "Voice")
+    VStack(spacing: 4) {
+      HStack(spacing: 6) {
+        QuickButton(action: "expense", symbol: "creditcard", fallback: "Expense")
+        QuickButton(action: "todo", symbol: "plus.circle", fallback: "To-do")
+        QuickButton(action: "note", symbol: "square.and.pencil", fallback: "Write")
+      }
+      // Without the buttons there is nothing to explain.
+      if #available(iOS 17.0, *) {
+        Text(SurfaceStore.label("guide", "Tap Write, then type “4.50 coffee”"))
+          .font(.system(.caption2, design: .rounded))
+          .foregroundStyle(.white.opacity(0.7))
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
+      }
     }
   }
 }
@@ -293,7 +304,7 @@ struct DayLiveActivity: Widget {
             .contentTransition(.opacity)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          VStack(spacing: 8) {
+          VStack(spacing: 6) {
             DayNextRow(state: context.state)
             QuickRow()
           }
@@ -318,7 +329,7 @@ struct DayLockScreenView: View {
   let state: DayAttributes.ContentState
 
   var body: some View {
-    VStack(spacing: 10) {
+    VStack(spacing: 8) {
       HStack(spacing: 12) {
         CompanionPicture(image: SurfaceStore.image(next: false), size: 52)
         VStack(alignment: .leading, spacing: 4) {
@@ -536,13 +547,13 @@ struct TodoControl: ControlWidget {
 }
 
 @available(iOS 18.0, *)
-struct VoiceControl: ControlWidget {
+struct NoteControl: ControlWidget {
   var body: some ControlWidgetConfiguration {
-    StaticControlConfiguration(kind: "com.luxofons.socius.control.voice") {
-      ControlWidgetButton(action: OpenSociusIntent("voice")) {
-        Label(SurfaceStore.label("voice", "Voice"), systemImage: "mic")
+    StaticControlConfiguration(kind: "com.luxofons.socius.control.note") {
+      ControlWidgetButton(action: OpenSociusIntent("note")) {
+        Label(SurfaceStore.label("note", "Write"), systemImage: "square.and.pencil")
       }
     }
-    .displayName("Socius: \(SurfaceStore.label("voice", "Voice"))")
+    .displayName("Socius: \(SurfaceStore.label("note", "Write"))")
   }
 }

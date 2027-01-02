@@ -3,5 +3,5 @@
 "NSCameraUsageDescription" = "Take photos of papers and bills, and scan the code that turns an alarm off.";
 "NSMotionUsageDescription" = "Count your shakes or steps to turn an alarm off.";
 "NSPhotoLibraryUsageDescription" = "Choose photos to keep in your wallet.";
-"NSMicrophoneUsageDescription" = "Speak instead of typing your to-dos and messages.";
+"NSMicrophoneUsageDescription" = "Speak instead of typing your to-dos and expenses.";
 "NSSpeechRecognitionUsageDescription" = "Turn what you say into text.";

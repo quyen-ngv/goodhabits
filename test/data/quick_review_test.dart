@@ -1,3 +1,4 @@
+import 'package:companion/config/features.dart';
 import 'package:companion/data/repositories/chat_repository.dart';
 import 'package:companion/data/repositories/quick_entry_repository.dart';
 import 'package:companion/data/repositories/settings_repository.dart';
@@ -59,6 +60,10 @@ class _Assistant implements AssistantService {
 }
 
 void main() {
+  // The parts a model answers are hidden for now; they still have to work.
+  setUp(() => Features.assistant = true);
+  tearDown(() => Features.assistant = false);
+
   // A Tuesday, eight in the evening.
   final now = DateTime(2026, 3, 10, 20);
   late InMemoryTaskRepository tasks;

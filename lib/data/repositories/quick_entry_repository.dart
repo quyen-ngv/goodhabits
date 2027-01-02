@@ -270,19 +270,26 @@ class QuickEntryRepository {
     return count;
   }
 
+  /// Says in a few words where [saved] went, or that nothing was added.
+  String titleFor(List<QuickSaved> saved) {
+    final l10n = _l10n();
+    return switch (saved.firstOrNull) {
+      null => l10n.quickFailed,
+      (expense: _?, task: _, event: _, note: _) => l10n.quickAddedSpending,
+      (event: final event?, task: _, expense: _, note: _) =>
+        l10n.chatActionEvent(event.title),
+      (note: _?, task: _, expense: _, event: _) => l10n.quickAddedNote,
+      _ => l10n.quickAddedTodo,
+    };
+  }
+
   Future<void> _tell(String line, List<QuickSaved> saved) {
     final l10n = _l10n();
     return _surfaceService.showQuickResult(
-      title: switch (saved.firstOrNull) {
-        null => l10n.quickFailed,
-        (expense: _?, task: _, event: _, note: _) => l10n.quickAddedSpending,
-        (event: final event?, task: _, expense: _, note: _) =>
-          l10n.chatActionEvent(event.title),
-        (note: _?, task: _, expense: _, event: _) => l10n.quickAddedNote,
-        _ => l10n.quickAddedTodo,
-      },
+      title: titleFor(saved),
       body: saved.isEmpty
-          ? l10n.quickFailedBody(_short(line))
+          // With how to write it, for the next try.
+          ? '${l10n.quickFailedBody(_short(line))}\n${l10n.quickNoticeBody}'
           : saved.map(describe).join('\n'),
       isAdded: saved.isNotEmpty,
     );
@@ -301,7 +308,10 @@ class QuickEntryRepository {
         title: l10n.quickNoticeTitle,
         body: l10n.quickNoticeBody,
         action: l10n.quickNoticeAction,
-        hint: l10n.quickNoticeHint,
+        hint: '${l10n.commandSpendExample} · ${l10n.commandTodoExample}',
+        guide:
+            '${l10n.spendingTitle}: ${l10n.commandSpendExample}\n'
+            '${l10n.kindTodo}: ${l10n.commandTodoExample}',
         notYetTitle: l10n.quickNotYet,
         notYetBody: l10n.quickNotYetBody,
         channelName: l10n.quickNoticeTitle,

@@ -435,7 +435,7 @@ object QuickEntryNotice {
         context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     private val TEXTS = listOf(
-        "title", "body", "action", "hint", "notYetTitle", "notYetBody",
+        "title", "body", "action", "hint", "guide", "notYetTitle", "notYetBody",
         "channelName", "resultChannelName",
     )
 
@@ -535,10 +535,15 @@ object QuickEntryNotice {
             texts.getString("action", null).orEmpty(),
             send,
         ).addRemoteInput(input).build()
+        val body = result ?: texts.getString("body", null).orEmpty()
+        // Pulled open, it shows how to write each kind of line.
+        val guide = listOfNotNull(result, texts.getString("guide", null))
+            .filter { it.isNotEmpty() }.joinToString("\n").ifEmpty { body }
         builder
             .setSmallIcon(R.drawable.ic_stat_companion)
             .setContentTitle(texts.getString("title", null).orEmpty())
-            .setContentText(result ?: texts.getString("body", null).orEmpty())
+            .setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(guide))
             .setShowWhen(false)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

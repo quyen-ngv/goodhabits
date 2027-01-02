@@ -5,8 +5,6 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:provider/provider.dart';
 import '../../../core/fx.dart';
 
-import '../../../../data/repositories/journey_repository.dart';
-import '../../../../domain/models/journey.dart';
 import '../../../../domain/models/companion_mood.dart';
 import '../../../../domain/models/pet.dart';
 import '../../../../domain/models/plant.dart';
@@ -23,9 +21,8 @@ import '../../../core/widgets/home_art.dart';
 import '../../plan/view_models/plan_view_model.dart';
 import '../view_models/pet_view_model.dart';
 import 'garden_section.dart';
-import '../../cutback/views/mission_tile.dart';
+import 'fold.dart';
 import 'how_to_sheet.dart';
-import 'journey_card.dart';
 import 'reward_celebration.dart';
 import 'pet_texts.dart';
 
@@ -41,22 +38,18 @@ class PetScreen extends StatefulWidget {
     super.key,
     required this.viewModel,
     required this.companionName,
-    required this.onOpenMission,
-    this.journeys,
+    required this.today,
     this.opensAtGarden = false,
   });
 
   /// Whether the garden is what the user came for.
   final bool opensAtGarden;
 
-  /// The companion's trips; the room shows them when given.
-  final JourneyRepository? journeys;
-
   final PetViewModel viewModel;
   final String companionName;
 
-  /// Opens the screen of today's mission.
-  final VoidCallback onOpenMission;
+  /// Today's mission and how the day went, under the companion.
+  final Widget today;
 
   @override
   State<PetScreen> createState() => _PetScreenState();
@@ -175,12 +168,9 @@ class _PetScreenState extends State<PetScreen> {
       body: NotificationListener<ScrollNotification>(
         onNotification: _onScroll,
         child: ListenableBuilder(
-          listenable: Listenable.merge([viewModel, widget.journeys]),
+          listenable: viewModel,
           builder: (context, _) {
             final pet = viewModel.pet;
-            final journey = widget.journeys?.journey ?? const Journey();
-            final isAway =
-                journey.statusAt(DateTime.now()) == JourneyStatus.away;
             final isAsleep = isBedtime(DateTime.now());
             // The room is the first thing in the list and scrolls away
             // with it. The companion takes strokes in every direction, so
@@ -190,12 +180,10 @@ class _PetScreenState extends State<PetScreen> {
               topInset: MediaQuery.viewPaddingOf(this.context).top,
               pet: pet,
               garden: viewModel.garden,
-              stage: journey.stage,
-              isAway: isAway,
               isAsleep: isAsleep,
               hint: isAsleep
                   ? l10n.petSleeping(widget.companionName)
-                  : viewModel.isResting && !isAway
+                  : viewModel.isResting
                   ? l10n.restLine(widget.companionName)
                   : null,
               treatsGiven: viewModel.treatsGiven,
@@ -218,15 +206,7 @@ class _PetScreenState extends State<PetScreen> {
                         label: Text(l10n.restEnd),
                       ),
                     ),
-                  if (widget.journeys case final journeys?)
-                    JourneyCard(
-                      repository: journeys,
-                      companionName: widget.companionName,
-                    ),
-                  Padding(
-                    padding: _sectionPadding,
-                    child: MissionTile(onOpen: widget.onOpenMission),
-                  ),
+                  Padding(padding: _sectionPadding, child: widget.today),
                 ],
                 _RoomTab.garden => [
                   Padding(
@@ -313,7 +293,7 @@ class _PetScreenState extends State<PetScreen> {
                     ],
                   ),
                   ..._nextGift(l10n, pet),
-                  _Fold(
+                  Fold(
                     title: l10n.petSectionRoom,
                     child: Column(
                       children: [
@@ -413,8 +393,6 @@ class _Room extends StatelessWidget {
     required this.topInset,
     required this.pet,
     required this.garden,
-    required this.stage,
-    required this.isAway,
     required this.isAsleep,
     required this.hint,
     required this.treatsGiven,
@@ -427,11 +405,6 @@ class _Room extends StatelessWidget {
   final Garden garden;
 
   /// Asleep, it is not fed; it still likes a gentle stroke.
-  /// How grown it is: a young one is smaller.
-  final GrowthStage stage;
-
-  /// Out on a trip: the room is empty until it is back.
-  final bool isAway;
   final bool isAsleep;
 
   /// What it is doing when it cannot play; null while it can.
@@ -474,23 +447,23 @@ class _Room extends StatelessWidget {
         child: Stack(
           children: [
             SceneShade(phase: phase, height: isCard ? 72 : topInset + 88),
-            if (!isAway)
-              Align(
-                alignment: const Alignment(0.25, 1),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: _foot),
-                  child: CompanionCharacter(
-                    mood: isAsleep ? CompanionMood.sleepy : CompanionMood.happy,
-                    size: size * (0.79 + 0.07 * stage.index),
-                    look: pet.look,
-                    growth: 0.35,
-                    treats: treatsGiven,
-                    isInteractive: true,
-                    isPettable: true,
-                    colors: sceneCompanionColors(phase),
-                  ),
+            Align(
+              alignment: const Alignment(0.25, 1),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: _foot),
+                child: CompanionCharacter(
+                  mood: isAsleep ? CompanionMood.sleepy : CompanionMood.happy,
+                  // A young one is smaller.
+                  size: size * (0.79 + 0.07 * (pet.look.stage?.index ?? 0)),
+                  look: pet.look,
+                  growth: 0.35,
+                  treats: treatsGiven,
+                  isInteractive: true,
+                  isPettable: true,
+                  colors: sceneCompanionColors(phase),
                 ),
               ),
+            ),
             if (treatsGiven > 0)
               Align(
                 alignment: const Alignment(0.25, 1),
@@ -669,35 +642,6 @@ class _Tabs extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// A section that stays closed until it is asked for, so the page shows
-/// only what matters now.
-class _Fold extends StatelessWidget {
-  const _Fold({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Theme(
-      data: theme.copyWith(dividerColor: Colors.transparent),
-      child: ExpansionTile(
-        trailing: const Icon(LucideIcons.chevrons_up_down, size: 20),
-        tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-        childrenPadding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        title: Text(
-          title,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        children: [child],
       ),
     );
   }

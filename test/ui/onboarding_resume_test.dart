@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:companion/config/features.dart';
 import 'package:companion/data/repositories/access_repository.dart';
 import 'package:companion/data/repositories/blocker_repository.dart';
 import 'package:companion/data/repositories/settings_repository.dart';
@@ -22,6 +23,10 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../fakes/fake_services.dart';
 
 void main() {
+  // The parts a model answers are hidden for now; they still have to work.
+  setUp(() => Features.assistant = true);
+  tearDown(() => Features.assistant = false);
+
   late SettingsRepository repository;
   late SettingsViewModel settings;
   late List<String> habits;

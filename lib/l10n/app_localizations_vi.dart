@@ -989,7 +989,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsScene => 'Khung cảnh';
 
   @override
-  String get sceneAuto => 'Tự động';
+  String get sceneAuto => 'Theo nhân vật';
 
   @override
   String get sceneHills => 'Đồi cỏ';
@@ -1005,6 +1005,86 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sceneCity => 'Thành phố';
+
+  @override
+  String get sceneLavender => 'Đồng oải hương';
+
+  @override
+  String get sceneCanal => 'Phố kênh đào';
+
+  @override
+  String get sceneLighthouse => 'Hải đăng';
+
+  @override
+  String get sceneCanyon => 'Hẻm núi đỏ';
+
+  @override
+  String get sceneAutumn => 'Rừng thu';
+
+  @override
+  String get sceneFuji => 'Núi Phú Sĩ';
+
+  @override
+  String get sceneTorii => 'Cổng đền Torii';
+
+  @override
+  String get sceneHanok => 'Làng Hanok';
+
+  @override
+  String get sceneJeju => 'Đảo Jeju';
+
+  @override
+  String get lockTitle => 'Màn hình khóa';
+
+  @override
+  String get lockShow => 'Hiện trên màn hình khóa';
+
+  @override
+  String get lockShowHint =>
+      'Ảnh này thay cho ảnh khóa hiện tại, và ai nhìn vào máy cũng đọc được. Tắt đi thì màn hình khóa dùng ảnh của màn hình chính.';
+
+  @override
+  String get lockApps => 'Đang chặn';
+
+  @override
+  String lockAppsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đang chặn $count app',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockNothing => 'Không còn việc gì';
+
+  @override
+  String get lockFailed => 'Máy này không cho đổi ảnh màn hình khóa.';
+
+  @override
+  String get lockIosIntro =>
+      'Trên iPhone chỉ app Phím tắt mới đổi được ảnh. Cài một lần là xong:';
+
+  @override
+  String get lockIosTime =>
+      'Mở Phím tắt, chọn Tự động hóa, bấm + rồi chọn Thời gian trong ngày. Đặt 5:00, Hằng ngày và Chạy ngay.';
+
+  @override
+  String lockIosAction(String action) {
+    return 'Thêm tác vụ “$action” của Socius.';
+  }
+
+  @override
+  String get lockIosSet =>
+      'Sau đó thêm tác vụ đặt ảnh nền. Chọn Màn hình khóa và tắt Hiển thị bản xem trước.';
+
+  @override
+  String get lockIosRepeat =>
+      'Làm tương tự cho 11:00, 17:00 và 21:00 để cảnh đổi theo ngày và đêm.';
+
+  @override
+  String get lockIosOpen => 'Mở Phím tắt';
 
   @override
   String walletCardKeeper(String name) {
@@ -1958,272 +2038,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get widgetQuickVoice => 'Nói';
 
   @override
-  String journeyTitle(String name) {
-    return 'Những chuyến đi của $name';
-  }
+  String get stageBaby => 'Bé xíu';
 
   @override
-  String journeyHomeHint(String name) {
-    return 'Làm xong danh sách hôm nay hoặc để cây nở hoa là $name lên đường.';
-  }
+  String get stageSmall => 'Nhỏ';
 
   @override
-  String journeyDoneToday(String name) {
-    return 'Hôm nay $name đã đi rồi. Mai đi tiếp nhé.';
-  }
+  String get stageBig => 'Lớn';
 
   @override
-  String journeyAway(String name, String time) {
-    return '$name đi chơi rồi, $time về kể chuyện cho bạn';
-  }
-
-  @override
-  String journeyBack(String name) {
-    return '$name đã về và có chuyện muốn kể';
-  }
-
-  @override
-  String get journeyHear => 'Nghe kể chuyện';
-
-  @override
-  String journeyFound(String name, String thing) {
-    return '$name mang về: $thing';
-  }
-
-  @override
-  String get journeyJustListen => 'Chỉ nghe thôi';
-
-  @override
-  String get journeyStageBaby => 'Bé xíu';
-
-  @override
-  String get journeyStageSmall => 'Nhỏ';
-
-  @override
-  String get journeyStageBig => 'Lớn';
-
-  @override
-  String get journeyStageGrown => 'Trưởng thành';
-
-  @override
-  String journeyGrow(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Còn $count chuyến nữa là $name lớn thêm',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String journeyGrownUp(String name) {
-    return '$name đã trưởng thành';
-  }
-
-  @override
-  String journeyTrips(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count chuyến đi',
-      zero: 'Chưa có chuyến nào',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get traitCurious => 'Tò mò';
-
-  @override
-  String get traitCalm => 'Điềm tĩnh';
-
-  @override
-  String get traitPlayful => 'Vui nhộn';
-
-  @override
-  String get traitCaring => 'Chu đáo';
-
-  @override
-  String get traitBrave => 'Dũng cảm';
-
-  @override
-  String get journeyCharacter => 'Tính cách';
-
-  @override
-  String journeyCharacterEmpty(String name) {
-    return 'Trả lời các câu hỏi của $name, tính cách sẽ dần hình thành.';
-  }
-
-  @override
-  String journeyBook(int count, int total) {
-    return 'Khám phá · $count/$total';
-  }
-
-  @override
-  String get journeyUnknown => 'Chưa tìm thấy';
-
-  @override
-  String journeyEnergy(int count, int max) {
-    return 'Bữa ăn mang theo · $count/$max';
-  }
-
-  @override
-  String journeyEnergyHint(String name) {
-    return '$name ăn no sẽ đi xa hơn và tìm được thứ hiếm hơn.';
-  }
-
-  @override
-  String get tale0 =>
-      'Mình đi theo một hàng kiến về tận tổ. Chúng khiêng những thứ to gấp mười lần mình mà chẳng than một câu.';
-
-  @override
-  String get tale1 =>
-      'Mình ngồi bên ao cho tới khi một chú ếch chịu ngồi cạnh. Hai đứa chẳng nói gì. Vậy mà thật tuyệt.';
-
-  @override
-  String get tale2 =>
-      'Gió làm mình lạc hướng một lúc. Rồi mình thấy ngọn đồi của chúng ta, và mọi thứ lại ổn.';
-
-  @override
-  String get tale3 =>
-      'Mình gặp một bạn ốc sên đi cùng đường. Hai đứa đua nhau. Mình không nói ai thắng đâu.';
-
-  @override
-  String get tale4 =>
-      'Trời mưa nên mình trú dưới một chiếc lá to và lắng nghe. Mưa rơi trên mỗi chiếc lá nghe một kiểu.';
-
-  @override
-  String get tale5 =>
-      'Mình leo lên tảng đá cao nhất. Từ trên đó, cả một ngày trông nhỏ xíu và làm được hết.';
-
-  @override
-  String get tale6 =>
-      'Một chú chim dạy mình ba nốt nhạc. Mình tập suốt đường về.';
-
-  @override
-  String get tale7 =>
-      'Mình tìm được một chỗ cỏ mềm tới mức suýt ngủ quên. Mình để dành, hôm nào chỉ cho bạn.';
-
-  @override
-  String get tale8 =>
-      'Mình giúp một bạn bọ cánh cứng lật lại. Bạn ấy đi luôn không cảm ơn, nhưng không sao.';
-
-  @override
-  String get tale9 =>
-      'Mình ngắm mây, có một đám trông y như bạn lúc làm xong hết việc.';
-
-  @override
-  String get tale10 =>
-      'Mình băng qua suối trên mấy hòn đá. Hòn thứ ba lung lay. Mình vẫn bước.';
-
-  @override
-  String get tale11 =>
-      'Mình đi tới khi nắng chuyển màu vàng, rồi chỉ muốn về nhà kể cho bạn nghe.';
-
-  @override
-  String get find0 => 'Một viên sỏi suối nhẵn';
-
-  @override
-  String get find1 => 'Một chiếc lông vũ';
-
-  @override
-  String get find2 => 'Một hạt sồi';
-
-  @override
-  String get find3 => 'Một cây cỏ bốn lá';
-
-  @override
-  String get find4 => 'Một vỏ sò';
-
-  @override
-  String get find5 => 'Một quả thông';
-
-  @override
-  String get find6 => 'Một chiếc cúc áo đỏ';
-
-  @override
-  String get find7 => 'Một bông hoa khô';
-
-  @override
-  String get find8 => 'Một chiếc đèn lồng tí hon';
-
-  @override
-  String get find9 => 'Một tấm bản đồ rách một góc';
-
-  @override
-  String get find10 => 'Một hòn đá hình ngôi sao';
-
-  @override
-  String get find11 => 'Một lọ sương sớm';
-
-  @override
-  String get find12 => 'Một chiếc chuông bạc';
-
-  @override
-  String get find13 => 'Một chiếc lá hoá đá';
-
-  @override
-  String get find14 => 'Một chiếc la bàn chỉ về nhà';
-
-  @override
-  String get find15 => 'Một viên bi có cả dải ngân hà bên trong';
-
-  @override
-  String get ask0 =>
-      'Gặp một con đường lạ, bạn đi luôn hay dừng lại ngắm trước?';
-
-  @override
-  String get ask0a => 'Đi luôn';
-
-  @override
-  String get ask0b => 'Dừng lại ngắm';
-
-  @override
-  String get ask1 =>
-      'Điều gì làm một ngày vui hơn: một trò chơi ngớ ngẩn, hay làm điều tốt cho ai đó?';
-
-  @override
-  String get ask1a => 'Một trò chơi';
-
-  @override
-  String get ask1b => 'Một điều tốt';
-
-  @override
-  String get ask2 => 'Khi thấy hơi sợ, bạn cứ làm hay đợi tới khi thấy ổn?';
-
-  @override
-  String get ask2a => 'Cứ làm';
-
-  @override
-  String get ask2b => 'Đợi một chút';
-
-  @override
-  String get ask3 => 'Có một giờ rảnh, bạn sẽ học điều mới hay chỉ chơi thôi?';
-
-  @override
-  String get ask3a => 'Học điều mới';
-
-  @override
-  String get ask3b => 'Chỉ chơi thôi';
-
-  @override
-  String get ask4 =>
-      'Bạn của bạn có một ngày tệ. Bạn ở bên cạnh, hay đi giải quyết vấn đề?';
-
-  @override
-  String get ask4a => 'Ở bên cạnh';
-
-  @override
-  String get ask4b => 'Đi giải quyết';
-
-  @override
-  String get ask5 => 'Bạn thích buổi tối thế nào: yên tĩnh hay thật vui?';
-
-  @override
-  String get ask5a => 'Yên tĩnh';
-
-  @override
-  String get ask5b => 'Thật vui';
+  String get stageGrown => 'Trưởng thành';
 
   @override
   String get guardOffTitle => 'Việc tạm dừng ứng dụng đã ngừng';
@@ -2295,12 +2119,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String rewardTreatsUse(String name) {
-    return 'Bánh là đồ ăn của $name. Ăn no, bạn ấy lên đường đi chơi và lớn dần.';
+    return 'Bánh là đồ ăn của $name. Cho ăn lúc nào cũng được.';
   }
 
   @override
   String rewardGrewUse(String name) {
-    return 'Mỗi chuyến đi giúp $name lớn thêm một chút.';
+    return 'Mỗi nhiệm vụ bạn làm xong giúp $name lớn thêm một chút.';
   }
 
   @override
@@ -2339,11 +2163,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get liveTick => 'Xong';
-
-  @override
-  String journeyWidgetAway(String name) {
-    return '$name đi chơi rồi';
-  }
 
   @override
   String get alarmKitTitle => 'Đến giờ dậy rồi';
@@ -2792,59 +2611,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeIgloo => 'Nhà tuyết';
 
   @override
-  String get talesByKind =>
-      'Mình ngồi yên cạnh một tảng đá cả tiếng. Một chú chim sẻ đậu nhầm lên mình.|Mình gặp một bức tường ấm nên phải nằm lên. Mất gần hết chuyến đi. Rất đáng.|Mình chạy hết cánh đồng, tai bay phấp phới. Rồi mình chạy ngược lại, vì thích quá.|Mình bắt tay với một tổ ong. Các bạn ấy khá lịch sự. Giờ mình đứng xa một chút.|Mình nhảy từ bậc thềm xuống và vỗ cánh. Bay ngắn thôi, nhưng vẫn là bay.|Mình tha một cành cây về suốt quãng đường. Tới cổng thì nó không lọt. Mình và cành cây vẫn đang bàn bạc.|Mình lần theo một dãy dấu chân, rất khẽ, rất lâu. Hoá ra là chân mình.|Mình trượt bụng xuống đồi. Tới chân đồi, mình đi bộ lên lại, rất nghiêm túc.|Mình chào một bạn cá, và bạn ấy trả lời. Hình như là chuyện thời tiết.|Mình trôi qua một buổi dã ngoại và che cho họ chút bóng mát. Có người cảm ơn cái cây.|Mình thử doạ một quả bí ngô. Nó không nhúc nhích. Một quả bí rất can đảm.|Mình treo mình trên chiếc lá để nhìn thế giới lộn ngược. Vẫn vậy thôi, chỉ có đàn vịt trông ngạc nhiên.';
-
-  @override
-  String get talesByStage =>
-      'Hôm nay mình tự đi qua khỏi cối xay. Sau đó vẫn còn đường. Mình thắc mắc chuyện này lâu rồi.|Giờ mình với tới cành thấp nhất rồi. Trên đó chẳng có gì. Mình kiểm tra hai lần.|Có chiếc thuyền cũ nằm trong đám sậy, mình trèo lên làm thuyền trưởng. Một bạn vịt lên theo, rồi thêm bốn bạn nữa. Cả nhóm thống nhất hướng đi, nhưng chẳng ai chèo. Lúc nắng xế, mình bảo tới nơi rồi, thế là ai cũng hài lòng bước xuống.|Mình gặp một bác chuột chũi đang đào đường ra biển. Mình bảo xa lắm đấy. Bác nói mỗi ngày bác chỉ đào tới bữa trưa. Mình đào giúp một lúc thì gặp củ cải. Bác vui lắm, vì bác đâu có tính tới củ cải.|Mình trở lại cái ao của những chuyến đi đầu. Mình nhớ nó mênh mông lắm. Thật ra ao khá nhỏ, và chú ếch giờ đã làm ông. Lúc đầu ông không nhận ra mình. Rồi ông nhích sang một bên như hồi trước, và mình ngồi xuống.|Một bạn nhím bé xíu hỏi mình đường ra bìa rừng. Mình biết đường nên hai đứa cùng đi, theo tốc độ của bạn ấy. Mất cả buổi chiều. Bạn ấy giảng cho mình nhiều điều. Khoảng một nửa là đúng.';
-
-  @override
-  String get situationTales =>
-      'Mình tự đan một chiếc khăn. Một đầu rộng gấp đôi đầu kia. Mình thấy nó tuyệt đẹp.|Mình vẫy chào một người ngoài đồng, vẫy lâu lắm. Hoá ra là bù nhìn. Chuyện này chỉ hai đứa mình biết thôi nhé.|Mình nghĩ ra một câu đùa. Vì sao ốc sên xách vali? Vì bạn ấy chuyển nhà. Chưa bạn ốc nào cười.|Mình nặn một cái cốc đất sét. Nó méo và rỉ nước bên trái, nên mình uống bên phải. Dùng rất tốt.|Mình tập chào cô cú cả ngày. Lúc gặp, mình lại nói “chúc ngon miệng”. Cô ấy có đang ăn đâu.|Suốt một tuần, sáng nào mình cũng chào một bụi cây, còn tưới nước nữa. Hoá ra là bạn nhím. Bạn ấy kiên nhẫn thật.';
-
-  @override
-  String get situationRecalls =>
-      'Mình có quàng chiếc khăn tự đan. Đầu rộng là để chắn gió.|Mình lại đi ngang chỗ bù nhìn. Lần này mình chỉ gật đầu.|Mình kể câu đùa xách vali cho một bạn ốc khác. Bạn ấy vẫn đang suy nghĩ.|Mình mang theo cái cốc méo. Giờ nó rỉ cả bên phải. Mình uống nhanh lên là được.|Mình gặp cô cú và chào buổi tối rất chuẩn. Rồi mình đâm vào cánh cửa.|Hôm nay bạn nhím chào mình trước. Mình lại đang cầm bình tưới. Quen tay.';
-
-  @override
-  String get situationOpen => 'Ở nhà vừa có chuyện nho nhỏ';
-
-  @override
-  String get situationClose => 'Cảm ơn đã kể mình nghe';
-
-  @override
-  String get journeyAbilities =>
-      'Kể bạn nghe về các chuyến đi|Thỉnh thoảng tìm được đồ ở xa dù chưa ăn|Kể những câu chuyện dài hơn|Có thể mang về hai món';
-
-  @override
-  String journeyNextAbility(String stage, String ability) {
-    return 'Sắp tới ($stage): $ability';
-  }
-
-  @override
-  String get tasteNames =>
-      'quả mọng|bánh mì nóng|mì nước|mật ong|dưa muối|cà rốt|ao vắng|đồi cao|thư viện cũ|chợ đông|rừng sâu|bờ biển|mưa nhỏ|tuyết mới|sương sớm|gió lớn|nắng ấm|sấm';
-
-  @override
-  String get tasteTitle => 'Sở thích';
-
-  @override
-  String tasteLikes(String things) {
-    return 'Thích: $things';
-  }
-
-  @override
-  String tasteDislikes(String things) {
-    return 'Không mê lắm: $things';
-  }
-
-  @override
-  String tasteMore(String name) {
-    return 'Qua từng chuyến đi, bạn sẽ hiểu $name hơn.';
-  }
-
-  @override
   String get petSectionRoom => 'Căn phòng';
 
   @override
@@ -3006,11 +2772,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get petTabCloset => 'Tủ đồ';
-
-  @override
-  String petAbout(String name) {
-    return 'Xem thêm về $name';
-  }
 
   @override
   String get storyNew => 'Khu vườn có thêm';
@@ -3460,4 +3221,53 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get chatSigns => 'Những gì mình ghi được';
+
+  @override
+  String get quickGuideTitle => 'Cách ghi một dòng';
+
+  @override
+  String get quickGuideSpend =>
+      'Ghi tên khoản chi và số tiền. Ghi nhiều khoản một lần cũng được.';
+
+  @override
+  String get quickGuideSpendMany => 'ăn trưa 50k, taxi 80k';
+
+  @override
+  String get quickGuideTodo =>
+      'Ghi việc cần làm. Thêm ngày giờ thì app sẽ nhắc.';
+
+  @override
+  String get quickGuideTodoWeekly => 'tập gym thứ 2 hàng tuần 7h';
+
+  @override
+  String get quickGuideNotice => 'Ghi từ thanh thông báo';
+
+  @override
+  String quickGuideNoticeOpen(String name) {
+    return 'Kéo thanh thông báo xuống, tìm “$name”.';
+  }
+
+  @override
+  String get quickGuideIsland => 'Ghi từ Dynamic Island';
+
+  @override
+  String get quickGuideIslandOpen =>
+      'Nhấn giữ Dynamic Island, hoặc xem ở màn hình khoá.';
+
+  @override
+  String quickGuideTap(String action) {
+    return 'Bấm “$action”.';
+  }
+
+  @override
+  String get quickGuideSend =>
+      'Gõ một dòng rồi gửi. App báo ngay đã thêm được hay chưa.';
+
+  @override
+  String islandGuide(String action, String example) {
+    return 'Bấm $action rồi gõ “$example”';
+  }
+
+  @override
+  String get calendarAddEvent => 'Ngày cần nhớ';
 }

@@ -998,7 +998,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsScene => 'Landschap';
 
   @override
-  String get sceneAuto => 'Automatisch';
+  String get sceneAuto => 'Bij mijn maatje';
 
   @override
   String get sceneHills => 'Groene heuvels';
@@ -1014,6 +1014,88 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sceneCity => 'Stad';
+
+  @override
+  String get sceneLavender => 'Lavendelvelden';
+
+  @override
+  String get sceneCanal => 'Grachtenstad';
+
+  @override
+  String get sceneLighthouse => 'Vuurtorenkust';
+
+  @override
+  String get sceneCanyon => 'Rode canyon';
+
+  @override
+  String get sceneAutumn => 'Herfstbos';
+
+  @override
+  String get sceneFuji => 'Fuji';
+
+  @override
+  String get sceneTorii => 'Torii-poort';
+
+  @override
+  String get sceneHanok => 'Hanok-dorp';
+
+  @override
+  String get sceneJeju => 'Jeju-eiland';
+
+  @override
+  String get lockTitle => 'Toegangsscherm';
+
+  @override
+  String get lockShow => 'Tonen op het toegangsscherm';
+
+  @override
+  String get lockShowHint =>
+      'Dit vervangt je afbeelding op het toegangsscherm, en iedereen die de telefoon ziet kan het lezen. Zet je het uit, dan zie je daar de afbeelding van je beginscherm.';
+
+  @override
+  String get lockApps => 'Geblokkeerd';
+
+  @override
+  String lockAppsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps geblokkeerd',
+      one: '1 app geblokkeerd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockNothing => 'Niets meer te doen';
+
+  @override
+  String get lockFailed =>
+      'Deze telefoon liet het wijzigen van de afbeelding niet toe.';
+
+  @override
+  String get lockIosIntro =>
+      'Op een iPhone kan alleen de app Opdrachten de afbeelding wijzigen. Stel het één keer in:';
+
+  @override
+  String get lockIosTime =>
+      'Tik in Opdrachten op Automatisering, dan op + en Tijdstip. Kies 5:00, Dagelijks en Voer direct uit.';
+
+  @override
+  String lockIosAction(String action) {
+    return 'Voeg de taak ‘$action’ van Socius toe.';
+  }
+
+  @override
+  String get lockIosSet =>
+      'Voeg daarna de taak toe die de achtergrond instelt. Kies Toegangsscherm en zet de voorvertoning uit.';
+
+  @override
+  String get lockIosRepeat =>
+      'Doe hetzelfde voor 11:00, 17:00 en 21:00, dan volgt het landschap de dag.';
+
+  @override
+  String get lockIosOpen => 'Open Opdrachten';
 
   @override
   String walletCardKeeper(String name) {
@@ -2000,276 +2082,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get widgetQuickVoice => 'Spreken';
 
   @override
-  String journeyTitle(String name) {
-    return 'De reisjes van $name';
-  }
+  String get stageBaby => 'Baby';
 
   @override
-  String journeyHomeHint(String name) {
-    return 'Maak de lijst van vandaag af of laat de plant bloeien en $name gaat op reis.';
-  }
+  String get stageSmall => 'Kleintje';
 
   @override
-  String journeyDoneToday(String name) {
-    return '$name is vandaag al op pad geweest. Morgen weer.';
-  }
+  String get stageBig => 'Grote';
 
   @override
-  String journeyAway(String name, String time) {
-    return '$name is op pad. Om $time terug met een verhaal voor je';
-  }
-
-  @override
-  String journeyBack(String name) {
-    return '$name is terug met een verhaal';
-  }
-
-  @override
-  String get journeyHear => 'Hoor het verhaal';
-
-  @override
-  String journeyFound(String name, String thing) {
-    return '$name heeft meegebracht: $thing';
-  }
-
-  @override
-  String get journeyJustListen => 'Alleen luisteren';
-
-  @override
-  String get journeyStageBaby => 'Baby';
-
-  @override
-  String get journeyStageSmall => 'Kleintje';
-
-  @override
-  String get journeyStageBig => 'Grote';
-
-  @override
-  String get journeyStageGrown => 'Volwassen';
-
-  @override
-  String journeyGrow(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Nog $count reizen en $name groeit',
-      one: 'Nog 1 reis en $name groeit',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String journeyGrownUp(String name) {
-    return '$name is helemaal volgroeid';
-  }
-
-  @override
-  String journeyTrips(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count reizen',
-      one: '1 reis',
-      zero: 'Nog geen reizen',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get traitCurious => 'Nieuwsgierig';
-
-  @override
-  String get traitCalm => 'Rustig';
-
-  @override
-  String get traitPlayful => 'Speels';
-
-  @override
-  String get traitCaring => 'Zorgzaam';
-
-  @override
-  String get traitBrave => 'Dapper';
-
-  @override
-  String get journeyCharacter => 'Karakter';
-
-  @override
-  String journeyCharacterEmpty(String name) {
-    return 'Beantwoord de vragen van $name, dan krijgt het karakter vorm.';
-  }
-
-  @override
-  String journeyBook(int count, int total) {
-    return 'Vondsten · $count van $total';
-  }
-
-  @override
-  String get journeyUnknown => 'Nog niet gevonden';
-
-  @override
-  String journeyEnergy(int count, int max) {
-    return 'Eten voor onderweg · $count van $max';
-  }
-
-  @override
-  String journeyEnergyHint(String name) {
-    return 'Met een volle buik komt $name verder en vindt zeldzamere dingen.';
-  }
-
-  @override
-  String get tale0 =>
-      'Ik volgde een rij mieren tot aan hun hoop. Ze dragen dingen tien keer zo groot als zijzelf en klagen nooit.';
-
-  @override
-  String get tale1 =>
-      'Ik zat bij de vijver tot een kikker me genoeg vertrouwde om erbij te komen. Geen woord. Het was perfect.';
-
-  @override
-  String get tale2 =>
-      'De wind draaide me om en ik was even verdwaald. Toen zag ik onze heuvel en was alles weer goed.';
-
-  @override
-  String get tale3 =>
-      'Ik kwam een slak tegen die dezelfde kant op ging. We deden een wedstrijdje. Ik zeg niet wie won.';
-
-  @override
-  String get tale4 =>
-      'Het regende, dus ik wachtte onder een groot blad en luisterde. Regen klinkt op elk blad anders.';
-
-  @override
-  String get tale5 =>
-      'Ik klom op de hoogste rots die ik kon vinden. Daarboven lijkt een hele dag klein en haalbaar.';
-
-  @override
-  String get tale6 =>
-      'Een vogel leerde me drie noten van zijn liedje. Ik oefende de hele weg naar huis.';
-
-  @override
-  String get tale7 =>
-      'Ik vond een plekje met zulk zacht gras dat ik bijna in slaap viel. Dat laat ik je ooit zien.';
-
-  @override
-  String get tale8 =>
-      'Ik hielp een kever weer op zijn pootjes. Hij liep weg zonder bedankje, en dat geeft niet.';
-
-  @override
-  String get tale9 =>
-      'Ik keek naar de wolken, en eentje leek precies op jou als je je lijst af hebt.';
-
-  @override
-  String get tale10 =>
-      'Ik stak de beek over via stapstenen. De derde wiebelde. Ik ging toch.';
-
-  @override
-  String get tale11 =>
-      'Ik liep tot het licht goud werd, en toen wilde ik alleen nog naar huis om het je te vertellen.';
-
-  @override
-  String get find0 => 'Een gladde rivierkiezel';
-
-  @override
-  String get find1 => 'Een veertje';
-
-  @override
-  String get find2 => 'Een eikel';
-
-  @override
-  String get find3 => 'Een klavertjevier';
-
-  @override
-  String get find4 => 'Een schelp';
-
-  @override
-  String get find5 => 'Een dennenappel';
-
-  @override
-  String get find6 => 'Een rode knoop';
-
-  @override
-  String get find7 => 'Een gedroogde bloem';
-
-  @override
-  String get find8 => 'Een piepkleine lantaarn';
-
-  @override
-  String get find9 => 'Een kaart waar een hoekje mist';
-
-  @override
-  String get find10 => 'Een stervormige steen';
-
-  @override
-  String get find11 => 'Een potje ochtendmist';
-
-  @override
-  String get find12 => 'Een zilveren belletje';
-
-  @override
-  String get find13 => 'Een versteend blad';
-
-  @override
-  String get find14 => 'Een kompas dat naar huis wijst';
-
-  @override
-  String get find15 => 'Een knikker met een sterrenstelsel erin';
-
-  @override
-  String get ask0 =>
-      'Zie je een onbekend paadje: volg je het of kijk je eerst even?';
-
-  @override
-  String get ask0a => 'Volgen';
-
-  @override
-  String get ask0b => 'Eerst kijken';
-
-  @override
-  String get ask1 =>
-      'Wat maakt een fijne dag nog fijner: een gek spelletje of iets liefs doen voor iemand?';
-
-  @override
-  String get ask1a => 'Gek spelletje';
-
-  @override
-  String get ask1b => 'Iets liefs';
-
-  @override
-  String get ask2 =>
-      'Als iets een beetje eng is, doe je het toch of wacht je tot het goed voelt?';
-
-  @override
-  String get ask2a => 'Toch doen';
-
-  @override
-  String get ask2b => 'Even wachten';
-
-  @override
-  String get ask3 =>
-      'Een uurtje vrij: leer je iets nieuws of ga je gewoon spelen?';
-
-  @override
-  String get ask3a => 'Iets leren';
-
-  @override
-  String get ask3b => 'Gewoon spelen';
-
-  @override
-  String get ask4 =>
-      'Een vriend heeft een rotdag. Blijf je erbij of ga je het oplossen?';
-
-  @override
-  String get ask4a => 'Erbij blijven';
-
-  @override
-  String get ask4b => 'Oplossen';
-
-  @override
-  String get ask5 => 'Hoe heb je je avonden het liefst: rustig of vol pret?';
-
-  @override
-  String get ask5a => 'Rustig';
-
-  @override
-  String get ask5b => 'Vol pret';
+  String get stageGrown => 'Volwassen';
 
   @override
   String get guardOffTitle => 'Het pauzeren van apps is gestopt';
@@ -2342,12 +2164,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String rewardTreatsUse(String name) {
-    return 'Snoepjes zijn het eten van $name. Goed gevoed gaat het op reis en groeit het.';
+    return 'Snoepjes zijn het eten van $name. Geef er een wanneer je wilt.';
   }
 
   @override
   String rewardGrewUse(String name) {
-    return 'Elke reis maakt $name een beetje groter.';
+    return 'Elke voltooide missie maakt $name een beetje groter.';
   }
 
   @override
@@ -2386,11 +2208,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get liveTick => 'Klaar';
-
-  @override
-  String journeyWidgetAway(String name) {
-    return '$name is op ontdekkingstocht';
-  }
 
   @override
   String get alarmKitTitle => 'Tijd om op te staan';
@@ -2859,59 +2676,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get homeIgloo => 'Iglo';
 
   @override
-  String get talesByKind =>
-      'Ik zat een uur lang stil naast een steen. Een mus landde op de verkeerde van ons twee.|Ik vond een warm muurtje en moest er wel op gaan liggen. Dat duurde bijna de hele reis. Het was het waard.|Ik rende het hele veld over met wapperende oren. Daarna weer terug, zo leuk was het.|Ik gaf een bijenkorf een hand. Ze bleven heel beleefd. Nu houd ik afstand.|Ik sprong van een trede en fladderde. Het was een korte vlucht, maar het was een vlucht.|Ik heb de hele weg een stok mee naar huis gedragen. Bij het hek paste hij er niet door. We zijn er nog over in gesprek.|Ik heb heel lang en heel stil een spoor gevolgd. Het was van mij.|Ik gleed op mijn buik de heuvel af. Beneden liep ik weer omhoog, heel serieus.|Ik zei hallo tegen een vis en hij zei iets terug. Ik denk dat het over het weer ging.|Ik zweefde boven een picknick en gaf ze wat schaduw. Iemand bedankte de boom.|Ik probeerde een pompoen bang te maken. Hij bewoog helemaal niet. Heel dapper, die pompoen.|Ik hing aan een blad om de wereld op zijn kop te zien. Die is hetzelfde, alleen kijken de eenden verbaasd.';
-
-  @override
-  String get talesByStage =>
-      'Vandaag ging ik helemaal alleen voorbij de molen. Daarna gaat het pad gewoon door. Dat wilde ik altijd al weten.|Ik kan nu bij de onderste tak. Er lag niets op. Ik heb twee keer gekeken.|Er lag een oude boot in het riet, dus klom ik erin en speelde kapitein. Er kwam een eend aan boord, en daarna nog vier. We spraken een koers af en niemand roeide. Toen de zon laag stond, zei ik dat we er waren, en iedereen stapte heel tevreden uit.|Ik ontmoette een mol die naar de zee aan het graven was. Dat is ver, zei ik. Hij zei dat hij elke dag alleen tot de lunch graaft. Ik hielp een tijdje en we kwamen bij een raap uit. Hij was blij. Op een raap had hij niet gerekend.|Ik ging terug naar de vijver van mijn eerste reisjes. In mijn herinnering was hij enorm. Hij is best klein, en de kikker is nu opa. Eerst herkende hij me niet. Toen schoof hij een stukje op, net als vroeger, en ik ging zitten.|Een heel klein egeltje vroeg me de weg naar de rand van het bos. Die wist ik, dus liepen we er samen heen, op zijn tempo. Het duurde de hele middag. Hij legde me veel dingen uit. Ongeveer de helft klopte.';
-
-  @override
-  String get situationTales =>
-      'Ik heb een sjaal gebreid. Het ene uiteinde is twee keer zo breed als het andere. Ik vind hem prachtig.|Ik heb heel lang naar iemand in een veld gezwaaid. Het was een vogelverschrikker. Laten we dat onder ons houden.|Ik heb een mop bedacht. Waarom droeg de slak een koffer? Hij ging verhuizen. Nog geen enkele slak heeft gelachen.|Ik heb een kopje van klei gemaakt. Het is scheef en lekt links, dus ik drink rechts. Werkt perfect.|Ik heb de hele dag geoefend om de uil te begroeten. Toen ze kwam, zei ik „eet smakelijk”. Ze was niet aan het eten.|Ik heb een week lang elke dag goedemorgen gezegd tegen een struik en hem ook water gegeven. Het was een egel. Hij was heel geduldig.';
-
-  @override
-  String get situationRecalls =>
-      'Onderweg had ik mijn sjaal om. Het brede uiteinde is voor de wind.|Ik kwam weer langs de vogelverschrikker. Deze keer knikte ik alleen.|Ik vertelde mijn koffermop aan een andere slak. Hij denkt er nog over na.|Ik had mijn scheve kopje mee. Het lekt nu ook rechts. Ik drink snel.|Ik kwam de uil tegen en zei heel netjes goedenavond. Toen liep ik tegen een deur.|Vandaag zei de egel als eerste goedemorgen. Ik had de gieter bij me. Gewoonte.';
-
-  @override
-  String get situationOpen => 'Er is thuis iets kleins gebeurd';
-
-  @override
-  String get situationClose => 'Dank je dat je het vertelde';
-
-  @override
-  String get journeyAbilities =>
-      'Vertelt je over de reisjes|Vindt af en toe dingen van ver, ook zonder eten|Vertelt langere verhalen|Brengt soms twee dingen mee';
-
-  @override
-  String journeyNextAbility(String stage, String ability) {
-    return 'Hierna ($stage): $ability';
-  }
-
-  @override
-  String get tasteNames =>
-      'bessen|warm brood|noedelsoep|honing|augurken|wortels|stille vijvers|hoge heuvels|oude bibliotheken|drukke markten|diepe bossen|de kust|zachte regen|verse sneeuw|ochtendmist|harde wind|warme zon|onweer';
-
-  @override
-  String get tasteTitle => 'Wel en niet lekker';
-
-  @override
-  String tasteLikes(String things) {
-    return 'Houdt van: $things';
-  }
-
-  @override
-  String tasteDislikes(String things) {
-    return 'Niet zo dol op: $things';
-  }
-
-  @override
-  String tasteMore(String name) {
-    return 'Reis na reis leer je $name beter kennen.';
-  }
-
-  @override
   String get petSectionRoom => 'Kamer';
 
   @override
@@ -3075,11 +2839,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get petTabCloset => 'Kledingkast';
-
-  @override
-  String petAbout(String name) {
-    return 'Meer over $name';
-  }
 
   @override
   String get storyNew => 'Nieuw in de tuin';
@@ -3539,4 +3298,53 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get chatSigns => 'Wat ik kan noteren';
+
+  @override
+  String get quickGuideTitle => 'Zo schrijf je een regel';
+
+  @override
+  String get quickGuideSpend =>
+      'Wat het was en hoeveel. Meerdere tegelijk kan ook.';
+
+  @override
+  String get quickGuideSpendMany => 'lunch 12 euro, taxi 8 euro';
+
+  @override
+  String get quickGuideTodo =>
+      'Wat je moet doen. Met een dag en tijd krijg je een herinnering.';
+
+  @override
+  String get quickGuideTodoWeekly => 'sporten elke maandag 7 uur';
+
+  @override
+  String get quickGuideNotice => 'Via de meldingen';
+
+  @override
+  String quickGuideNoticeOpen(String name) {
+    return 'Trek de meldingen omlaag en zoek “$name”.';
+  }
+
+  @override
+  String get quickGuideIsland => 'Via het Dynamic Island';
+
+  @override
+  String get quickGuideIslandOpen =>
+      'Houd het Dynamic Island ingedrukt, of kijk op het toegangsscherm.';
+
+  @override
+  String quickGuideTap(String action) {
+    return 'Tik op “$action”.';
+  }
+
+  @override
+  String get quickGuideSend =>
+      'Typ één regel en verstuur die. Je ziet meteen of het gelukt is.';
+
+  @override
+  String islandGuide(String action, String example) {
+    return 'Tik op $action en typ “$example”';
+  }
+
+  @override
+  String get calendarAddEvent => 'Dag om te onthouden';
 }

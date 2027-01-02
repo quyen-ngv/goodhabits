@@ -6,7 +6,6 @@ import 'package:companion/data/repositories/sqlite_task_repository.dart';
 import 'package:companion/data/services/database_service.dart';
 import 'package:companion/domain/models/blocking.dart';
 import 'package:companion/domain/models/day.dart';
-import 'package:companion/domain/models/journey.dart';
 import 'package:companion/domain/models/pet.dart';
 import 'package:companion/domain/models/task.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,7 +69,7 @@ void main() {
   test('a new companion is a bare pebble with nothing earned', () async {
     final pet = await pets.load(now);
 
-    expect(pet.look, const PetLook());
+    expect(pet.look, const PetLook(stage: GrowthStage.baby));
     expect(pet.home, isNull);
     expect(pet.treats, 0);
     expect(pet.finished, isEmpty);
@@ -284,7 +283,11 @@ void main() {
     final pet = await pets.load(now);
     expect(
       pet.look,
-      const PetLook(kind: CompanionKind.cat, accessory: Accessory.scarf),
+      const PetLook(
+        kind: CompanionKind.cat,
+        accessory: Accessory.scarf,
+        stage: GrowthStage.baby,
+      ),
     );
     expect(pet.home, HomeKind.cabin);
 
@@ -321,6 +324,19 @@ void main() {
 
     await pets.markSeen(pet.finished);
     expect((await pets.load(now)).newMission, isNull);
+  });
+
+  test('the companion grows with the missions done', () async {
+    expect(pets.look.stage, GrowthStage.baby);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setInt('pet_missions_before', 2);
+    expect(pets.look.stage, GrowthStage.baby);
+
+    await pets.load(now);
+    await finish(5);
+    expect((await pets.load(now)).look.stage, GrowthStage.small);
+    expect(GrowthStage.of(10), GrowthStage.big);
+    expect(GrowthStage.of(400), GrowthStage.grown);
   });
 
   test('the stage last seen is remembered', () async {

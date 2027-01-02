@@ -65,7 +65,15 @@ class DeleteItem extends ItemSheetResult {
 ///
 /// Pops with an [ItemSheetResult], or with nothing when dismissed.
 class ItemSheet extends StatefulWidget {
-  const ItemSheet({super.key, this.initial, this.startsAsAlarm = false});
+  const ItemSheet({
+    super.key,
+    this.initial,
+    this.startsAsAlarm = false,
+    this.day,
+  });
+
+  /// The day a new to-do starts out with, or null for one simply open.
+  final DateTime? day;
 
   final Task? initial;
 
@@ -89,7 +97,7 @@ class _ItemSheetState extends State<ItemSheet> {
   late String? _icon = widget.initial?.icon;
   late int? _reminderMinutes = widget.initial?.reminderMinutes;
   late Schedule _schedule = widget.initial?.schedule ?? const Schedule();
-  late DateTime? _dueDate = widget.initial?.dueDate;
+  late DateTime? _dueDate = widget.initial?.dueDate ?? widget.day;
   _Panel _panel = _Panel.none;
 
   bool get _isNew => widget.initial == null;

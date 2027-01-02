@@ -93,10 +93,13 @@ class _WalletScreenState extends State<WalletScreen> {
       children: [
         SpendingTab(viewModel: widget.spending, showsMonthCard: false),
         if (_hasOpenedPapers)
-          _Locked(
-            unlock: widget.unlock,
-            setPrivate: widget.setPrivate,
-            child: WalletTab(viewModel: widget.wallet),
+          SafeArea(
+            top: false,
+            child: _Locked(
+              unlock: widget.unlock,
+              setPrivate: widget.setPrivate,
+              child: WalletTab(viewModel: widget.wallet),
+            ),
           )
         else
           const SizedBox.shrink(),
@@ -111,10 +114,14 @@ class _WalletScreenState extends State<WalletScreen> {
         title: Text(l10n.walletScreenTitle, style: theme.textTheme.titleMedium),
       ),
       body: SafeArea(
+        // The list runs on behind the bar at the foot.
+        bottom: false,
         child: isTwoPane
             // The wallet lies open on one side, what is in it on the other.
             ? TwoPane(
-                start: SingleChildScrollView(child: stack),
+                start: SingleChildScrollView(
+                  child: SafeArea(top: false, child: stack),
+                ),
                 end: content,
               )
             : ContentWidth(

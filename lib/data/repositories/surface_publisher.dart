@@ -38,7 +38,6 @@ class SurfacePublisher {
     ExpenseRepository? expenseRepository,
     String Function(double amount)? money,
     bool Function()? showsLiveDay,
-    String? Function(AppLocalizations l10n, DateTime now)? journeyLine,
     DateTime Function() clock = DateTime.now,
   }) : _surfaceService = surfaceService,
        _taskRepository = taskRepository,
@@ -52,7 +51,6 @@ class SurfacePublisher {
        _expenseRepository = expenseRepository,
        _money = money,
        _showsLiveDay = showsLiveDay,
-       _journeyLine = journeyLine,
        _clock = clock;
 
   /// The widget has room for a few lines only.
@@ -71,8 +69,6 @@ class SurfacePublisher {
   final String Function(double amount)? _money;
   final bool Function()? _showsLiveDay;
 
-  /// Where the companion is when it is not simply at home.
-  final String? Function(AppLocalizations l10n, DateTime now)? _journeyLine;
   final DateTime Function() _clock;
 
   Future<void> publish() async {
@@ -110,10 +106,7 @@ class SurfacePublisher {
               : l10n.widgetOpen(habits.length),
           items: _titles(open),
           habits: _titles(habits),
-          // The companion being out or back is the news of the moment.
-          footer:
-              _journeyLine?.call(l10n, today) ??
-              (walked > 0 ? l10n.widgetWalked(walked) : ''),
+          footer: walked > 0 ? l10n.widgetWalked(walked) : '',
           done: items.length - open.length,
           total: items.length,
           isLive: _showsLiveDay?.call() ?? false,
@@ -134,7 +127,11 @@ class SurfacePublisher {
             'spendMonth': l10n.widgetSpendMonth,
             'expense': l10n.widgetQuickExpense,
             'todo': l10n.widgetQuickTodo,
-            'voice': l10n.widgetQuickVoice,
+            'note': l10n.quickNoticeAction,
+            'guide': l10n.islandGuide(
+              l10n.quickNoticeAction,
+              l10n.commandSpendExample,
+            ),
             'social': l10n.widgetGuardTitle,
             'spent': l10n.widgetGuardSpent,
             'saved': l10n.widgetGuardSaved,

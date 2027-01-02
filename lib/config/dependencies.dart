@@ -29,8 +29,7 @@ import '../ui/features/focus/view_models/focus_view_model.dart';
 import '../ui/features/focus/views/craft_patch.dart';
 import '../data/repositories/days_off_repository.dart';
 import '../data/repositories/garden_repository.dart';
-import '../data/repositories/journey_repository.dart';
-import '../domain/models/journey.dart';
+import '../data/repositories/lock_screen_repository.dart';
 import '../data/repositories/memory_repository.dart';
 import '../data/repositories/note_repository.dart';
 import '../data/repositories/pet_repository.dart';
@@ -48,6 +47,7 @@ import '../data/services/assistant_service.dart';
 import '../data/services/blocker_service.dart';
 import '../data/services/database_service.dart';
 import '../data/services/ios_blocker_service.dart';
+import '../data/services/lock_screen_service.dart';
 import '../data/services/photo_picker_service.dart';
 import '../data/services/device_auth_service.dart';
 import '../data/services/speak_service.dart';
@@ -65,6 +65,7 @@ import '../ui/core/widgets/companion_picture.dart';
 import '../ui/core/widgets/day_scene.dart';
 import '../ui/core/launch_inbox.dart';
 import '../ui/core/widgets/event_text.dart';
+import '../ui/core/widgets/lock_picture.dart';
 import '../ui/features/chat/view_models/chat_view_model.dart';
 import '../ui/features/home/view_models/home_view_model.dart';
 import '../ui/features/pet/view_models/pet_view_model.dart';
@@ -173,7 +174,12 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
     create: (context) => UserDataRepository(
       databaseService: context.read<DatabaseService>(),
       preferences: preferences,
-      forgetApps: () => context.read<BlockerRepository>().forgetAll(),
+      forgetApps: () async {
+        final lock = context.read<LockScreenRepository>();
+        await context.read<BlockerRepository>().forgetAll();
+        // What was still to do would stay readable on the lock screen.
+        if (lock.isOn) await lock.setOn(false);
+      },
     ),
   ),
   Provider<NoteRepository>(
@@ -244,26 +250,14 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
       );
     },
   ),
-  ChangeNotifierProvider<JourneyRepository>(
-    create: (context) {
-      final daysOff = context.read<DaysOffRepository>();
-      return JourneyRepository(
-        preferences: preferences,
-        kind: () => PetRepository.kindIn(preferences),
-        isResting: () => daysOff.isResting,
-      );
-    },
-  ),
   Provider<PetRepository>(
     create: (context) {
-      final journeys = context.read<JourneyRepository>();
       return PetRepository(
         preferences: preferences,
         databaseService: context.read<DatabaseService>(),
         gardenRepository: context.read<GardenRepository>(),
         blockerRepository: context.read<BlockerRepository>(),
         cutbackRepository: context.read<CutbackRepository>(),
-        stage: () => journeys.journey.stage,
       );
     },
   ),
@@ -271,7 +265,6 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
     create: (context) => PetViewModel(
       petRepository: context.read<PetRepository>(),
       gardenRepository: context.read<GardenRepository>(),
-      journeyRepository: context.read<JourneyRepository>(),
       daysOffRepository: context.read<DaysOffRepository>(),
       cutbackRepository: context.read<CutbackRepository>(),
     )..load(),
@@ -331,13 +324,7 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
         companionName: () => settings.companionName,
         picture: renderCompanionPng,
         scenes: () async {
-          final language = _l10n(settings.localeCode).localeName;
-          final kind =
-              SceneKind.byName(settings.sceneName) ??
-              SceneKind.forRegion(
-                PlatformDispatcher.instance.locale.countryCode,
-                language,
-              );
+          final kind = _sceneOf(settings, context.read<PetRepository>());
           final today = DateTime.now();
           final pet = await context.read<PetRepository>().load(today);
           final garden = await gardens.load(today);
@@ -352,18 +339,30 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
           };
         },
         showsLiveDay: () => settings.hasLiveDay,
-        journeyLine: (l10n, now) {
-          final journey = context.read<JourneyRepository>().journey;
-          return switch (journey.statusAt(now)) {
-            JourneyStatus.home => null,
-            JourneyStatus.away => l10n.journeyWidgetAway(
-              settings.companionName,
-            ),
-            JourneyStatus.back => l10n.journeyBack(settings.companionName),
-          };
-        },
         expenseRepository: context.read<ExpenseRepository>(),
         money: (amount) => _money(settings, amount),
+      );
+    },
+  ),
+  Provider<LockScreenRepository>(
+    create: (context) {
+      final settings = context.read<SettingsRepository>();
+      final pets = context.read<PetRepository>();
+      return LockScreenRepository(
+        service: switch (defaultTargetPlatform) {
+          TargetPlatform.android ||
+          TargetPlatform.iOS => MethodChannelLockScreenService(),
+          _ => NoLockScreenService(),
+        },
+        preferences: preferences,
+        taskRepository: context.read<TaskRepository>(),
+        eventRepository: context.read<EventRepository>(),
+        blockerRepository: context.read<BlockerRepository>(),
+        petRepository: pets,
+        painter: LockPicturePainter(l10n: () => _l10n(settings.localeCode)),
+        scene: () => _sceneOf(settings, pets),
+        clockText: (minutes) => _clockText(settings, minutes),
+        language: () => _l10n(settings.localeCode).localeName,
       );
     },
   ),
@@ -393,16 +392,6 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
       },
     ),
   ),
-  ChangeNotifierProvider<HomeViewModel>(
-    create: (context) => HomeViewModel(
-      taskRepository: context.read<TaskRepository>(),
-      gardenRepository: context.read<GardenRepository>(),
-      expenseRepository: context.read<ExpenseRepository>(),
-      eventRepository: context.read<EventRepository>(),
-      journeyRepository: context.read<JourneyRepository>(),
-      billRepository: context.read<BillRepository>(),
-    )..load(),
-  ),
   Provider<QuickEntryRepository>(
     create: (context) {
       final settings = context.read<SettingsRepository>();
@@ -417,6 +406,15 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
         money: (amount) => _money(settings, amount),
       );
     },
+  ),
+  ChangeNotifierProvider<HomeViewModel>(
+    create: (context) => HomeViewModel(
+      taskRepository: context.read<TaskRepository>(),
+      gardenRepository: context.read<GardenRepository>(),
+      expenseRepository: context.read<ExpenseRepository>(),
+      eventRepository: context.read<EventRepository>(),
+      billRepository: context.read<BillRepository>(),
+    )..load(),
   ),
   ChangeNotifierProvider<SettingsViewModel>(
     create: (context) => SettingsViewModel(
@@ -479,15 +477,6 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
             Currency.forLanguage(_l10n(settings.localeCode).localeName),
         l10n: () => _l10n(settings.localeCode),
         companionName: () => settings.companionName,
-        character: () {
-          final journeys = context.read<JourneyRepository>();
-          return describeJourney(
-            journeys.journey,
-            DateTime.now(),
-            kind: journeys.kind,
-            isResting: journeys.isResting,
-          );
-        },
       );
     },
   ),
@@ -510,6 +499,10 @@ AppLocalizations _l10n(String? chosenCode) {
   );
   return lookupAppLocalizations(locale);
 }
+
+/// The scenery the user chose, or else the home of their companion.
+SceneKind _sceneOf(SettingsRepository settings, PetRepository pets) =>
+    SceneKind.byName(settings.sceneName) ?? SceneKind.homeOf(pets.look.kind);
 
 /// [amount] in the user's currency, written the way their language does.
 String _money(SettingsRepository settings, double amount) {

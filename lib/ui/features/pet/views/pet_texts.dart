@@ -43,3 +43,10 @@ String rewardName(AppLocalizations l10n, Reward reward) => switch (reward) {
   HomeReward() => homeName(l10n, reward.home),
   TreatReward() => l10n.rewardTreats(reward.count),
 };
+
+String stageName(AppLocalizations l10n, GrowthStage stage) => switch (stage) {
+  GrowthStage.baby => l10n.stageBaby,
+  GrowthStage.small => l10n.stageSmall,
+  GrowthStage.big => l10n.stageBig,
+  GrowthStage.grown => l10n.stageGrown,
+};

@@ -67,7 +67,7 @@ void main() {
           home: PetScreen(
             viewModel: viewModel,
             companionName: 'Pip',
-            onOpenMission: () {},
+            today: const Text('today-slot'),
           ),
         ),
       );

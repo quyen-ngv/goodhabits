@@ -24,7 +24,6 @@ import '../fakes/in_memory_task_repository.dart';
 
 void main() {
   final now = DateTime(2026, 3, 10, 9);
-  const cycleButton = ValueKey('expense-cycle');
 
   late InMemoryBillRepository bills;
   late InMemoryTaskRepository tasks;
@@ -305,9 +304,7 @@ void main() {
     }
   });
 
-  testWidgets('the line in the wallet goes on in the sheet to repeat', (
-    tester,
-  ) async {
+  testWidgets('spending noted from the wallet can come back', (tester) async {
     final spending = SpendingViewModel(
       expenseRepository: expenses,
       billRepository: bills,
@@ -315,14 +312,16 @@ void main() {
     );
     await spending.load();
     await pump(tester, Scaffold(body: SpendingTab(viewModel: spending)));
-    expect(find.byKey(cycleButton), findsNothing);
-    await tester.enterText(find.byType(TextField), 'wifi 20');
-    await tester.pump();
-    await tester.tap(find.byKey(cycleButton));
-    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('spending-add')));
     await tester.pumpAndSettle();
-    // What was typed comes along, and every month is picked.
-    expect(find.text('wifi 20'), findsNWidgets(2));
+    await tester.enterText(find.byType(TextField).first, 'wifi 20');
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const ValueKey('expense-repeat')));
+    await tester.tap(find.byKey(const ValueKey('expense-repeat')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Monthly'));
+    await tester.tap(find.text('Monthly'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byType(FilledButton));
     await tester.tap(find.byType(FilledButton));
     await tester.pump();
@@ -331,7 +330,6 @@ void main() {
     expect(bills.saved.single.name, 'wifi');
     expect(bills.saved.single.cycle, BillingCycle.month);
     expect(find.textContaining('Apr 10'), findsOneWidget);
-    expect(find.text('wifi 20'), findsNothing);
     AppToast.dismiss();
   });
 

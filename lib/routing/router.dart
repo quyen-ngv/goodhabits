@@ -1,3 +1,4 @@
+import '../config/features.dart';
 import '../data/repositories/user_data_repository.dart';
 import '../ui/features/notes/views/notes_list_screen.dart';
 import 'package:flutter/foundation.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../data/repositories/lock_screen_repository.dart';
 import '../data/repositories/blocker_repository.dart';
 import '../data/repositories/notice_repository.dart';
 import '../ui/features/notices/views/notices_screen.dart';
@@ -15,7 +17,6 @@ import '../data/repositories/expense_repository.dart';
 import '../data/repositories/bill_repository.dart';
 import '../data/repositories/focus_repository.dart';
 import '../data/repositories/garden_repository.dart';
-import '../data/repositories/journey_repository.dart';
 import '../data/repositories/note_repository.dart';
 import '../data/repositories/pet_repository.dart';
 import '../data/repositories/settings_repository.dart';
@@ -34,13 +35,14 @@ import '../domain/models/pet.dart';
 import '../domain/models/task.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/core/widgets/companion_character.dart';
+import '../ui/core/widgets/entrance.dart';
+import '../ui/core/widgets/paint.dart';
 import '../ui/core/widgets/season.dart';
 import '../ui/features/blocking/view_models/blocked_apps_view_model.dart';
 import '../ui/features/alarm/view_models/alarm_view_model.dart';
 import '../ui/features/alarm/views/alarm_screen.dart';
 import '../ui/features/blocking/view_models/intercept_view_model.dart';
 import '../ui/features/cutback/view_models/cutback_view_model.dart';
-import '../ui/features/cutback/views/cutback_screen.dart';
 import '../ui/features/focus/view_models/focus_view_model.dart';
 import '../ui/features/focus/views/focus_screen.dart';
 import '../ui/features/blocking/views/blocked_apps_screen.dart';
@@ -49,21 +51,25 @@ import '../ui/features/calendar/view_models/calendar_view_model.dart';
 import '../ui/features/calendar/views/calendar_screen.dart';
 import '../ui/features/chat/view_models/chat_view_model.dart';
 import '../ui/features/home/view_models/home_view_model.dart';
+import '../ui/features/home/views/bar_page.dart';
+import '../ui/features/home/views/home_bar.dart';
 import '../ui/features/home/views/home_screen.dart';
 import '../ui/features/memory/memories_sheet.dart';
 import '../ui/features/notes/view_models/spending_view_model.dart';
 import '../ui/features/notes/view_models/wallet_view_model.dart';
 import '../ui/features/notes/views/notes_screen.dart';
+import '../ui/features/notes/views/spending_tab.dart';
 import '../ui/features/onboarding/views/onboarding_screen.dart';
 import '../ui/features/pet/view_models/pet_view_model.dart';
 import '../ui/features/pet/views/pet_screen.dart';
+import '../ui/features/pet/views/today_section.dart';
+import '../ui/features/plan/plan_gate.dart';
 import '../ui/features/plan/view_models/plan_view_model.dart';
 import '../ui/features/plan/views/paywall_screen.dart';
 import '../ui/features/settings/view_models/settings_view_model.dart';
 import '../ui/features/settings/views/settings_screen.dart';
 import '../ui/features/summary/view_models/summary_view_model.dart';
 import '../ui/features/summary/view_models/week_view_model.dart';
-import '../ui/features/summary/views/summary_screen.dart';
 import '../ui/features/summary/views/week_screen.dart';
 import 'routes.dart';
 
@@ -178,14 +184,21 @@ GoRouter createRouter(
       ),
       GoRoute(
         path: Routes.settings,
-        builder: (context, state) => SettingsScreen(
-          viewModel: context.read<SettingsViewModel>(),
-          plan: context.read<PlanViewModel>(),
-          onOpenPet: () => context.push(Routes.pet),
-          userData: context.read<UserDataRepository>(),
-          onOpenMemories: () => showMemoriesSheet(
-            context,
-            companionName: context.read<SettingsViewModel>().companionName,
+        pageBuilder: (context, state) => _barPage(
+          state,
+          (context) => _withBar(
+            BarPlace.settings,
+            SettingsScreen(
+              viewModel: context.read<SettingsViewModel>(),
+              plan: context.read<PlanViewModel>(),
+              onOpenPet: () => context.push(Routes.pet),
+              userData: context.read<UserDataRepository>(),
+              lockScreen: context.read<LockScreenRepository>(),
+              onOpenMemories: () => showMemoriesSheet(
+                context,
+                companionName: context.read<SettingsViewModel>().companionName,
+              ),
+            ),
           ),
         ),
       ),
@@ -235,37 +248,39 @@ GoRouter createRouter(
       ),
       GoRoute(
         path: Routes.wallet,
-        builder: (context, state) => _Scoped<SpendingViewModel>(
-          create: (context) => SpendingViewModel(
-            expenseRepository: context.read<ExpenseRepository>(),
-            billRepository: context.read<BillRepository>(),
-          )..load(),
-          builder: (context, spending) => _Scoped<WalletViewModel>(
-            create: (context) => WalletViewModel(
-              walletRepository: context.read<WalletRepository>(),
-              photoPickerService: context.read<PhotoPickerService>(),
+        pageBuilder: (context, state) => _barPage(
+          state,
+          (context) => _Scoped<SpendingViewModel>(
+            create: (context) => SpendingViewModel(
+              expenseRepository: context.read<ExpenseRepository>(),
+              billRepository: context.read<BillRepository>(),
             )..load(),
-            builder: (context, wallet) => WalletScreen(
-              spending: spending,
-              wallet: wallet,
-              unlock: () => context.read<DeviceAuthService>().authenticate(
-                AppLocalizations.of(context).walletUnlockTitle,
+            builder: (context, spending) => _Scoped<WalletViewModel>(
+              create: (context) => WalletViewModel(
+                walletRepository: context.read<WalletRepository>(),
+                photoPickerService: context.read<PhotoPickerService>(),
+              )..load(),
+              builder: (context, wallet) => _withBar(
+                BarPlace.wallet,
+                WalletScreen(
+                  spending: spending,
+                  wallet: wallet,
+                  unlock: () => context.read<DeviceAuthService>().authenticate(
+                    AppLocalizations.of(context).walletUnlockTitle,
+                  ),
+                  setPrivate: context
+                      .read<DeviceAuthService>()
+                      .setScreenPrivate,
+                  initialTab: state.uri.queryParameters['tab'] == 'papers'
+                      ? 1
+                      : 0,
+                ),
+                onAddExpense: () {
+                  if (mayAdd(context)) addExpenseInSheet(context, spending);
+                },
               ),
-              setPrivate: context.read<DeviceAuthService>().setScreenPrivate,
-              initialTab: state.uri.queryParameters['tab'] == 'papers' ? 1 : 0,
             ),
           ),
-        ),
-      ),
-      GoRoute(
-        path: Routes.summary,
-        builder: (context, state) => _Scoped<SummaryViewModel>(
-          create: (context) => SummaryViewModel(
-            taskRepository: context.read<TaskRepository>(),
-            gardenRepository: context.read<GardenRepository>(),
-            blockerRepository: context.read<BlockerRepository>(),
-          )..load(),
-          builder: (context, viewModel) => SummaryScreen(viewModel: viewModel),
         ),
       ),
       GoRoute(
@@ -281,27 +296,31 @@ GoRouter createRouter(
         ),
       ),
       GoRoute(
-        path: Routes.cutback,
-        builder: (context, state) => _Scoped<CutbackViewModel>(
-          create: (context) => CutbackViewModel(
-            cutbackRepository: context.read<CutbackRepository>(),
+        path: Routes.pet,
+        builder: (context, state) => _Scoped<SummaryViewModel>(
+          create: (context) => SummaryViewModel(
+            taskRepository: context.read<TaskRepository>(),
+            gardenRepository: context.read<GardenRepository>(),
             blockerRepository: context.read<BlockerRepository>(),
           )..load(),
-          builder: (context, viewModel) => CutbackScreen(
-            viewModel: viewModel,
-            pets: context.read<PetViewModel>(),
-            onChooseApps: () => context.push(Routes.apps),
+          builder: (context, summary) => _Scoped<CutbackViewModel>(
+            create: (context) => CutbackViewModel(
+              cutbackRepository: context.read<CutbackRepository>(),
+              blockerRepository: context.read<BlockerRepository>(),
+            )..load(),
+            builder: (context, cutback) => PetScreen(
+              viewModel: context.read<PetViewModel>(),
+              companionName: context.read<SettingsViewModel>().companionName,
+              opensAtGarden: state.uri.queryParameters['at'] == 'garden',
+              today: TodaySection(
+                summary: summary,
+                cutback: cutback,
+                pets: context.read<PetViewModel>(),
+                onChooseApps: () => context.push(Routes.apps),
+                onOpenWeek: () => context.push(Routes.week),
+              ),
+            ),
           ),
-        ),
-      ),
-      GoRoute(
-        path: Routes.pet,
-        builder: (context, state) => PetScreen(
-          viewModel: context.read<PetViewModel>(),
-          companionName: context.read<SettingsViewModel>().companionName,
-          onOpenMission: () => context.push(Routes.cutback),
-          journeys: context.read<JourneyRepository>(),
-          opensAtGarden: state.uri.queryParameters['at'] == 'garden',
         ),
       ),
       GoRoute(
@@ -400,6 +419,30 @@ GoRouter createRouter(
     ],
   );
 }
+
+/// A page the bar leads to fades in, so the bar on it seems to stay put
+/// while the rest changes.
+Page<void> _barPage(GoRouterState state, WidgetBuilder builder) =>
+    Features.assistant
+    ? MaterialPage<void>(
+        key: state.pageKey,
+        child: Builder(builder: builder),
+      )
+    : CustomTransitionPage<void>(
+        key: state.pageKey,
+        transitionDuration: AppMotion.brisk,
+        reverseTransitionDuration: AppMotion.quick,
+        transitionsBuilder: (context, animation, _, child) =>
+            FadeTransition(opacity: animation, child: child),
+        child: PaintedPage(child: Builder(builder: builder)),
+      );
+
+/// [screen] with the bar at its foot. With the assistant on, today has a
+/// message box instead of the bar.
+Widget _withBar(BarPlace place, Widget screen, {VoidCallback? onAddExpense}) =>
+    Features.assistant
+    ? screen
+    : BarPage(place: place, onAddExpense: onAddExpense, child: screen);
 
 /// Shows the companion and its scenes plain, without its age or the time of
 /// year: for the screens that introduce it.

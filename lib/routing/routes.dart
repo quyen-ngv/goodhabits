@@ -10,13 +10,11 @@ abstract final class Routes {
 
   /// The wallet, opened on the papers kept at hand.
   static const papers = '/wallet?tab=papers';
-  static const summary = '/summary';
 
   /// The last finished week, told by the companion.
   static const week = '/week';
 
-  /// Today's one mission, and the plan for using the paused apps less.
-  static const cutback = '/cutback';
+  /// The companion's room, with today's mission and how the day went.
   static const pet = '/pet';
 
   /// The same room, opened where the garden is.

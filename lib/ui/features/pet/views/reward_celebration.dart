@@ -8,7 +8,6 @@ import 'package:provider/provider.dart';
 
 import '../../../../domain/models/companion_mood.dart';
 import '../../../../domain/models/garden_story.dart';
-import '../../../../domain/models/journey.dart';
 import '../../../../domain/models/pet.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/fx.dart';
@@ -20,7 +19,6 @@ import '../../../core/widgets/scene_things.dart';
 import '../view_models/pet_view_model.dart';
 import '../../cutback/views/cutback_text.dart';
 import 'garden_section.dart';
-import 'journey_texts.dart';
 import 'pet_texts.dart';
 import '../../../core/widgets/entrance.dart';
 

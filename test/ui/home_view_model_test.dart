@@ -1,12 +1,9 @@
-import 'package:companion/data/repositories/journey_repository.dart';
 import 'package:companion/domain/models/companion_mood.dart';
 import 'package:companion/domain/models/day.dart';
-import 'package:companion/domain/models/journey.dart';
 import 'package:companion/domain/models/plant.dart';
 import 'package:companion/domain/models/task.dart';
 import 'package:companion/ui/features/home/view_models/home_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fakes/fake_services.dart';
 import '../fakes/in_memory_task_repository.dart';
@@ -141,47 +138,6 @@ void main() {
       await viewModel.toggle(viewModel.items.single);
       await viewModel.load();
       expect(viewModel.celebrations, 1);
-    });
-  });
-
-  group('the trip', () {
-    late JourneyRepository journeys;
-
-    setUp(() async {
-      SharedPreferences.setMockInitialValues({});
-      DateTime clock() => DateTime(2026, 3, 10, 9);
-      journeys = JourneyRepository(
-        preferences: await SharedPreferences.getInstance(),
-        clock: clock,
-      );
-      viewModel = HomeViewModel(
-        taskRepository: repository,
-        gardenRepository: garden,
-        expenseRepository: InMemoryExpenseRepository(),
-        journeyRepository: journeys,
-        clock: clock,
-      );
-      await viewModel.add('Read', TaskKind.habit);
-      await viewModel.add('Walk', TaskKind.habit);
-    });
-
-    test('starts when the plant blooms, though the list is not done', () async {
-      garden.resisted = 3;
-
-      await viewModel.toggle(viewModel.items.first);
-
-      expect(viewModel.plant.isBloomed, isTrue);
-      expect(viewModel.doneCount, 1);
-      expect(journeys.status, JourneyStatus.away);
-    });
-
-    test('waits while neither the plant nor the list is there yet', () async {
-      garden.resisted = 2;
-
-      await viewModel.toggle(viewModel.items.first);
-
-      expect(viewModel.plant.isBloomed, isFalse);
-      expect(journeys.status, JourneyStatus.home);
     });
   });
 

@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -18,12 +17,41 @@ import '../../../core/widgets/bill_actions.dart';
 import '../../../core/widgets/centered_message.dart';
 import '../../../core/widgets/expense_category.dart';
 import '../../../core/widgets/expense_sheet.dart';
-import '../../../core/widgets/paint.dart';
 import '../view_models/spending_view_model.dart';
+
+/// Notes an expense of [viewModel] in the sheet, on the day being looked at,
+/// and says when one that comes back is paid next.
+Future<void> addExpenseInSheet(
+  BuildContext context,
+  SpendingViewModel viewModel,
+) async {
+  final result = await showExpenseSheet(
+    context,
+    today: viewModel.today,
+    day: viewModel.selectedDay,
+  );
+  if (result is! SaveExpense) return;
+  await viewModel.add(
+    amount: result.amount,
+    note: result.note,
+    category: result.category,
+    day: result.day,
+    photoPath: result.photoPath,
+    minutes: result.minutes,
+    cycle: result.cycle,
+  );
+  if (result.cycle case final cycle? when context.mounted) {
+    showNextPayment(
+      context,
+      Bill(id: 0, name: '', amount: 0, cycle: cycle, firstDay: result.day),
+      viewModel.today,
+    );
+  }
+}
 
 /// A month of spending: the total on a card, the expenses of the day being
 /// looked at, the month as a calendar under them, and the other days below.
-/// The box at the bottom takes a new expense in a single line.
+/// The plus beside the day on top notes a new expense.
 class SpendingTab extends StatefulWidget {
   const SpendingTab({
     super.key,
@@ -42,95 +70,10 @@ class SpendingTab extends StatefulWidget {
 }
 
 class _SpendingTabState extends State<SpendingTab> {
-  final _input = TextEditingController();
-  bool _needsAmount = false;
-
-  /// The category the user tapped for the line being typed, if any.
-  ExpenseCategory? _picked;
-
   SpendingViewModel get viewModel => widget.viewModel;
 
-  @override
-  void dispose() {
-    _input.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    if (_input.text.trim().isEmpty) return;
-    final draft = ExpenseDraft.parse(_input.text);
-    setState(() => _needsAmount = draft == null);
-    if (draft == null || !mayAdd(context)) return;
-    final category = _picked ?? draft.category;
-    _clearLine();
-    // Typed while a day's bar is picked, it belongs to that day.
-    await viewModel.add(
-      amount: draft.amount,
-      note: draft.note,
-      category: category,
-      day: viewModel.selectedDay,
-    );
-  }
-
-  void _clearLine() {
-    _input.clear();
-    setState(() => _picked = null);
-  }
-
-  /// Takes the line being typed to the sheet, where how often it comes back
-  /// and the day it starts are picked. Every month is what most do.
-  Future<void> _repeat() async {
-    if (!mayAdd(context)) return;
-    final isAdded = await _addInSheet(
-      line: _input.text,
-      cycle: BillingCycle.month,
-    );
-    if (isAdded && mounted) _clearLine();
-  }
-
-  /// Says when what was just noted is paid next, if it comes back.
-  void _tellNext(BillingCycle? cycle, DateTime firstDay) {
-    if (cycle == null || !mounted) return;
-    showNextPayment(
-      context,
-      Bill(id: 0, name: '', amount: 0, cycle: cycle, firstDay: firstDay),
-      viewModel.today,
-    );
-  }
-
-  /// Notes an expense starting from a photo of the bill.
-  Future<void> _scan() async {
-    if (!mayAdd(context)) return;
-    await _addInSheet(scan: true);
-  }
-
-  /// Whether something was noted in the sheet.
-  Future<bool> _addInSheet({
-    String line = '',
-    BillingCycle? cycle,
-    bool scan = false,
-  }) async {
-    final result = await showExpenseSheet(
-      context,
-      today: viewModel.today,
-      day: viewModel.selectedDay,
-      scansFirst: scan,
-      line: line,
-      category: _picked,
-      cycle: cycle,
-    );
-    if (result is! SaveExpense) return false;
-    await viewModel.add(
-      amount: result.amount,
-      note: result.note,
-      category: result.category,
-      day: result.day,
-      photoPath: result.photoPath,
-      minutes: result.minutes,
-      cycle: result.cycle,
-    );
-    _tellNext(result.cycle, result.day);
-    return true;
+  void _add() {
+    if (mayAdd(context)) addExpenseInSheet(context, viewModel);
   }
 
   Future<void> _edit(Expense expense) async {
@@ -201,154 +144,23 @@ class _SpendingTabState extends State<SpendingTab> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      children: [
-        Expanded(
-          child: ListenableBuilder(
-            listenable: viewModel,
-            builder: (context, _) {
-              if (viewModel.isLoading) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (viewModel.hasError) {
-                return CenteredMessage(
-                  title: l10n.loadError,
-                  action: TextButton(
-                    onPressed: viewModel.load,
-                    child: Text(l10n.retry),
-                  ),
-                );
-              }
-              return _list(context);
-            },
-          ),
-        ),
-        // What was understood is shown while typing: the amount with its
-        // currency, and the category, which a tap changes.
-        ListenableBuilder(
-          listenable: _input,
-          builder: (context, _) {
-            final theme = Theme.of(context);
-            final draft = ExpenseDraft.parse(_input.text);
-            final category = _picked ?? draft?.category;
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (draft != null) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      AppSpacing.sm,
-                      AppSpacing.lg,
-                      AppSpacing.xs,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            formatMoney(
-                              draft.amount,
-                              l10n.localeName,
-                              currencyOf(context),
-                            ),
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        if (viewModel.bills != null)
-                          TextButton.icon(
-                            key: const ValueKey('expense-cycle'),
-                            onPressed: _repeat,
-                            icon: const Icon(LucideIcons.repeat),
-                            label: Text(l10n.billRepeat),
-                          ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    // A full touch target, and room for the chips to grow
-                    // with large type.
-                    height: math.max(
-                      48.0,
-                      MediaQuery.textScalerOf(context).scale(24) + 16,
-                    ),
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                      ),
-                      itemCount: ExpenseCategory.values.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(width: AppSpacing.sm),
-                      itemBuilder: (context, index) {
-                        final value = ExpenseCategory.values[index];
-                        final (icon, color) = expenseCategoryLook(value);
-                        return ChoiceChip(
-                          avatar: Icon(icon, size: 18, color: color),
-                          showCheckmark: false,
-                          label: Text(expenseCategoryName(l10n, value)),
-                          selected: value == category,
-                          onSelected: (_) => setState(() => _picked = value),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-                Padding(
-                  // Its own key: the lines above come and go while typing,
-                  // and without it the field would be built anew each time
-                  // and lose the keyboard.
-                  key: const ValueKey('spending-input'),
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xs,
-                    AppSpacing.sm,
-                    AppSpacing.sm,
-                    AppSpacing.md,
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      IconButton(
-                        tooltip: l10n.expenseScan,
-                        icon: const Icon(LucideIcons.scan_text),
-                        onPressed: _scan,
-                      ),
-                      Expanded(
-                        child: TextField(
-                          controller: _input,
-                          maxLength: 120,
-                          textCapitalization: TextCapitalization.sentences,
-                          textInputAction: TextInputAction.done,
-                          decoration: InputDecoration(
-                            hintText: l10n.spendingHint,
-                            counterText: '',
-                            errorText: _needsAmount && draft == null
-                                ? l10n.spendingNeedAmount
-                                : null,
-                          ),
-                          onSubmitted: (_) => _submit(),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      IconButton.filled(
-                        style: const ButtonStyle(
-                          backgroundBuilder: paintedDisc,
-                          foregroundColor: WidgetStatePropertyAll(Colors.white),
-                        ),
-                        tooltip: l10n.spendingAdd,
-                        icon: const Icon(LucideIcons.arrow_up),
-                        onPressed: _submit,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ],
+    return ListenableBuilder(
+      listenable: viewModel,
+      builder: (context, _) {
+        if (viewModel.isLoading) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (viewModel.hasError) {
+          return CenteredMessage(
+            title: l10n.loadError,
+            action: TextButton(
+              onPressed: viewModel.load,
+              child: Text(l10n.retry),
+            ),
+          );
+        }
+        return _list(context);
+      },
     );
   }
 
@@ -371,7 +183,12 @@ class _SpendingTabState extends State<SpendingTab> {
         ? const <Expense>[]
         : days[shownKey] ?? const <Expense>[];
 
-    List<Widget> section(DateTime day, List<Expense> expenses) => [
+    // The day on top has the plus, which notes on that day.
+    List<Widget> section(
+      DateTime day,
+      List<Expense> expenses, {
+      bool hasAdd = false,
+    }) => [
       Padding(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.sm,
@@ -382,11 +199,25 @@ class _SpendingTabState extends State<SpendingTab> {
         child: Row(
           children: [
             Expanded(
-              child: Text(
-                dayKey(day) == dayKey(viewModel.today)
-                    ? l10n.todaySectionTitle
-                    : localizations.formatMediumDate(day),
-                style: theme.textTheme.titleSmall,
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      dayKey(day) == dayKey(viewModel.today)
+                          ? l10n.todaySectionTitle
+                          : localizations.formatMediumDate(day),
+                      style: theme.textTheme.titleSmall,
+                    ),
+                  ),
+                  if (hasAdd)
+                    IconButton(
+                      key: const ValueKey('spending-add'),
+                      tooltip: l10n.spendingAdd,
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(LucideIcons.plus),
+                      onPressed: _add,
+                    ),
+                ],
               ),
             ),
             Text(
@@ -402,7 +233,8 @@ class _SpendingTabState extends State<SpendingTab> {
           ],
         ),
       ),
-      if (expenses.isEmpty)
+      // An empty month says so itself.
+      if (expenses.isEmpty && viewModel.expenses.isNotEmpty)
         Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.sm,
@@ -431,7 +263,13 @@ class _SpendingTabState extends State<SpendingTab> {
     ];
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      // It runs on behind the bar at the foot.
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         if (widget.showsMonthCard) SpendingMonthCard(viewModel: viewModel),
         if (viewModel.byCategory.isNotEmpty)
@@ -441,6 +279,7 @@ class _SpendingTabState extends State<SpendingTab> {
             ),
             child: _CategoryStrip(viewModel: viewModel),
           ),
+        if (shownDay != null) ...section(shownDay, ofDay, hasAdd: true),
         if (viewModel.expenses.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
@@ -448,9 +287,7 @@ class _SpendingTabState extends State<SpendingTab> {
               title: l10n.spendingEmptyTitle,
               body: l10n.spendingEmptyBody,
             ),
-          )
-        else if (shownDay != null)
-          ...section(shownDay, ofDay),
+          ),
         for (final expenses in days.values)
           if (dayKey(expenses.first.day) != shownKey)
             ...section(expenses.first.day, expenses),

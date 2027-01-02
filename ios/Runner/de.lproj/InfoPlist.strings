@@ -3,5 +3,5 @@
 "NSCameraUsageDescription" = "Fotografiere Dokumente und Rechnungen und scanne den Code, der einen Wecker ausschaltet.";
 "NSMotionUsageDescription" = "Zählt dein Schütteln oder deine Schritte, um einen Wecker auszuschalten.";
 "NSPhotoLibraryUsageDescription" = "Wähle Fotos für deine Brieftasche aus.";
-"NSMicrophoneUsageDescription" = "Sprich deine Aufgaben und Nachrichten, statt sie zu tippen.";
+"NSMicrophoneUsageDescription" = "Sprich deine Aufgaben und Ausgaben, statt sie zu tippen.";
 "NSSpeechRecognitionUsageDescription" = "Wandelt Gesprochenes in Text um.";

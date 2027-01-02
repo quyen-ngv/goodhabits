@@ -239,6 +239,8 @@ void main() {
       await open(tester);
       await tester.tap(find.byTooltip('Add to this day'));
       await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('add-event')));
+      await settle(tester);
       await tester.enterText(find.byType(TextField), 'Dentist');
       await tester.pump();
       await tester.tap(find.widgetWithText(FilledButton, 'Save'));
@@ -261,6 +263,64 @@ void main() {
       expect(events.saved.single.title, 'Dentist');
       expect(find.text('Dentist'), findsNWidgets(2));
       AppToast.dismiss();
+    });
+
+    testWidgets('a to-do goes on the day picked', (tester) async {
+      await open(tester);
+      final day = DateTime(today.year, today.month, today.day + 5);
+      await calendar.select(day);
+      await settle(tester);
+      await tester.tap(find.byTooltip('Add to this day'));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('add-todo')));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField).first, 'Pack the bags');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await settle(tester);
+
+      expect(calendar.selected, day);
+      expect(calendar.journal.todos.single.task.title, 'Pack the bags');
+      expect(calendar.journal.todos.single.task.dueDate, day);
+    });
+
+    testWidgets('spending goes on the day picked, and never on one to come', (
+      tester,
+    ) async {
+      await open(tester);
+      Future<void> spend(DateTime day) async {
+        await calendar.select(day);
+        await settle(tester);
+        await tester.tap(find.byTooltip('Add to this day'));
+        await settle(tester);
+        await tester.tap(find.byKey(const ValueKey('add-expense')));
+        await settle(tester);
+        await tester.enterText(find.byType(TextField).first, 'coffee 4.50');
+        await tester.pump();
+        await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+        await settle(tester);
+      }
+
+      final before = DateTime(today.year, today.month, today.day - 2);
+      await spend(before);
+      expect(calendar.selected, before);
+      expect(calendar.journal.spent, 4.5);
+      // Under the day's total is what it went to.
+      final line = find.byKey(
+        ValueKey('calendar-expense-${calendar.journal.expenses.single.id}'),
+      );
+      expect(
+        find.descendant(of: line, matching: find.text('coffee')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: line, matching: find.textContaining('4.50')),
+        findsOneWidget,
+      );
+
+      await spend(DateTime(today.year, today.month, today.day + 2));
+      expect(calendar.selected, today);
+      expect(calendar.journal.spent, 4.5);
     });
 
     testWidgets('the day picked carries its lunar date', (tester) async {

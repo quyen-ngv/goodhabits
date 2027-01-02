@@ -160,6 +160,10 @@ class BlockerRepository {
   }
 
   bool? _isSuspended;
+
+  /// Whether nothing is kept shut for now, whatever is on the list.
+  bool get isSuspended => _isSuspended ?? false;
+
   Future<void> openPermissionSettings() =>
       _blockerService.openPermissionSettings();
 

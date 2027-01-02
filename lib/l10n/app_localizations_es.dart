@@ -999,7 +999,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsScene => 'Paisaje';
 
   @override
-  String get sceneAuto => 'Automático';
+  String get sceneAuto => 'Según mi compañero';
 
   @override
   String get sceneHills => 'Colinas verdes';
@@ -1015,6 +1015,87 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sceneCity => 'Ciudad';
+
+  @override
+  String get sceneLavender => 'Campos de lavanda';
+
+  @override
+  String get sceneCanal => 'Ciudad de canales';
+
+  @override
+  String get sceneLighthouse => 'Costa con faro';
+
+  @override
+  String get sceneCanyon => 'Cañón rojo';
+
+  @override
+  String get sceneAutumn => 'Bosque de otoño';
+
+  @override
+  String get sceneFuji => 'Monte Fuji';
+
+  @override
+  String get sceneTorii => 'Puerta torii';
+
+  @override
+  String get sceneHanok => 'Aldea hanok';
+
+  @override
+  String get sceneJeju => 'Isla de Jeju';
+
+  @override
+  String get lockTitle => 'Pantalla de bloqueo';
+
+  @override
+  String get lockShow => 'Mostrar en la pantalla de bloqueo';
+
+  @override
+  String get lockShowHint =>
+      'Sustituye tu imagen de bloqueo, y quien vea el teléfono podrá leerla. Si lo desactivas, allí se usa la imagen de tu pantalla de inicio.';
+
+  @override
+  String get lockApps => 'Bloqueadas';
+
+  @override
+  String lockAppsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps bloqueadas',
+      one: '1 app bloqueada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockNothing => 'No queda nada por hacer';
+
+  @override
+  String get lockFailed => 'Este teléfono no permitió cambiar la imagen.';
+
+  @override
+  String get lockIosIntro =>
+      'En iPhone solo la app Atajos puede cambiar la imagen. Configúralo una vez:';
+
+  @override
+  String get lockIosTime =>
+      'En Atajos, toca Automatización, luego + y Hora del día. Elige 5:00, A diario y Ejecutar inmediatamente.';
+
+  @override
+  String lockIosAction(String action) {
+    return 'Añade la acción «$action» de Socius.';
+  }
+
+  @override
+  String get lockIosSet =>
+      'Después añade la acción que define el fondo de pantalla. Elige Pantalla bloqueada y desactiva la previsualización.';
+
+  @override
+  String get lockIosRepeat =>
+      'Haz lo mismo para las 11:00, 17:00 y 21:00, y el paisaje seguirá el día.';
+
+  @override
+  String get lockIosOpen => 'Abrir Atajos';
 
   @override
   String walletCardKeeper(String name) {
@@ -2001,277 +2082,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get widgetQuickVoice => 'Hablar';
 
   @override
-  String journeyTitle(String name) {
-    return 'Los viajes de $name';
-  }
+  String get stageBaby => 'Bebé';
 
   @override
-  String journeyHomeHint(String name) {
-    return 'Termina la lista de hoy o haz florecer la planta y $name saldrá de viaje.';
-  }
+  String get stageSmall => 'Peque';
 
   @override
-  String journeyDoneToday(String name) {
-    return '$name ya ha salido hoy. Mañana habrá otro viaje.';
-  }
+  String get stageBig => 'Grandote';
 
   @override
-  String journeyAway(String name, String time) {
-    return '$name salió de paseo. Vuelve a las $time con una historia para ti';
-  }
-
-  @override
-  String journeyBack(String name) {
-    return '$name ha vuelto con una historia';
-  }
-
-  @override
-  String get journeyHear => 'Escuchar la historia';
-
-  @override
-  String journeyFound(String name, String thing) {
-    return '$name ha traído: $thing';
-  }
-
-  @override
-  String get journeyJustListen => 'Solo escuchar';
-
-  @override
-  String get journeyStageBaby => 'Bebé';
-
-  @override
-  String get journeyStageSmall => 'Peque';
-
-  @override
-  String get journeyStageBig => 'Grandote';
-
-  @override
-  String get journeyStageGrown => 'Adulto';
-
-  @override
-  String journeyGrow(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count viajes más y $name crecerá',
-      one: '1 viaje más y $name crecerá',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String journeyGrownUp(String name) {
-    return '$name ya ha crecido del todo';
-  }
-
-  @override
-  String journeyTrips(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count viajes',
-      one: '1 viaje',
-      zero: 'Aún no hay viajes',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get traitCurious => 'Curioso';
-
-  @override
-  String get traitCalm => 'Tranquilo';
-
-  @override
-  String get traitPlayful => 'Juguetón';
-
-  @override
-  String get traitCaring => 'Cariñoso';
-
-  @override
-  String get traitBrave => 'Valiente';
-
-  @override
-  String get journeyCharacter => 'Carácter';
-
-  @override
-  String journeyCharacterEmpty(String name) {
-    return 'Responde a las preguntas de $name y se irá formando su carácter.';
-  }
-
-  @override
-  String journeyBook(int count, int total) {
-    return 'Hallazgos · $count de $total';
-  }
-
-  @override
-  String get journeyUnknown => 'Aún sin encontrar';
-
-  @override
-  String journeyEnergy(int count, int max) {
-    return 'Comidas para el camino · $count de $max';
-  }
-
-  @override
-  String journeyEnergyHint(String name) {
-    return 'Con la tripa llena, $name llega más lejos y encuentra cosas más raras.';
-  }
-
-  @override
-  String get tale0 =>
-      'Seguí una fila de hormigas hasta su hormiguero. Cargan cosas diez veces más grandes que ellas y nunca se quejan.';
-
-  @override
-  String get tale1 =>
-      'Me senté junto al estanque hasta que una rana se fió y se sentó conmigo. Ni una palabra. Fue perfecto.';
-
-  @override
-  String get tale2 =>
-      'El viento me desorientó y me perdí un rato. Luego vi nuestra colina y todo volvió a estar bien.';
-
-  @override
-  String get tale3 =>
-      'Encontré un caracol que iba por el mismo camino. Hicimos una carrera. No diré quién ganó.';
-
-  @override
-  String get tale4 =>
-      'Llovió, así que esperé bajo una hoja grande y escuché. La lluvia suena distinta en cada hoja.';
-
-  @override
-  String get tale5 =>
-      'Trepé a la roca más alta que encontré. Desde allí, un día entero parece pequeño y fácil de lograr.';
-
-  @override
-  String get tale6 =>
-      'Un pájaro me enseñó tres notas de su canción. Practiqué todo el camino a casa.';
-
-  @override
-  String get tale7 =>
-      'Encontré un sitio con la hierba tan suave que casi me duermo. Lo guardo para enseñártelo algún día.';
-
-  @override
-  String get tale8 =>
-      'Ayudé a un escarabajo a ponerse de pie. Se fue sin dar las gracias, pero no pasa nada.';
-
-  @override
-  String get tale9 =>
-      'Miré las nubes, y una se parecía muchísimo a ti cuando terminas tu lista.';
-
-  @override
-  String get tale10 =>
-      'Crucé el arroyo saltando de piedra en piedra. La tercera se movía. Seguí igualmente.';
-
-  @override
-  String get tale11 =>
-      'Caminé hasta que la luz se volvió dorada, y entonces solo quería volver a casa y contártelo.';
-
-  @override
-  String get find0 => 'Un canto de río pulido';
-
-  @override
-  String get find1 => 'Una pluma';
-
-  @override
-  String get find2 => 'Una bellota';
-
-  @override
-  String get find3 => 'Un trébol de cuatro hojas';
-
-  @override
-  String get find4 => 'Una concha';
-
-  @override
-  String get find5 => 'Una piña';
-
-  @override
-  String get find6 => 'Un botón rojo';
-
-  @override
-  String get find7 => 'Una flor seca';
-
-  @override
-  String get find8 => 'Un farolillo diminuto';
-
-  @override
-  String get find9 => 'Un mapa al que le falta una esquina';
-
-  @override
-  String get find10 => 'Una piedra con forma de estrella';
-
-  @override
-  String get find11 => 'Un tarro de niebla matutina';
-
-  @override
-  String get find12 => 'Una campanilla de plata';
-
-  @override
-  String get find13 => 'Una hoja convertida en piedra';
-
-  @override
-  String get find14 => 'Una brújula que señala a casa';
-
-  @override
-  String get find15 => 'Una canica con una galaxia dentro';
-
-  @override
-  String get ask0 =>
-      'Si encuentras un camino desconocido, ¿lo sigues o te paras a mirar primero?';
-
-  @override
-  String get ask0a => 'Seguirlo';
-
-  @override
-  String get ask0b => 'Mirar antes';
-
-  @override
-  String get ask1 =>
-      '¿Qué mejora un buen día: un juego tonto o hacer algo bonito por alguien?';
-
-  @override
-  String get ask1a => 'Un juego tonto';
-
-  @override
-  String get ask1b => 'Algo bonito';
-
-  @override
-  String get ask2 =>
-      'Si algo te da un poco de miedo, ¿lo haces igual o esperas a sentirte listo?';
-
-  @override
-  String get ask2a => 'Lo hago igual';
-
-  @override
-  String get ask2b => 'Esperar un poco';
-
-  @override
-  String get ask3 =>
-      'Con una hora libre, ¿aprenderías algo nuevo o solo jugarías?';
-
-  @override
-  String get ask3a => 'Aprender algo';
-
-  @override
-  String get ask3b => 'Solo jugar';
-
-  @override
-  String get ask4 =>
-      'Un amigo tiene un mal día. ¿Te quedas a su lado o vas a arreglar lo que pasa?';
-
-  @override
-  String get ask4a => 'Quedarme cerca';
-
-  @override
-  String get ask4b => 'Arreglarlo';
-
-  @override
-  String get ask5 =>
-      '¿Cómo te gustan las tardes: tranquilas o llenas de diversión?';
-
-  @override
-  String get ask5a => 'Tranquilas';
-
-  @override
-  String get ask5b => 'Divertidas';
+  String get stageGrown => 'Adulto';
 
   @override
   String get guardOffTitle => 'La pausa de apps se ha detenido';
@@ -2344,12 +2164,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String rewardTreatsUse(String name) {
-    return 'Los premios son la comida de $name. Bien alimentado, sale de viaje y crece.';
+    return 'Los premios son la comida de $name. Dale uno cuando quieras.';
   }
 
   @override
   String rewardGrewUse(String name) {
-    return 'Cada viaje hace a $name un poco más grande.';
+    return 'Cada misión cumplida hace a $name un poco más grande.';
   }
 
   @override
@@ -2388,11 +2208,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get liveTick => 'Hecho';
-
-  @override
-  String journeyWidgetAway(String name) {
-    return '$name está explorando';
-  }
 
   @override
   String get alarmKitTitle => 'Hora de levantarse';
@@ -2860,59 +2675,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeIgloo => 'Iglú';
 
   @override
-  String get talesByKind =>
-      'Me quedé una hora sin moverme junto a una roca. Un gorrión se posó en quien no era.|Encontré una pared calentita y tuve que tumbarme encima. Me llevó casi todo el viaje. Valió la pena.|Crucé el campo corriendo con las orejas al viento. Luego volví corriendo, porque fue genial.|Le di la mano a una colmena. Las abejas fueron educadas. Ahora guardo las distancias.|Salté desde un escalón y aleteé. Fue un vuelo corto, pero fue un vuelo.|Traje un palo a casa todo el camino. En la verja no cabía. Seguimos hablándolo.|Seguí unas huellas en silencio durante mucho rato. Eran mías.|Bajé la colina deslizándome de barriga. Abajo volví a subir andando, muy en serio.|Saludé a un pez y me contestó algo. Creo que era sobre el tiempo.|Floté sobre un pícnic y les di un poco de sombra. Alguien le dio las gracias al árbol.|Intenté asustar a una calabaza. Ni se movió. Muy valiente, esa calabaza.|Me colgué de una hoja para ver el mundo al revés. Es igual, solo que los patos parecen sorprendidos.';
-
-  @override
-  String get talesByStage =>
-      'Hoy pasé más allá del molino, sin nadie que me acompañara. El camino sigue. Siempre me lo había preguntado.|Ya llego a la rama más baja. No había nada. Lo miré dos veces.|Había una barca vieja entre los juncos, así que subí a mandar el barco. Subió un pato, luego cuatro más. Acordamos un rumbo y nadie remó. Cuando bajó el sol dije que habíamos llegado, y todos bajaron muy satisfechos.|Conocí a un topo que cavaba hasta el mar. Está muy lejos, le dije. Me dijo que solo cava hasta la comida, cada día. Le ayudé un rato y llegamos hasta un nabo. Se puso contento. No contaba con un nabo.|Volví al estanque de mis primeros viajes. Lo recordaba enorme. Es bastante pequeño, y la rana ya es abuelo. Al principio no me reconoció. Luego se apartó un poco, como antes, y me senté.|Un erizo muy pequeño me preguntó cómo llegar al borde del bosque. Yo lo sabía, así que fuimos juntos, a su paso. Tardamos toda la tarde. Me explicó muchas cosas. Más o menos la mitad eran verdad.';
-
-  @override
-  String get situationTales =>
-      'He tejido una bufanda. Un extremo es el doble de ancho que el otro. Me parece magnífica.|Estuve mucho rato saludando a alguien en un campo. Era un espantapájaros. Que quede entre tú y yo.|Me inventé un chiste. ¿Por qué el caracol llevaba una maleta? Se estaba mudando de casa. Aún no se ha reído ningún caracol.|Hice una taza de barro. Está torcida y gotea por la izquierda, así que bebo por la derecha. Funciona de maravilla.|Me pasé el día practicando el saludo al búho. Cuando llegó le dije “buen provecho”. No estaba comiendo.|Le di los buenos días a un arbusto cada día durante una semana, y además lo regué. Era un erizo. Tuvo mucha paciencia.';
-
-  @override
-  String get situationRecalls =>
-      'Llevé la bufanda por el camino. El extremo ancho es para el viento.|Volví a pasar junto al espantapájaros. Esta vez solo saludé con la cabeza.|Le conté mi chiste de la maleta a otro caracol. Todavía lo está pensando.|Me llevé mi taza torcida. Ahora también gotea por la derecha. Bebo rápido.|Me encontré con el búho. Le dije buenas noches, muy correctamente. Luego me di contra una puerta.|Hoy el erizo me ha dado los buenos días primero. Yo llevaba la regadera. La costumbre.';
-
-  @override
-  String get situationOpen => 'En casa ha pasado una cosita';
-
-  @override
-  String get situationClose => 'Gracias por contármelo';
-
-  @override
-  String get journeyAbilities =>
-      'Te cuenta sus viajes|De vez en cuando encuentra cosas de muy lejos sin haber comido|Cuenta historias más largas|Puede traer dos cosas';
-
-  @override
-  String journeyNextAbility(String stage, String ability) {
-    return 'Lo siguiente ($stage): $ability';
-  }
-
-  @override
-  String get tasteNames =>
-      'las bayas|el pan caliente|la sopa de fideos|la miel|los encurtidos|las zanahorias|los estanques tranquilos|las colinas altas|las bibliotecas antiguas|los mercados llenos|los bosques profundos|la costa|la lluvia fina|la nieve recién caída|la niebla matinal|el viento fuerte|el sol calentito|los truenos';
-
-  @override
-  String get tasteTitle => 'Gustos y manías';
-
-  @override
-  String tasteLikes(String things) {
-    return 'Le gusta: $things';
-  }
-
-  @override
-  String tasteDislikes(String things) {
-    return 'No le entusiasma: $things';
-  }
-
-  @override
-  String tasteMore(String name) {
-    return 'Viaje a viaje vas conociendo a $name.';
-  }
-
-  @override
   String get petSectionRoom => 'Habitación';
 
   @override
@@ -3074,11 +2836,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get petTabCloset => 'Armario';
-
-  @override
-  String petAbout(String name) {
-    return 'Más sobre $name';
-  }
 
   @override
   String get storyNew => 'Nuevo en el jardín';
@@ -3537,4 +3294,52 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatSigns => 'Lo que puedo anotar';
+
+  @override
+  String get quickGuideTitle => 'Cómo escribir una línea';
+
+  @override
+  String get quickGuideSpend =>
+      'Qué fue y cuánto costó. También varios a la vez.';
+
+  @override
+  String get quickGuideSpendMany => 'comida 12 €, taxi 8 €';
+
+  @override
+  String get quickGuideTodo => 'Qué hay que hacer. Con día y hora, te avisa.';
+
+  @override
+  String get quickGuideTodoWeekly => 'gimnasio cada lunes a las 7:00';
+
+  @override
+  String get quickGuideNotice => 'Desde las notificaciones';
+
+  @override
+  String quickGuideNoticeOpen(String name) {
+    return 'Baja las notificaciones y busca «$name».';
+  }
+
+  @override
+  String get quickGuideIsland => 'Desde la Dynamic Island';
+
+  @override
+  String get quickGuideIslandOpen =>
+      'Mantén pulsada la Dynamic Island o mira la pantalla bloqueada.';
+
+  @override
+  String quickGuideTap(String action) {
+    return 'Toca «$action».';
+  }
+
+  @override
+  String get quickGuideSend =>
+      'Escribe una línea y envíala. Sabrás al momento si se añadió.';
+
+  @override
+  String islandGuide(String action, String example) {
+    return 'Toca $action y pon «$example»';
+  }
+
+  @override
+  String get calendarAddEvent => 'Día para recordar';
 }

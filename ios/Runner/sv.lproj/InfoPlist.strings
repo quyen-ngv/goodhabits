@@ -3,5 +3,5 @@
 "NSCameraUsageDescription" = "Fotografera dokument och kvitton och skanna koden som stänger av ett alarm.";
 "NSMotionUsageDescription" = "Räknar skakningar eller steg för att stänga av ett alarm.";
 "NSPhotoLibraryUsageDescription" = "Välj bilder att spara i plånboken.";
-"NSMicrophoneUsageDescription" = "Tala in dina uppgifter och meddelanden i stället för att skriva.";
+"NSMicrophoneUsageDescription" = "Tala in dina uppgifter och utgifter i stället för att skriva.";
 "NSSpeechRecognitionUsageDescription" = "Gör om det du säger till text.";

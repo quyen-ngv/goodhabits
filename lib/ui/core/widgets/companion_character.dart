@@ -6,7 +6,6 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../../../domain/models/companion_mood.dart';
-import '../../../domain/models/journey.dart';
 import '../../../domain/models/pet.dart';
 import '../../../domain/models/plant.dart';
 import 'companion_art.dart';
