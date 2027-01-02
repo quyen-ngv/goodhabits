@@ -49,10 +49,12 @@ abstract final class WideLayout {
   /// Where the title of a page begins, so it stands over the column [page]
   /// makes instead of far off in the corner of a wide window.
   static double titleSpacing(BuildContext context) {
-    final back = Navigator.canPop(context) ? kToolbarHeight : 0;
+    final hasBack = Navigator.canPop(context);
+    final back = hasBack ? kToolbarHeight : 0;
     final side = (MediaQuery.sizeOf(context).width - readingWidth) / 2;
     return math.max(
-      NavigationToolbar.kMiddleSpacing,
+      // The button already has room of its own around its arrow.
+      hasBack ? 0 : NavigationToolbar.kMiddleSpacing,
       side + AppSpacing.md - back,
     );
   }

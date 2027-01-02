@@ -52,6 +52,7 @@ final _routes = {
   'wallet': Routes.wallet,
   'summary': Routes.summary,
   'week': Routes.week,
+  'cutback': Routes.cutback,
   'pet': Routes.pet,
   'garden': Routes.garden,
   'focus': Routes.focus,

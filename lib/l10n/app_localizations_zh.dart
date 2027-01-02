@@ -215,9 +215,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get gardenRule => '每完成一件事、每忍住一次不刷，今天的小苗就长一步。长四步就开花。';
-
-  @override
   String get flowerDaisy => '雏菊';
 
   @override
@@ -493,9 +490,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get petNoTreats => '零食没了。每完成一件事得一个。';
-
-  @override
   String get petSectionCharacter => '角色';
 
   @override
@@ -503,9 +497,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get petSectionHome => '小屋';
-
-  @override
-  String get petSectionMissions => '任务';
 
   @override
   String get petNone => '无';
@@ -553,36 +544,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeCabin => '小木屋';
 
   @override
-  String missionWalkAways(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '忍住不刷 $count 次',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String missionQuietDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 整天不打开被拦的应用',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String missionBlooms(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '种出 $count 朵花',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String missionItemsDone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -593,19 +554,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String missionStreak(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '连续坚持 $count 天',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get missionNeedsBlocker => '先选好要拦的应用，安静天数才会计算。';
-
-  @override
   String rewardTreats(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -614,14 +562,6 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String petLockedBy(String mission) {
-    return '解锁任务：$mission';
-  }
-
-  @override
-  String get petRewardNew => '新';
 
   @override
   String interceptAttempt(int count) {
@@ -2236,29 +2176,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ask5b => '热闹';
 
   @override
-  String get weekTitle => '本周';
-
-  @override
-  String weekItems(int target) {
-    return '完成 $target 件事';
-  }
-
-  @override
-  String weekWalks(int target) {
-    return '忍住不打开应用 $target 次';
-  }
-
-  @override
-  String weekBlooms(int target) {
-    return '让 $target 株植物开花';
-  }
-
-  @override
-  String weekReward(int count) {
-    return '零食 +$count';
-  }
-
-  @override
   String get guardOffTitle => '应用暂停已停止';
 
   @override
@@ -2309,9 +2226,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rewardTreatsEarned => '获得零食';
-
-  @override
-  String get rewardWeekDone => '达成本周目标';
 
   @override
   String rewardGrew(String name) {
@@ -2823,16 +2737,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeIgloo => '雪屋';
 
   @override
-  String missionWakeUps(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '按时起床 $count 个早晨',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get talesByKind =>
       '我在一块石头旁边一动不动坐了一个小时。结果麻雀落错了对象。|我发现一堵暖暖的墙，不趴上去不行。这趟旅行大半时间都花在这儿了。值得。|我跑过整片田野，耳朵都飞起来了。太开心了，就又跑了回来。|我跟一个蜂窝握了握手。蜜蜂们还挺客气。现在我离远一点。|我从台阶上跳下来扑腾了几下。飞得很短，但确实飞了。|我一路把一根树枝扛回家。到门口卡住了。我们俩还在商量。|我悄悄地跟着一串脚印走了好久。原来是我自己的。|我肚皮贴地从山坡上滑下去。到了下面，又一本正经地走了上来。|我跟一条鱼打招呼，它回了句什么。大概是在聊天气。|我从一场野餐上空飘过，给他们遮了点阴凉。有人跟那棵树说了谢谢。|我想吓一吓一个南瓜。它一动不动。真是个勇敢的南瓜。|我挂在一片叶子上倒着看世界。其实一样，只是鸭子们看起来很惊讶。';
 
@@ -2883,15 +2787,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String tasteMore(String name) {
     return '每一次旅行，你都会更了解$name。';
   }
-
-  @override
-  String get dayGoalsTitle => '今天的小目标';
-
-  @override
-  String get dayWalk => '放下一次已暂停的应用';
-
-  @override
-  String get dayBloom => '今天的植物开花';
 
   @override
   String get petSectionRoom => '房间';
@@ -3211,4 +3106,217 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsAiUseHint => '把你的消息和回答所需的内容发送给 Anthropic 的 Claude。';
+
+  @override
+  String get billOnce => '一次';
+
+  @override
+  String billStarts(String date) {
+    return '开始日期：$date';
+  }
+
+  @override
+  String billNext(String date) {
+    return '下次付款：$date';
+  }
+
+  @override
+  String get howBlooms => '一天做出四个好选择，当天的小苗就会开花。每天最多开一朵。';
+
+  @override
+  String get treatsHowTitle => '怎样获得零食';
+
+  @override
+  String get goodItem => '完成清单上的一件事';
+
+  @override
+  String get goodWalk => '从被拦的应用退出来';
+
+  @override
+  String get goodFocus => '完成一次专注';
+
+  @override
+  String get growToday => '今天的小苗';
+
+  @override
+  String growLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '再做 $count 个好选择就会开花。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get growDone => '已经开花了。明天会有新的种子，再开一朵。';
+
+  @override
+  String get growHow => '每一项算一步。一天最多开一朵，所以坚持的天数越多，花越多。';
+
+  @override
+  String get flowerUnknownTitle => '还没遇到的花';
+
+  @override
+  String get flowerUnknownBody => '每天的种子里都藏着一种花。让它开花，就知道是哪一种。有些更少见。';
+
+  @override
+  String get obPermTitle => '伙伴需要的权限';
+
+  @override
+  String get obPermBody => '之后随时可以在手机设置里更改。';
+
+  @override
+  String get permNotifyTitle => '提醒和闹钟';
+
+  @override
+  String get permNotifyBody => '没有通知权限，手机就无法提醒你清单上的事。只会发送你自己设置的提醒。';
+
+  @override
+  String get permNotifyOff => '通知已关闭。可以在手机设置里打开。';
+
+  @override
+  String get permAllow => '允许';
+
+  @override
+  String get permGranted => '已允许';
+
+  @override
+  String get cutbackTitle => '每周少一点';
+
+  @override
+  String get cutbackIntro => '选择你想达到的程度。目标每周降一级，达到之后伙伴也会继续陪着你。这是习惯计划，不是医疗。';
+
+  @override
+  String get cutbackStart => '今天开始';
+
+  @override
+  String get cutbackNeedApps => '请先选择想少用的应用。';
+
+  @override
+  String get cutbackRule => '接连几天不顺？目标会等一等，或退回一级，不必从头再来。';
+
+  @override
+  String get cutbackStop => '结束计划';
+
+  @override
+  String get cutbackStopBody => '此计划的进度会被删除，应用的暂停保持不变。';
+
+  @override
+  String get missionToday => '今日任务';
+
+  @override
+  String missionWithin(String goal) {
+    return '所选应用最多用 $goal';
+  }
+
+  @override
+  String missionLeft(String left) {
+    return '今天还剩 $left';
+  }
+
+  @override
+  String get missionOver => '今天超过目标了。没关系，明天有新任务。';
+
+  @override
+  String get missionDone => '今天已完成';
+
+  @override
+  String missionDaysDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已完成 $count 个任务',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get missionHow => '每天只有一个任务，难度逐周略增。不必连续完成。';
+
+  @override
+  String get giftNext => '下一份礼物';
+
+  @override
+  String giftAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '完成 $count 个任务后获得',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rewardMissionDone => '任务完成';
+
+  @override
+  String cutbackUsual(String time) {
+    return '过去 7 天，你平均每天使用这些应用约 $time。';
+  }
+
+  @override
+  String get cutbackGuess => '平常一天你大约用这些应用多久？';
+
+  @override
+  String get cutbackGuessNote => '大致估计即可。如果估低了，三天后会自动修正。';
+
+  @override
+  String get cutbackTarget => '你想达到的程度';
+
+  @override
+  String cutbackPerDay(String time) {
+    return '每天 $time';
+  }
+
+  @override
+  String cutbackWeeks(int count, String goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '今天的目标：$goal。大约 $count 周达到。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cutbackFromTo(String from, String to) {
+    return '每天从 $from 降到 $to';
+  }
+
+  @override
+  String cutbackWeek(int week) {
+    return '第 $week 周';
+  }
+
+  @override
+  String get cutbackThen => '之后就保持在这里。如果又变多了，目标会退一级，再陪你一起降下来。';
+
+  @override
+  String get cutbackDown => '上周做得不错，目标降了一级。';
+
+  @override
+  String get cutbackStay => '上周有好有坏，目标保持不变。';
+
+  @override
+  String get cutbackUp => '上周比较难，目标退了一级。什么都没有失去。';
+
+  @override
+  String get cutbackThere => '你做到了。接下来是保持。';
+
+  @override
+  String cutbackKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已保持 $count 周。伙伴会继续陪着你。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cutbackChange => '更改目标';
+
+  @override
+  String get cutbackRough => 'iPhone 只提供大致的使用时长，这里的分钟数为估算。';
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../data/repositories/note_repository.dart';
@@ -41,7 +42,7 @@ class _NotesScreenState extends State<NotesScreen> {
     await _load();
     toast.show(
       l10n.noteDeleted,
-      icon: Icons.delete_outline_rounded,
+      icon: LucideIcons.trash,
       actionLabel: l10n.undo,
       onAction: () async {
         await widget.noteRepository.add(note.body);
@@ -82,7 +83,7 @@ class _NotesScreenState extends State<NotesScreen> {
                 key: const ValueKey('notes-search'),
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: const Icon(LucideIcons.search),
                   hintText: l10n.notesSearchHint,
                 ),
                 onChanged: (value) => setState(() => _query = value),
@@ -113,7 +114,7 @@ class _NotesScreenState extends State<NotesScreen> {
                           subtitle: Text(dates.format(note.createdAt)),
                           trailing: IconButton(
                             key: ValueKey('note-delete-${note.id}'),
-                            icon: const Icon(Icons.delete_outline),
+                            icon: const Icon(LucideIcons.trash),
                             tooltip: l10n.delete,
                             onPressed: () => _delete(note),
                           ),

@@ -4,6 +4,7 @@ import '../../alarm/views/mission_text.dart';
 import '../../alarm/views/wake_history.dart';
 import '../../blocking/views/break_section.dart' show waitText;
 import '../../../core/fx.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -303,17 +304,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 _Row(
-                  icon: Icons.checkroom_rounded,
+                  icon: LucideIcons.shirt,
                   label: l10n.settingsChangeLook,
                   onTap: widget.onOpenPet,
                 ),
                 _Row(
-                  icon: Icons.psychology_alt_rounded,
+                  icon: LucideIcons.brain,
                   label: l10n.memoriesTitle(viewModel.companionName),
                   onTap: widget.onOpenMemories,
                 ),
                 _Row(
-                  icon: Icons.workspace_premium_rounded,
+                  icon: LucideIcons.award,
                   label: l10n.planTitle,
                   value: switch (widget.plan.status) {
                     PlanStatus.pro => l10n.planPro,
@@ -326,7 +327,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 if (context.watch<CreditRepository?>()?.status case final now?)
                   _Row(
-                    icon: Icons.bolt_rounded,
+                    icon: LucideIcons.zap,
                     label: l10n.creditsTitle,
                     value: '${now.left} / ${now.limit}',
                     onTap: () => context.push(Routes.plan),
@@ -337,7 +338,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: l10n.settingsLimits,
               children: [
                 _Row(
-                  icon: Icons.apps_rounded,
+                  icon: LucideIcons.layout_grid,
                   label: l10n.settingsApps,
                   onTap: () => context.push(Routes.apps),
                 ),
@@ -360,7 +361,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
                 _Row(
-                  icon: Icons.alarm_rounded,
+                  icon: LucideIcons.alarm_clock,
                   label: l10n.settingsAlarmMission,
                   value: viewModel.alarmMission.label(l10n),
                   onTap: () async {
@@ -375,7 +376,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   },
                 ),
                 _Row(
-                  icon: Icons.wb_twilight_rounded,
+                  icon: LucideIcons.sunset,
                   label: l10n.wakeTitle,
                   onTap: () => showWakeHistory(context),
                 ),
@@ -431,7 +432,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 _Row(
-                  icon: Icons.landscape_rounded,
+                  icon: LucideIcons.mountain,
                   label: l10n.settingsScene,
                   value: _sceneName(l10n, viewModel.scene),
                   onTap: () => _pickScene(l10n),
@@ -442,7 +443,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: l10n.settingsGeneral,
               children: [
                 _Row(
-                  icon: Icons.translate_rounded,
+                  icon: LucideIcons.languages,
                   label: l10n.language,
                   value: viewModel.locale == null
                       ? l10n.languageSystem
@@ -451,13 +452,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => _pickLanguage(l10n),
                 ),
                 _Row(
-                  icon: Icons.payments_rounded,
+                  icon: LucideIcons.banknote,
                   label: l10n.settingsCurrency,
                   value: viewModel.currencyFor(l10n.localeName).code,
                   onTap: () => _pickCurrency(l10n),
                 ),
                 SwitchListTile(
-                  secondary: const Icon(Icons.dark_mode_outlined),
+                  secondary: const Icon(LucideIcons.moon),
                   title: Text(l10n.settingsLunar),
                   value: viewModel.showsLunarFor(l10n.localeName),
                   onChanged: viewModel.setShowsLunar,
@@ -466,7 +467,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 if (theme.platform == TargetPlatform.iOS)
                   SwitchListTile(
                     key: const ValueKey('settings-live-day'),
-                    secondary: const Icon(Icons.view_day_outlined),
+                    secondary: const Icon(LucideIcons.rows_3),
                     title: Text(l10n.settingsLiveDay),
                     subtitle: Text(l10n.settingsLiveDayHint),
                     value: viewModel.hasLiveDay,
@@ -475,7 +476,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 // Only Android lets a notification take typed text.
                 if (theme.platform == TargetPlatform.android)
                   SwitchListTile(
-                    secondary: const Icon(Icons.edit_note_rounded),
+                    secondary: const Icon(LucideIcons.notebook_pen),
                     title: Text(l10n.settingsQuickNotice),
                     subtitle: Text(l10n.settingsQuickNoticeHint),
                     value: viewModel.hasQuickNotice,
@@ -517,15 +518,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 ListTile(
                   key: const ValueKey('settings-notes'),
-                  leading: const Icon(Icons.sticky_note_2_outlined),
+                  leading: const Icon(LucideIcons.sticky_note),
                   title: Text(l10n.homeAllNotes),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(LucideIcons.chevron_right),
                   onTap: () => context.push(Routes.notes),
                 ),
                 if (viewModel.hasAssistantServer)
                   SwitchListTile(
                     key: const ValueKey('settings-ai'),
-                    secondary: const Icon(Icons.auto_awesome_outlined),
+                    secondary: const Icon(LucideIcons.sparkles),
                     title: Text(l10n.settingsAiUse),
                     subtitle: Text(l10n.settingsAiUseHint),
                     value: viewModel.allowsAssistant,
@@ -534,7 +535,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 if (widget.userData case final userData?) ...[
                   ListTile(
                     key: const ValueKey('settings-export'),
-                    leading: const Icon(Icons.ios_share),
+                    leading: const Icon(LucideIcons.share),
                     title: Text(l10n.settingsExport),
                     subtitle: Text(l10n.settingsExportHint),
                     onTap: () => _export(userData),
@@ -542,7 +543,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ListTile(
                     key: const ValueKey('settings-delete'),
                     leading: Icon(
-                      Icons.delete_forever_outlined,
+                      LucideIcons.trash,
                       color: theme.colorScheme.error,
                     ),
                     title: Text(l10n.settingsDelete),
@@ -551,8 +552,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ],
                 for (final (icon, label, url) in [
-                  (Icons.lock_outline, l10n.planPrivacy, Links.privacy),
-                  (Icons.description_outlined, l10n.planTerms, Links.terms),
+                  (LucideIcons.lock, l10n.planPrivacy, Links.privacy),
+                  (LucideIcons.file_text, l10n.planTerms, Links.terms),
                 ])
                   if (url.isNotEmpty)
                     ListTile(
@@ -563,14 +564,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 if (supportEmail.isNotEmpty)
                   ListTile(
                     key: const ValueKey('settings-support'),
-                    leading: const Icon(Icons.mail_outline),
+                    leading: const Icon(LucideIcons.mail),
                     title: Text(l10n.settingsSupport),
                     onTap: () =>
                         launchUrl(Uri(scheme: 'mailto', path: supportEmail)),
                   ),
                 ListTile(
                   key: const ValueKey('settings-version'),
-                  leading: const Icon(Icons.info_outline),
+                  leading: const Icon(LucideIcons.info),
                   title: Text(l10n.settingsVersion(appVersion)),
                 ),
               ],
@@ -606,7 +607,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       title: l10n.settingsDeleteQuestion,
       message: l10n.settingsDeleteBody,
       confirmLabel: l10n.settingsDeleteConfirm,
-      icon: Icons.delete_forever_outlined,
+      icon: LucideIcons.trash,
       isDestructive: true,
     );
     if (!isSure || !mounted) return;
@@ -687,7 +688,7 @@ class _SceneChoice extends StatelessWidget {
                               child: Padding(
                                 padding: const EdgeInsets.all(6),
                                 child: Icon(
-                                  Icons.check_circle_rounded,
+                                  LucideIcons.circle_check,
                                   color: AppColors.meadow,
                                   size: 22,
                                   shadows: const [
@@ -743,17 +744,17 @@ class _LevelFacts extends StatelessWidget {
     final scheme = theme.colorScheme;
     final facts = [
       (
-        Icons.touch_app_rounded,
+        LucideIcons.pointer,
         level.opens == 0 ? l10n.levelOpensNone : l10n.levelOpens(level.opens),
       ),
+      (LucideIcons.hourglass, l10n.levelFirstWait(waitText(level.waits.first))),
       (
-        Icons.hourglass_bottom_rounded,
-        l10n.levelFirstWait(waitText(level.waits.first)),
+        LucideIcons.triangle_exclamation_point,
+        l10n.levelPasses(level.emergencyPasses),
       ),
-      (Icons.warning_amber_rounded, l10n.levelPasses(level.emergencyPasses)),
       if (level.breakWaitSeconds > 0)
         (
-          Icons.pause_circle_rounded,
+          LucideIcons.circle_pause,
           l10n.levelBreakWait(waitText(level.breakWaitSeconds)),
         ),
     ];
@@ -907,7 +908,7 @@ class _Row extends StatelessWidget {
                 ),
               ),
             ),
-          const Icon(Icons.chevron_right_rounded),
+          const Icon(LucideIcons.chevron_right),
         ],
       ),
       onTap: onTap,

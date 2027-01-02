@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../../data/services/motion_service.dart';
 import '../../../../domain/models/alarm_mission.dart';
@@ -21,18 +22,18 @@ typedef ScannerBuilder =
 /// The pictures of the matching mission: a shape and a colour each, so
 /// they can be told apart without reading and by more than colour alone.
 const matchPictures = <(IconData, Color)>[
-  (Icons.wb_sunny_rounded, AppColors.amber),
-  (Icons.nightlight_round, Color(0xFF6366F1)),
-  (Icons.favorite_rounded, AppColors.red),
-  (Icons.star_rounded, Color(0xFFEAB308)),
-  (Icons.local_florist_rounded, Color(0xFFEC4899)),
-  (Icons.water_drop_rounded, AppColors.sky),
-  (Icons.park_rounded, AppColors.green),
-  (Icons.pets_rounded, Color(0xFF92400E)),
-  (Icons.music_note_rounded, Color(0xFF7C3AED)),
-  (Icons.home_rounded, Color(0xFFEA580C)),
-  (Icons.cloud_rounded, Color(0xFF64748B)),
-  (Icons.bolt_rounded, Color(0xFF0D9488)),
+  (LucideIcons.sun, AppColors.amber),
+  (LucideIcons.moon, Color(0xFF6366F1)),
+  (LucideIcons.heart, AppColors.red),
+  (LucideIcons.star, Color(0xFFEAB308)),
+  (LucideIcons.flower_2, Color(0xFFEC4899)),
+  (LucideIcons.droplet, AppColors.sky),
+  (LucideIcons.tree_deciduous, AppColors.green),
+  (LucideIcons.paw_print, Color(0xFF92400E)),
+  (LucideIcons.eighth_notes, Color(0xFF7C3AED)),
+  (LucideIcons.house, Color(0xFFEA580C)),
+  (LucideIcons.cloud, Color(0xFF64748B)),
+  (LucideIcons.zap, Color(0xFF0D9488)),
 ];
 
 /// What the ringing alarm asks for, drawn large: the part of the screen
@@ -152,7 +153,7 @@ class _HoldButtonState extends State<_HoldButton>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            Icons.touch_app_rounded,
+                            LucideIcons.pointer,
                             size: 48,
                             color: scheme.onPrimary,
                           ),
@@ -289,7 +290,7 @@ class _MatchRound extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        Icon(Icons.keyboard_arrow_down_rounded, color: scheme.outline),
+        Icon(LucideIcons.chevron_down, color: scheme.outline),
         const SizedBox(height: AppSpacing.sm),
         // Three to a row at most, so no picture is left over on a line.
         ConstrainedBox(

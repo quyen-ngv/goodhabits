@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/repositories/settings_repository.dart';
@@ -21,7 +22,7 @@ Future<bool> mayAskAssistant(BuildContext context) async {
     title: l10n.aiConsentTitle(settings.companionName),
     message: l10n.aiConsentBody(settings.companionName),
     confirmLabel: l10n.aiConsentAllow,
-    icon: Icons.auto_awesome_rounded,
+    icon: LucideIcons.sparkles,
   );
   if (isAllowed) await settings.setAllowsAssistant(true);
   return isAllowed;

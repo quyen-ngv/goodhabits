@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:provider/provider.dart';
 
 import '../../plan/plan_gate.dart';
@@ -370,7 +371,7 @@ class _VoiceScreenState extends State<VoiceScreen>
                           tooltip: MaterialLocalizations.of(
                             context,
                           ).closeButtonTooltip,
-                          icon: const Icon(Icons.close_rounded),
+                          icon: const Icon(LucideIcons.x),
                           color: Colors.white,
                           onPressed: () => Navigator.of(context).pop(_hasSent),
                         ),
@@ -382,8 +383,8 @@ class _VoiceScreenState extends State<VoiceScreen>
                                 : l10n.voiceUnmute,
                             icon: Icon(
                               _speaks
-                                  ? Icons.volume_up_rounded
-                                  : Icons.volume_off_rounded,
+                                  ? LucideIcons.volume_2
+                                  : LucideIcons.volume_x,
                             ),
                             color: Colors.white,
                             onPressed: () {
@@ -728,7 +729,7 @@ class _MicKey extends StatelessWidget {
           customBorder: const CircleBorder(),
           onTap: isBusy ? null : onPressed,
           child: Icon(
-            isListening ? Icons.stop_rounded : Icons.mic_rounded,
+            isListening ? LucideIcons.square : LucideIcons.mic,
             color: Colors.white.withValues(alpha: isBusy ? 0.4 : 1),
             size: 34,
           ),

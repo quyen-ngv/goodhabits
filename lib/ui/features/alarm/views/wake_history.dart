@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -74,7 +75,7 @@ class _WakeHistoryState extends State<WakeHistory> {
                 Row(
                   children: [
                     Icon(
-                      Icons.wb_twilight_rounded,
+                      LucideIcons.sunset,
                       size: 32,
                       color: scheme.onSurfaceVariant,
                     ),
@@ -101,7 +102,7 @@ class _WakeHistoryState extends State<WakeHistory> {
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(
                       wake.isEmergency
-                          ? Icons.warning_amber_rounded
+                          ? LucideIcons.triangle_exclamation_point
                           : wake.mission.icon,
                       color: wake.isOnTime ? AppColors.meadow : scheme.outline,
                     ),

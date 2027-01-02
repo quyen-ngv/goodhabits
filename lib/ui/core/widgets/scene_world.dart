@@ -18,8 +18,9 @@ enum WorldPlan {
   /// The same scene as a tall column: the companion in the middle.
   column(home: 0.22, lantern: 0.80, tree: 0.86, companion: 0.5, corner: 0.62),
 
-  /// The companion's room: its home on the left, treats in the corner.
-  room(home: 0.20, lantern: 0.40, tree: 0.88, companion: 0.625, corner: 0.76);
+  /// The companion's room: its home on the left, and the treats in the
+  /// corner under it.
+  room(home: 0.20, lantern: 0.40, tree: 0.88, companion: 0.625, corner: 0.28);
 
   const WorldPlan({
     required this.home,
@@ -34,8 +35,11 @@ enum WorldPlan {
   final double tree;
   final double companion;
 
-  /// From here to the right edge the front is kept free.
+  /// From here to the edge the front is kept free: to the left edge in the
+  /// room, to the right one elsewhere.
   final double corner;
+
+  bool isInCorner(double x) => this == room ? x < corner : x > corner;
 }
 
 /// What the user's good choices have brought to the scene: a flower for
@@ -93,7 +97,7 @@ List<(double, double)> _findPlaces(WorldPlan plan) {
     if (!isInFront && (x - plan.home).abs() < (near < 0.58 ? 0.12 : 0.085)) {
       continue;
     }
-    if (x > plan.corner && near > 0.60) continue;
+    if (plan.isInCorner(x) && near > 0.60) continue;
     if (isColumn &&
         found.any(
           (other) =>

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../../domain/models/pet.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -108,25 +109,25 @@ class AchievementStrip extends StatelessWidget {
       for (final (color, icon, value, label) in [
         (
           PlanPalette.block,
-          Icons.directions_walk_rounded,
+          LucideIcons.footprints,
           stats.walkAways,
           l10n.planStatWalks,
         ),
         (
           PlanPalette.chat,
-          Icons.nights_stay_rounded,
+          LucideIcons.cloud_moon,
           stats.quietDays,
           l10n.planStatQuiet,
         ),
         (
           PlanPalette.day,
-          Icons.check_circle_rounded,
+          LucideIcons.circle_check,
           stats.itemsDone,
           l10n.planStatDone,
         ),
         (
           PlanPalette.money,
-          Icons.local_florist_rounded,
+          LucideIcons.flower_2,
           stats.blooms,
           l10n.planStatBlooms,
         ),
@@ -145,13 +146,13 @@ class AchievementStrip extends StatelessWidget {
           title,
           const SizedBox(height: AppSpacing.sm),
           for (final (color, icon, text) in [
+            (PlanPalette.block, LucideIcons.hourglass, l10n.planHeroPause),
+            (PlanPalette.money, LucideIcons.gauge, l10n.planHeroLimit),
             (
-              PlanPalette.block,
-              Icons.hourglass_bottom_rounded,
-              l10n.planHeroPause,
+              PlanPalette.day,
+              LucideIcons.sliders_horizontal,
+              l10n.planHeroLevels,
             ),
-            (PlanPalette.money, Icons.speed_rounded, l10n.planHeroLimit),
-            (PlanPalette.day, Icons.tune_rounded, l10n.planHeroLevels),
           ])
             _Promise(color: color, icon: icon, text: text),
         ],

@@ -19,6 +19,7 @@ import 'package:companion/ui/features/notes/views/spending_tab.dart';
 import 'package:companion/ui/features/plan/view_models/plan_view_model.dart';
 import 'package:companion/ui/features/plan/views/paywall_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -124,10 +125,10 @@ void main() {
       expect(notices.all.first.isRead, isTrue);
       expect(notices.unread, 1);
 
-      await tester.tap(find.byIcon(Icons.done_all_rounded));
+      await tester.tap(find.byIcon(LucideIcons.check_check));
       await tester.pumpAndSettle();
       expect(notices.unread, 0);
-      expect(find.byIcon(Icons.done_all_rounded), findsNothing);
+      expect(find.byIcon(LucideIcons.check_check), findsNothing);
     });
 
     test('keeps the newest first, counts the unread, and clears', () async {

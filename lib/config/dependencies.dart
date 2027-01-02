@@ -21,6 +21,7 @@ import '../data/repositories/event_repository.dart';
 import '../data/repositories/expense_repository.dart';
 import '../data/repositories/craft_repository.dart';
 import '../data/repositories/credit_repository.dart';
+import '../data/repositories/cutback_repository.dart';
 import '../data/repositories/focus_repository.dart';
 import '../data/repositories/wake_repository.dart';
 import '../data/services/motion_service.dart';
@@ -241,6 +242,12 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
       preferences: preferences,
     ),
   ),
+  ChangeNotifierProvider<CutbackRepository>(
+    create: (context) => CutbackRepository(
+      preferences: preferences,
+      blockerRepository: context.read<BlockerRepository>(),
+    ),
+  ),
   Provider<DaysOffRepository>(
     create: (_) => DaysOffRepository(preferences: preferences),
   ),
@@ -271,6 +278,7 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
         databaseService: context.read<DatabaseService>(),
         gardenRepository: context.read<GardenRepository>(),
         blockerRepository: context.read<BlockerRepository>(),
+        cutbackRepository: context.read<CutbackRepository>(),
         stage: () => journeys.journey.stage,
       );
     },
@@ -281,6 +289,7 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
       gardenRepository: context.read<GardenRepository>(),
       journeyRepository: context.read<JourneyRepository>(),
       daysOffRepository: context.read<DaysOffRepository>(),
+      cutbackRepository: context.read<CutbackRepository>(),
     )..load(),
   ),
   Provider<ShieldContentPublisher>(
@@ -290,6 +299,7 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
         blockerService: context.read<BlockerService>(),
         taskRepository: context.read<TaskRepository>(),
         texts: () => _shieldTexts(settings.localeCode),
+        time: (minutes) => _clockText(settings, minutes),
         theme: () => settings.themeName ?? '',
         rules: (today) async {
           final strictness = Strictness.byName(settings.strictnessName);
@@ -438,6 +448,7 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
       return ServerAssistantService(
         baseUrl: () => settings.assistantServerUrl,
         accessCode: SettingsRepository.assistantAccessCode,
+        installId: () => settings.installId,
         userId: context.read<SubscriptionService>().appUserId,
         isAllowed: () => settings.allowsAssistant ?? false,
       );
@@ -476,6 +487,7 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
         eventRepository: context.read<EventRepository>(),
         quickEntryRepository: context.read<QuickEntryRepository>(),
         interceptCounts: context.read<BlockerRepository>().countsFor,
+        pet: context.read<PetRepository>().load,
         currency: () =>
             Currency.byCode(settings.currencyCode) ??
             Currency.forLanguage(_l10n(settings.localeCode).localeName),
@@ -533,6 +545,16 @@ HeadsUp? _taskHeadsUp(SettingsRepository settings, Task task) => _headsUp(
   words: task.headsUp,
 );
 
+/// [minutes] after midnight as a time of day: by the phone's clock where it
+/// counts to 24, else the way the language does.
+String _clockText(SettingsRepository settings, int minutes) {
+  final name = _l10n(settings.localeCode).localeName;
+  final format = PlatformDispatcher.instance.alwaysUse24HourFormat
+      ? DateFormat.Hm(name)
+      : DateFormat.jm(name);
+  return format.format(DateTime(2000, 1, 1, minutes ~/ 60, minutes % 60));
+}
+
 /// A message from the companion about [title] at [minutes], or null when
 /// the user does not want any. [turn] varies the words.
 HeadsUp? _headsUp(
@@ -544,9 +566,7 @@ HeadsUp? _headsUp(
 }) {
   if (!settings.sendsHeadsUp || minutes == null) return null;
   final l10n = _l10n(settings.localeCode);
-  final time = DateFormat.jm(
-    l10n.localeName,
-  ).format(DateTime(2000, 1, 1, minutes ~/ 60, minutes % 60));
+  final time = _clockText(settings, minutes);
   return (
     title: settings.companionName,
     body:

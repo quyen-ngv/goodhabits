@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../../data/repositories/journey_repository.dart';
 import '../../../../domain/models/journey.dart';
@@ -101,9 +102,9 @@ class JourneyCard extends StatelessWidget {
                   Row(
                     children: [
                       Icon(switch (status) {
-                        JourneyStatus.home => Icons.cottage_rounded,
-                        JourneyStatus.away => Icons.hiking_rounded,
-                        JourneyStatus.back => Icons.auto_stories_rounded,
+                        JourneyStatus.home => LucideIcons.house,
+                        JourneyStatus.away => LucideIcons.mountain_snow,
+                        JourneyStatus.back => LucideIcons.book_open_text,
                       }, color: scheme.onSurfaceVariant),
                       const SizedBox(width: AppSpacing.sm + 4),
                       Expanded(
@@ -120,7 +121,7 @@ class JourneyCard extends StatelessWidget {
                     FilledButton.icon(
                       key: const ValueKey('journey-hear'),
                       onPressed: () => _hear(context, journey),
-                      icon: const Icon(Icons.auto_stories_rounded),
+                      icon: const Icon(LucideIcons.book_open_text),
                       label: Text(l10n.journeyHear),
                     ),
                   ],
@@ -129,7 +130,7 @@ class JourneyCard extends StatelessWidget {
                     FilledButton.tonalIcon(
                       key: const ValueKey('journey-situation'),
                       onPressed: () => _listen(context, situation),
-                      icon: const Icon(Icons.chat_bubble_rounded),
+                      icon: const Icon(LucideIcons.message_circle),
                       label: Text(l10n.situationOpen),
                     ),
                   ],
@@ -293,6 +294,7 @@ class _About extends StatelessWidget {
     return Theme(
       data: theme.copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
+        trailing: const Icon(LucideIcons.chevrons_up_down, size: 20),
         key: const ValueKey('journey-about'),
         dense: true,
         visualDensity: VisualDensity.compact,
@@ -327,7 +329,7 @@ class _Ability extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
-            isKnown ? Icons.check_rounded : Icons.lock_outline_rounded,
+            isKnown ? LucideIcons.check : LucideIcons.lock,
             size: 16,
             color: isKnown ? AppColors.meadow : scheme.onSurfaceVariant,
           ),
@@ -405,7 +407,7 @@ class _Find extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.small),
           ),
           child: Icon(
-            isFound ? findIcons[find] : Icons.question_mark_rounded,
+            isFound ? findIcons[find] : LucideIcons.circle_question_mark,
             size: 22,
             color: isFound
                 ? (isRare

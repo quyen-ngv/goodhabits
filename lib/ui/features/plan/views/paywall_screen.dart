@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../config/links.dart';
@@ -135,7 +136,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           tooltip: MaterialLocalizations.of(
                             context,
                           ).closeButtonTooltip,
-                          icon: const Icon(Icons.close_rounded),
+                          icon: const Icon(LucideIcons.x),
                         ),
                       ],
                     ),

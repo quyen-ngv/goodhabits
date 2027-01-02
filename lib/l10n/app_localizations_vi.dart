@@ -223,10 +223,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get gardenRule =>
-      'Mỗi việc làm xong, và mỗi lần bỏ qua việc lướt, giúp cây hôm nay lớn thêm một nấc. Đủ bốn nấc thì cây nở hoa.';
-
-  @override
   String get flowerDaisy => 'Hoa cúc';
 
   @override
@@ -509,9 +505,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get petNoTreats => 'Hết bánh rồi. Mỗi việc làm xong được một cái.';
-
-  @override
   String get petSectionCharacter => 'Nhân vật';
 
   @override
@@ -519,9 +512,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get petSectionHome => 'Nhà';
-
-  @override
-  String get petSectionMissions => 'Nhiệm vụ';
 
   @override
   String get petNone => 'Không';
@@ -569,36 +559,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeCabin => 'Nhà gỗ';
 
   @override
-  String missionWalkAways(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Bỏ qua lướt mạng $count lần',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String missionQuietDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ngày không mở app bị chặn',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String missionBlooms(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Làm nở $count bông hoa',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String missionItemsDone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -609,20 +569,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String missionStreak(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Giữ chuỗi $count ngày liên tiếp',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get missionNeedsBlocker =>
-      'Chọn app cần chặn trước, sau đó mới bắt đầu tính.';
-
-  @override
   String rewardTreats(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -631,14 +577,6 @@ class AppLocalizationsVi extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String petLockedBy(String mission) {
-    return 'Nhiệm vụ để mở: $mission';
-  }
-
-  @override
-  String get petRewardNew => 'Mới';
 
   @override
   String interceptAttempt(int count) {
@@ -2289,29 +2227,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get ask5b => 'Thật vui';
 
   @override
-  String get weekTitle => 'Tuần này';
-
-  @override
-  String weekItems(int target) {
-    return 'Làm xong $target việc';
-  }
-
-  @override
-  String weekWalks(int target) {
-    return 'Bỏ qua ứng dụng $target lần';
-  }
-
-  @override
-  String weekBlooms(int target) {
-    return 'Làm $target cây nở hoa';
-  }
-
-  @override
-  String weekReward(int count) {
-    return '+$count bánh';
-  }
-
-  @override
   String get guardOffTitle => 'Việc tạm dừng ứng dụng đã ngừng';
 
   @override
@@ -2363,9 +2278,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get rewardTreatsEarned => 'Nhận được bánh';
-
-  @override
-  String get rewardWeekDone => 'Đạt mục tiêu tuần';
 
   @override
   String rewardGrew(String name) {
@@ -2881,16 +2793,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeIgloo => 'Nhà tuyết';
 
   @override
-  String missionWakeUps(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Dậy đúng giờ $count buổi sáng',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get talesByKind =>
       'Mình ngồi yên cạnh một tảng đá cả tiếng. Một chú chim sẻ đậu nhầm lên mình.|Mình gặp một bức tường ấm nên phải nằm lên. Mất gần hết chuyến đi. Rất đáng.|Mình chạy hết cánh đồng, tai bay phấp phới. Rồi mình chạy ngược lại, vì thích quá.|Mình bắt tay với một tổ ong. Các bạn ấy khá lịch sự. Giờ mình đứng xa một chút.|Mình nhảy từ bậc thềm xuống và vỗ cánh. Bay ngắn thôi, nhưng vẫn là bay.|Mình tha một cành cây về suốt quãng đường. Tới cổng thì nó không lọt. Mình và cành cây vẫn đang bàn bạc.|Mình lần theo một dãy dấu chân, rất khẽ, rất lâu. Hoá ra là chân mình.|Mình trượt bụng xuống đồi. Tới chân đồi, mình đi bộ lên lại, rất nghiêm túc.|Mình chào một bạn cá, và bạn ấy trả lời. Hình như là chuyện thời tiết.|Mình trôi qua một buổi dã ngoại và che cho họ chút bóng mát. Có người cảm ơn cái cây.|Mình thử doạ một quả bí ngô. Nó không nhúc nhích. Một quả bí rất can đảm.|Mình treo mình trên chiếc lá để nhìn thế giới lộn ngược. Vẫn vậy thôi, chỉ có đàn vịt trông ngạc nhiên.';
 
@@ -2942,15 +2844,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String tasteMore(String name) {
     return 'Qua từng chuyến đi, bạn sẽ hiểu $name hơn.';
   }
-
-  @override
-  String get dayGoalsTitle => 'Mục tiêu nhỏ hôm nay';
-
-  @override
-  String get dayWalk => 'Bỏ qua app bị chặn một lần';
-
-  @override
-  String get dayBloom => 'Cây hôm nay nở hoa';
 
   @override
   String get petSectionRoom => 'Căn phòng';
@@ -3276,4 +3169,235 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get settingsAiUseHint =>
       'Gửi tin nhắn của bạn và những gì cần để trả lời tới Claude của Anthropic.';
+
+  @override
+  String get billOnce => 'Một lần';
+
+  @override
+  String billStarts(String date) {
+    return 'Bắt đầu $date';
+  }
+
+  @override
+  String billNext(String date) {
+    return 'Lần trả tới: $date';
+  }
+
+  @override
+  String get howBlooms =>
+      'Một ngày có đủ bốn lựa chọn tốt thì cây của ngày đó nở hoa. Mỗi ngày nở nhiều nhất một bông.';
+
+  @override
+  String get treatsHowTitle => 'Cách có thêm bánh';
+
+  @override
+  String get goodItem => 'Làm xong một việc trong danh sách';
+
+  @override
+  String get goodWalk => 'Quay ra khỏi một ứng dụng bị chặn';
+
+  @override
+  String get goodFocus => 'Hoàn thành một phiên tập trung';
+
+  @override
+  String get growToday => 'Cây hôm nay';
+
+  @override
+  String growLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Thêm $count lựa chọn tốt nữa là nở hoa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get growDone =>
+      'Cây đã nở hoa. Ngày mai có hạt mới, và thêm một bông mới.';
+
+  @override
+  String get growHow =>
+      'Mỗi việc dưới đây là một nấc. Mỗi ngày nở nhiều nhất một bông, nên muốn nhiều hoa thì làm đều mỗi ngày.';
+
+  @override
+  String get flowerUnknownTitle => 'Bông hoa bạn chưa gặp';
+
+  @override
+  String get flowerUnknownBody =>
+      'Hạt của mỗi ngày giấu một loại hoa. Cho cây ngày đó nở là biết loại nào. Có loại hiếm hơn loại khác.';
+
+  @override
+  String get obPermTitle => 'Bạn đồng hành cần bạn cho phép';
+
+  @override
+  String get obPermBody =>
+      'Bạn có thể đổi lại bất cứ lúc nào trong cài đặt điện thoại.';
+
+  @override
+  String get permNotifyTitle => 'Lời nhắc và báo thức';
+
+  @override
+  String get permNotifyBody =>
+      'Không có quyền thông báo thì điện thoại không nhắc được việc nào trong danh sách. Chỉ báo những gì bạn tự đặt.';
+
+  @override
+  String get permNotifyOff =>
+      'Thông báo đang tắt. Bạn có thể bật lại trong cài đặt điện thoại.';
+
+  @override
+  String get permAllow => 'Cho phép';
+
+  @override
+  String get permGranted => 'Đã cho phép';
+
+  @override
+  String get cutbackTitle => 'Bớt lướt dần mỗi tuần';
+
+  @override
+  String get cutbackIntro =>
+      'Chọn mức bạn muốn đạt tới. Mỗi tuần mục tiêu giảm một nấc, và tới nơi rồi bạn đồng hành vẫn tiếp tục theo dõi cùng bạn. Đây là kế hoạch đổi thói quen, không phải điều trị y tế.';
+
+  @override
+  String get cutbackStart => 'Bắt đầu hôm nay';
+
+  @override
+  String get cutbackNeedApps =>
+      'Trước tiên hãy chọn những ứng dụng bạn muốn giảm dùng.';
+
+  @override
+  String get cutbackRule =>
+      'Mấy ngày liền khó quá? Mục tiêu sẽ chờ, hoặc lùi lại một nấc. Bạn không bao giờ phải làm lại từ đầu.';
+
+  @override
+  String get cutbackStop => 'Dừng lộ trình';
+
+  @override
+  String get cutbackStopBody =>
+      'Tiến độ của lộ trình này sẽ bị xoá. Các ứng dụng vẫn được chặn như cũ.';
+
+  @override
+  String get missionToday => 'Nhiệm vụ hôm nay';
+
+  @override
+  String missionWithin(String goal) {
+    return 'Lướt tối đa $goal trên các app đã chọn';
+  }
+
+  @override
+  String missionLeft(String left) {
+    return 'Hôm nay còn $left';
+  }
+
+  @override
+  String get missionOver =>
+      'Đã quá mục tiêu hôm nay. Không sao, mai có nhiệm vụ mới.';
+
+  @override
+  String get missionDone => 'Hôm nay xong rồi';
+
+  @override
+  String missionDaysDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã xong $count nhiệm vụ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get missionHow =>
+      'Mỗi ngày chỉ một nhiệm vụ, khó dần theo từng tuần. Không cần làm liên tiếp.';
+
+  @override
+  String get giftNext => 'Quà tiếp theo';
+
+  @override
+  String giftAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nhận được sau $count nhiệm vụ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rewardMissionDone => 'Xong nhiệm vụ';
+
+  @override
+  String cutbackUsual(String time) {
+    return '7 ngày qua bạn dùng các app này trung bình $time mỗi ngày.';
+  }
+
+  @override
+  String get cutbackGuess => 'Ngày thường bạn dùng các app này khoảng bao lâu?';
+
+  @override
+  String get cutbackGuessNote =>
+      'Ước chừng là được. Nếu đoán thấp quá, sau ba ngày số này sẽ được chỉnh lại.';
+
+  @override
+  String get cutbackTarget => 'Mức bạn muốn đạt tới';
+
+  @override
+  String cutbackPerDay(String time) {
+    return '$time mỗi ngày';
+  }
+
+  @override
+  String cutbackWeeks(int count, String goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mục tiêu hôm nay: $goal. Khoảng $count tuần là tới nơi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cutbackFromTo(String from, String to) {
+    return 'Từ $from xuống $to mỗi ngày';
+  }
+
+  @override
+  String cutbackWeek(int week) {
+    return 'Tuần $week';
+  }
+
+  @override
+  String get cutbackThen =>
+      'Sau đó là giữ nguyên mức này. Lỡ dùng nhiều trở lại, mục tiêu lùi một nấc rồi cùng bạn giảm xuống lần nữa.';
+
+  @override
+  String get cutbackDown => 'Tuần trước làm tốt, nên mục tiêu giảm một nấc.';
+
+  @override
+  String get cutbackStay =>
+      'Tuần trước lúc được lúc không, nên mục tiêu giữ nguyên.';
+
+  @override
+  String get cutbackUp =>
+      'Tuần trước khó quá, nên mục tiêu lùi một nấc. Không mất gì cả.';
+
+  @override
+  String get cutbackThere => 'Bạn tới nơi rồi. Giờ là lúc giữ lấy mức này.';
+
+  @override
+  String cutbackKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã giữ được $count tuần. Bạn đồng hành vẫn theo dõi cùng bạn.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cutbackChange => 'Đổi mức muốn đạt';
+
+  @override
+  String get cutbackRough =>
+      'iPhone chỉ cho biết gần đúng thời gian dùng app, nên số phút ở đây là ước chừng.';
 }

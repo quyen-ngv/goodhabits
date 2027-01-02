@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../../domain/models/pet.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -214,7 +215,7 @@ class _Timeline extends StatelessWidget {
         for (final (index, (color, text)) in points.indexed) ...[
           if (index > 0)
             Icon(
-              Icons.arrow_forward_rounded,
+              LucideIcons.arrow_right,
               size: 16,
               color: theme.colorScheme.onSurfaceVariant,
             ),

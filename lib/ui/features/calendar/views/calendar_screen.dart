@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import '../../plan/plan_gate.dart';
 import '../../../core/fx.dart';
 import '../../../core/widgets/app_toast.dart';
@@ -64,7 +65,7 @@ class CalendarScreen extends StatelessWidget {
     await viewModel.delete(event);
     toast.show(
       l10n.eventDeleted(event.title),
-      icon: Icons.delete_outline_rounded,
+      icon: LucideIcons.trash,
       actionLabel: l10n.undo,
       onAction: () => viewModel.save(event.withId(0)),
     );
@@ -83,7 +84,7 @@ class CalendarScreen extends StatelessWidget {
       toast.show(
         l10n.quickAddedSpending,
         tone: ToastTone.good,
-        icon: Icons.payments_rounded,
+        icon: LucideIcons.banknote,
       );
     }
   }
@@ -119,7 +120,7 @@ class CalendarScreen extends StatelessWidget {
               await viewModel.deleteTask(task);
               toast.show(
                 l10n.itemDeleted,
-                icon: Icons.delete_outline_rounded,
+                icon: LucideIcons.trash,
                 actionLabel: l10n.undo,
                 onAction: () => viewModel.restoreTask(task),
               );
@@ -144,7 +145,7 @@ class CalendarScreen extends StatelessWidget {
                 DateUtils.isSameDay(viewModel.selected, viewModel.today)
                 ? const SizedBox.shrink()
                 : TextButton.icon(
-                    icon: const Icon(Icons.today_rounded, size: 20),
+                    icon: const Icon(LucideIcons.calendar_days, size: 20),
                     label: Text(l10n.eventToday),
                     onPressed: viewModel.goToToday,
                   ),
@@ -273,7 +274,7 @@ class _Month extends StatelessWidget {
                 children: [
                   IconButton(
                     tooltip: material.previousMonthTooltip,
-                    icon: const Icon(Icons.chevron_left_rounded),
+                    icon: const Icon(LucideIcons.chevron_left),
                     onPressed: () => viewModel.shiftMonth(-1),
                   ),
                   Expanded(
@@ -287,7 +288,7 @@ class _Month extends StatelessWidget {
                   ),
                   IconButton(
                     tooltip: material.nextMonthTooltip,
-                    icon: const Icon(Icons.chevron_right_rounded),
+                    icon: const Icon(LucideIcons.chevron_right),
                     onPressed: () => viewModel.shiftMonth(1),
                   ),
                 ],
@@ -539,7 +540,7 @@ class _Day extends StatelessWidget {
                 ),
                 IconButton.filledTonal(
                   tooltip: l10n.calendarAddToDay,
-                  icon: const Icon(Icons.add_rounded),
+                  icon: const Icon(LucideIcons.plus),
                   onPressed: onAdd,
                 ),
               ],
@@ -567,12 +568,14 @@ class _Day extends StatelessWidget {
                 onDelete: () => onDelete(event),
               ),
             ],
-            for (final item in journal.todos)
+            for (final (:item, :doneOn) in journal.lines)
               _TodoLine(
                 key: ValueKey('calendar-todo-${item.task.id}'),
                 item: item,
-                onTick: () => onFinish(item),
-                onOpen: item.task.billId == null
+                onTick: () => doneOn == null
+                    ? onFinish(item)
+                    : onUnfinish((item: item, day: doneOn)),
+                onOpen: item.task.billId == null || doneOn != null
                     ? null
                     : () => onOpenTask(item.task),
               ),
@@ -581,7 +584,7 @@ class _Day extends StatelessWidget {
                 key: ValueKey('calendar-bill-${bill.id}'),
                 onTap: () => onOpenBill(bill),
                 leading: Icon(
-                  Icons.event_repeat_rounded,
+                  LucideIcons.calendar_sync,
                   size: 22,
                   color: scheme.onSurfaceVariant,
                 ),
@@ -589,26 +592,19 @@ class _Day extends StatelessWidget {
                     '${billName(l10n, bill)} · '
                     '${formatMoney(bill.amount, l10n.localeName, currency)}',
               ),
-            for (final done in journal.done)
-              _TodoLine(
-                key: ValueKey('calendar-todo-${done.item.task.id}'),
-                item: done.item,
-                onTick: () => onUnfinish(done),
-                onOpen: null,
-              ),
             const SizedBox(height: AppSpacing.sm),
             if (journal.isEmpty)
               Text(l10n.calendarNoJournal, style: muted)
             else ...[
               if (journal.focusMinutes > 0)
                 _JournalLine(
-                  icon: Icons.eco_rounded,
+                  icon: LucideIcons.leaf,
                   color: AppColors.violet,
                   title: l10n.calendarFocus(journal.focusMinutes),
                 ),
               if (journal.spent > 0)
                 _JournalLine(
-                  icon: Icons.payments_rounded,
+                  icon: LucideIcons.banknote,
                   color: AppColors.amber,
                   title: l10n.calendarSpent(
                     formatMoney(journal.spent, l10n.localeName, currency),
@@ -616,7 +612,7 @@ class _Day extends StatelessWidget {
                 ),
               for (final note in journal.notes)
                 _JournalLine(
-                  icon: Icons.sticky_note_2_rounded,
+                  icon: LucideIcons.sticky_note,
                   color: AppColors.sky,
                   title: note,
                 ),
@@ -663,9 +659,7 @@ class _EventChip extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                event.isLunar
-                    ? Icons.nightlight_round
-                    : Icons.event_available_rounded,
+                event.isLunar ? LucideIcons.moon : LucideIcons.calendar_check,
                 size: 20,
                 color: amber,
               ),
@@ -692,7 +686,7 @@ class _EventChip extends StatelessWidget {
               ),
               IconButton(
                 tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
-                icon: const Icon(Icons.close_rounded, size: 20),
+                icon: const Icon(LucideIcons.x, size: 20),
                 onPressed: onDelete,
               ),
             ],
@@ -721,10 +715,7 @@ class _DeleteBackground extends StatelessWidget {
           alignment: AlignmentDirectional.centerEnd,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: Icon(
-              Icons.delete_outline_rounded,
-              color: scheme.onErrorContainer,
-            ),
+            child: Icon(LucideIcons.trash, color: scheme.onErrorContainer),
           ),
         ),
       ),
@@ -756,11 +747,8 @@ class _TodoLine extends StatelessWidget {
       leading: IconButton(
         tooltip: item.isDone ? l10n.undo : l10n.todayDone,
         icon: item.isDone
-            ? const Icon(Icons.check_circle_rounded, color: AppColors.green)
-            : Icon(
-                Icons.radio_button_unchecked_rounded,
-                color: scheme.onSurfaceVariant,
-              ),
+            ? const Icon(LucideIcons.circle_check, color: AppColors.green)
+            : Icon(LucideIcons.circle, color: scheme.onSurfaceVariant),
         onPressed: onTick,
       ),
       title: item.task.title,
@@ -900,8 +888,8 @@ class _UpcomingTile extends StatelessWidget {
               children: [
                 Icon(
                   upcoming.event.isLunar
-                      ? Icons.nightlight_round
-                      : Icons.event_available_rounded,
+                      ? LucideIcons.moon
+                      : LucideIcons.calendar_check,
                   size: 20,
                   color: color,
                 ),
@@ -954,7 +942,7 @@ class _UpcomingTile extends StatelessWidget {
                       children: [
                         if (upcoming.daysLeft <= 3) ...[
                           Icon(
-                            Icons.warning_amber_rounded,
+                            LucideIcons.triangle_exclamation_point,
                             size: 14,
                             color: urgency,
                           ),

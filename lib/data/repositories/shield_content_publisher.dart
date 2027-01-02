@@ -17,6 +17,7 @@ class ShieldContentPublisher {
     required BlockerService blockerService,
     required TaskRepository taskRepository,
     required Map<String, String> Function() texts,
+    required String Function(int minutes) time,
     List<String> Function() quotes = _noQuotes,
     String Function()? theme,
     Future<ShieldRules> Function(DateTime today)? rules,
@@ -24,6 +25,7 @@ class ShieldContentPublisher {
   }) : _blockerService = blockerService,
        _taskRepository = taskRepository,
        _texts = texts,
+       _time = time,
        _quotes = quotes,
        _theme = theme,
        _rules = rules,
@@ -35,6 +37,9 @@ class ShieldContentPublisher {
   final BlockerService _blockerService;
   final TaskRepository _taskRepository;
   final Map<String, String> Function() _texts;
+
+  /// Minutes after midnight, written as the user reads the clock.
+  final String Function(int minutes) _time;
   final List<String> Function() _quotes;
 
   /// The look the user chose: light, dark, or empty for the phone's own.
@@ -46,7 +51,10 @@ class ShieldContentPublisher {
     if (!_blockerService.usesSystemShield) return;
     try {
       final today = _clock();
-      final items = await _taskRepository.itemsFor(today);
+      final items = inDayOrder(
+        await _taskRepository.itemsFor(today),
+        (item) => item.task,
+      );
       await _blockerService.syncShieldContent(
         ShieldContent(
           day: dayKey(today),
@@ -69,6 +77,10 @@ class ShieldContentPublisher {
   static List<String> _noQuotes() => const [];
 
   List<String> _titles(Iterable<TodayItem> items) => [
-    for (final item in items.take(_maxItems)) item.task.title,
+    for (final item in items.take(_maxItems))
+      switch (item.task.reminderMinutes) {
+        null => item.task.title,
+        final minutes => '${_time(minutes)} · ${item.task.title}',
+      },
   ];
 }

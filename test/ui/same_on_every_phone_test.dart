@@ -1,5 +1,6 @@
 import 'package:companion/ui/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -25,7 +26,7 @@ void main() {
           );
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+      expect(find.byIcon(LucideIcons.arrow_left), findsOneWidget);
       expect(tester.getTopLeft(find.text('Title')).dx, lessThan(100));
 
       // Pulling down at the top does not move the list off its place.

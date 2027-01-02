@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../../domain/models/companion_mood.dart';
 import '../../../../domain/models/pet.dart';
@@ -138,7 +139,7 @@ class _Story extends StatelessWidget {
                   scene: scene,
                 ),
               ),
-              icon: const Icon(Icons.image_outlined),
+              icon: const Icon(LucideIcons.image),
               label: Text(l10n.weekCardOpen),
             ),
           ],

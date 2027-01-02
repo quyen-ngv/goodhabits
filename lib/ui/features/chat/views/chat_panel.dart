@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -73,7 +74,7 @@ class ChatPanel extends StatelessWidget {
                                 TextButton.icon(
                                   key: const ValueKey('chat-stop'),
                                   onPressed: viewModel.stop,
-                                  icon: const Icon(Icons.stop_rounded),
+                                  icon: const Icon(LucideIcons.square),
                                   label: Text(l10n.focusStop),
                                 ),
                               ],
@@ -102,7 +103,7 @@ class ChatPanel extends StatelessWidget {
                                     TextButton.icon(
                                       key: const ValueKey('chat-retry'),
                                       onPressed: viewModel.retry,
-                                      icon: const Icon(Icons.refresh_rounded),
+                                      icon: const Icon(LucideIcons.refresh_cw),
                                       label: Text(l10n.retry),
                                     ),
                                   ],
@@ -299,7 +300,7 @@ class ChatBubble extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.xs),
                   child: ActionChip(
-                    avatar: const Icon(Icons.add_task_rounded, size: 18),
+                    avatar: const Icon(LucideIcons.list_plus, size: 18),
                     label: Text(l10n.chatOfferAdd),
                     shape: const StadiumBorder(),
                     onPressed: onAcceptOffer,
@@ -311,10 +312,7 @@ class ChatBubble extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.xs),
                   child: ActionChip(
-                    avatar: const Icon(
-                      Icons.workspace_premium_rounded,
-                      size: 18,
-                    ),
+                    avatar: const Icon(LucideIcons.award, size: 18),
                     label: Text(l10n.chatErrorLimitPlans),
                     shape: const StadiumBorder(),
                     onPressed: () => context.push(Routes.plan),
@@ -341,39 +339,39 @@ class _ActionCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final (icon, text) = switch (action.kind) {
       ChatActionKind.taskAdded => (
-        Icons.add_task_rounded,
+        LucideIcons.list_plus,
         l10n.chatActionAdded(action.label),
       ),
       ChatActionKind.taskDone => (
-        Icons.check_circle_rounded,
+        LucideIcons.circle_check,
         l10n.chatActionDone(action.label),
       ),
       ChatActionKind.noteAdded => (
-        Icons.sticky_note_2_rounded,
+        LucideIcons.sticky_note,
         l10n.chatActionNote(action.label),
       ),
       ChatActionKind.expenseAdded => (
-        Icons.payments_rounded,
+        LucideIcons.banknote,
         l10n.chatActionExpense(action.label),
       ),
       ChatActionKind.updated => (
-        Icons.edit_rounded,
+        LucideIcons.pencil,
         l10n.chatActionUpdated(action.label),
       ),
       ChatActionKind.deleted => (
-        Icons.delete_outline_rounded,
+        LucideIcons.trash,
         l10n.chatActionDeleted(action.label),
       ),
       ChatActionKind.remembered => (
-        Icons.psychology_alt_rounded,
+        LucideIcons.brain,
         l10n.chatActionRemembered(action.label),
       ),
       ChatActionKind.forgot => (
-        Icons.psychology_alt_outlined,
+        LucideIcons.brain,
         l10n.chatActionForgot(action.label),
       ),
       ChatActionKind.eventAdded => (
-        Icons.event_available_rounded,
+        LucideIcons.calendar_check,
         l10n.chatActionEvent(action.label),
       ),
     };

@@ -287,7 +287,13 @@ class BlockerRepository {
       }
       batch.insert(
         'intercept_events',
-        _row(event.package, event.outcome, event.at),
+        _row(
+          event.package,
+          event.outcome,
+          event.at,
+          // The system's pause screen always opens for the usual minutes.
+          minutes: event.outcome == InterceptOutcome.resisted ? 0 : passMinutes,
+        ),
       );
     }
     await batch.commit(noResult: true);
@@ -381,22 +387,79 @@ class BlockerRepository {
     );
   }
 
-  /// Today on the paused apps, against yesterday and the days before.
-  Future<SocialProgress> progress() async {
+  /// Minutes of a usual day on the chosen apps, from the last seven days
+  /// before today; null when too few of them are known. Android also knows
+  /// the days from before this app was installed.
+  Future<int?> usualMinutes() async {
+    final now = _clock();
+    final byDay = usesSystemShield
+        ? await _blockerService.measuredMinutes()
+        : await dailyMinutes(DateTime(now.year, now.month, now.day - 7));
+    final known = [
+      for (var back = 1; back <= 7; back++)
+        ?byDay[dayKey(DateTime(now.year, now.month, now.day - back))],
+    ];
+    if (known.length < 3) return null;
+    return (known.reduce((a, b) => a + b) / known.length).round();
+  }
+
+  /// Minutes on the paused apps by day key, from [from] up to now. Where
+  /// the system tells only roughly or not at all how long apps were used, it
+  /// is that, or else the minutes they were opened for. A day nobody knows
+  /// about is left out.
+  Future<Map<String, int>> dailyMinutes(DateTime from) async {
     final now = _clock();
     final today = DateTime(now.year, now.month, now.day);
-    final yesterday = previousDay(today);
     final db = await _databaseService.database;
-    final days = [
-      for (var back = progressDays - 1; back >= 0; back--)
+    final todayUse = await _keepUsage([
+      for (var back = progressDays; back >= 0; back--)
         DateTime(today.year, today.month, today.day - back),
-    ];
+    ], now);
+    if (!usesSystemShield) {
+      final rows = await db.rawQuery(
+        'SELECT day, SUM(seconds) AS seconds FROM usage_days '
+        'WHERE day >= ? GROUP BY day',
+        [dayKey(from)],
+      );
+      return {
+        // No row is written for a day so far without any use.
+        if (todayUse != null) dayKey(today): 0,
+        for (final row in rows)
+          row['day']! as String: (row['seconds']! as num).toInt() ~/ 60,
+      };
+    }
+    final rows = await db.rawQuery(
+      'SELECT day, SUM(minutes) AS minutes FROM intercept_events '
+      'WHERE day >= ? GROUP BY day',
+      [dayKey(from)],
+    );
+    final measured = await _blockerService.measuredMinutes();
+    return {
+      // Every opening is written down, so a day without one is a zero.
+      for (
+        var day = DateTime(from.year, from.month, from.day);
+        !day.isAfter(today);
+        day = DateTime(day.year, day.month, day.day + 1)
+      )
+        dayKey(day): 0,
+      for (final row in rows)
+        row['day']! as String: (row['minutes'] as num?)?.toInt() ?? 0,
+      for (final MapEntry(key: day, value: minutes) in measured.entries)
+        if (day.compareTo(dayKey(from)) >= 0) day: minutes,
+    };
+  }
 
-    // What the system still knows is written down, newest day first, so a
-    // day it forgets later is not lost here.
+  /// Writes down what the system still knows about [days], oldest first and
+  /// ending today, so a day it forgets later is not lost here. Returns
+  /// today's seconds by app, or null where the system does not tell.
+  Future<Map<String, int>?> _keepUsage(
+    List<DateTime> days,
+    DateTime now,
+  ) async {
+    final db = await _databaseService.database;
     Map<String, int>? todayUse;
     for (final (back, day) in days.reversed.indexed) {
-      final isToday = day == today;
+      final isToday = back == 0;
       final use = await _usage(
         day,
         isToday ? now : DateTime(day.year, day.month, day.day + 1),
@@ -426,6 +489,20 @@ class BlockerRepository {
       }
       await batch.commit(noResult: true);
     }
+    return todayUse;
+  }
+
+  /// Today on the paused apps, against yesterday and the days before.
+  Future<SocialProgress> progress() async {
+    final now = _clock();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = previousDay(today);
+    final db = await _databaseService.database;
+    final days = [
+      for (var back = progressDays - 1; back >= 0; back--)
+        DateTime(today.year, today.month, today.day - back),
+    ];
+    final todayUse = await _keepUsage(days, now);
     final kept = await db.rawQuery(
       'SELECT day, SUM(seconds) AS seconds FROM usage_days '
       'WHERE day >= ? GROUP BY day',

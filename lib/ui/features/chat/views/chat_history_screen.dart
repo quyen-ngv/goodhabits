@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../../data/repositories/chat_repository.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -58,7 +59,7 @@ class OldChatTile extends StatelessWidget {
     final theme = Theme.of(context);
     return ListTile(
       leading: Icon(
-        Icons.chat_bubble_outline_rounded,
+        LucideIcons.message_circle,
         color: theme.colorScheme.onSurfaceVariant,
       ),
       title: Text(chat.title, maxLines: 1, overflow: TextOverflow.ellipsis),

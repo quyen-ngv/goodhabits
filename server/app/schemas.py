@@ -104,6 +104,17 @@ class ReceiptResponse(BaseModel):
     date: str
 
 
+class SessionRequest(BaseModel):
+    # Made up by the app on its first run; says nothing about the phone.
+    install: str = Field(pattern=r"^[0-9a-f]{32}$")
+
+
+class SessionResponse(BaseModel):
+    token: str
+    # Seconds it is good for.
+    expires_in: int
+
+
 class AllowanceResponse(BaseModel):
     """What the app shows as credits: one request is one credit."""
 

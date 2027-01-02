@@ -8,6 +8,7 @@ import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/flower_icon.dart';
 import '../../../core/widgets/plant_sprite.dart';
 import '../../../core/widgets/scene_things.dart';
+import 'how_to_sheet.dart';
 
 /// Words begin a little inside the cards, as in every section of the room.
 const _inset = EdgeInsets.symmetric(horizontal: AppSpacing.sm);
@@ -116,6 +117,73 @@ class _Story extends StatelessWidget {
   }
 }
 
+/// How far the plant of today is, and what makes it grow.
+class _HowItGrows extends StatelessWidget {
+  const _HowItGrows({required this.plant});
+
+  final DayPlant plant;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Container(
+      key: const ValueKey('garden-how'),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              PlantSprite(plant: plant, size: 56),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.growToday,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    StepBar(
+                      progress: plantFullSteps - plant.stepsLeft,
+                      target: plantFullSteps,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      plant.isBloomed
+                          ? l10n.growDone
+                          : l10n.growLeft(plant.stepsLeft),
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            l10n.growHow,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          const GoodChoices(),
+        ],
+      ),
+    );
+  }
+}
+
 /// The story of the garden, then the last four weeks, one plant per day, a week per row. Today is last.
 class GardenSection extends StatelessWidget {
   const GardenSection({
@@ -141,6 +209,8 @@ class GardenSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Story(garden: garden, companionName: companionName),
+        const SizedBox(height: AppSpacing.md),
+        _HowItGrows(plant: garden.todayPlant),
         const SizedBox(height: AppSpacing.lg),
         Padding(
           padding: _inset,
@@ -202,14 +272,6 @@ class GardenSection extends StatelessWidget {
             ),
           ),
         ),
-        // How it works, until the first flower showed it.
-        if (bloomedDays == 0) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Padding(
-            padding: _inset,
-            child: Text(l10n.gardenRule, style: muted),
-          ),
-        ],
       ],
     );
   }
@@ -282,28 +344,36 @@ class _FlowerCell extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final isFound = count > 0;
+    final l10n = AppLocalizations.of(context);
     return Semantics(
+      button: !isFound,
       label: isFound
-          ? '${flowerName(AppLocalizations.of(context), kind)} $count'
-          : '?',
-      child: ExcludeSemantics(
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(AppRadius.small),
-          ),
-          child: Column(
-            children: [
-              FlowerIcon(kind: isFound ? kind : null, size: 30),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                isFound ? '×$count' : '?',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: isFound ? scheme.onSurface : scheme.onSurfaceVariant,
-                ),
+          ? '${flowerName(l10n, kind)} $count'
+          : l10n.flowerUnknownTitle,
+      child: Material(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(AppRadius.small),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: isFound ? null : () => showUnknownFlowerSheet(context),
+          child: ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: Column(
+                children: [
+                  FlowerIcon(kind: isFound ? kind : null, size: 30),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    isFound ? '×$count' : '?',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: isFound
+                          ? scheme.onSurface
+                          : scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

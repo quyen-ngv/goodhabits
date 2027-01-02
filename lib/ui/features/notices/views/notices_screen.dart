@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../../data/repositories/notice_repository.dart';
 import '../../../../domain/models/notice.dart';
@@ -22,7 +23,7 @@ class NoticesScreen extends StatelessWidget {
     await notices.clear();
     toast.show(
       l10n.itemDeleted,
-      icon: Icons.delete_outline_rounded,
+      icon: LucideIcons.trash,
       actionLabel: l10n.undo,
       onAction: () => notices.restore(cleared),
     );
@@ -43,7 +44,7 @@ class NoticesScreen extends StatelessWidget {
               if (all.any((notice) => !notice.isRead))
                 IconButton(
                   tooltip: l10n.noticesReadAll,
-                  icon: const Icon(Icons.done_all_rounded),
+                  icon: const Icon(LucideIcons.check_check),
                   onPressed: () {
                     Fx.tap();
                     notices.markAllRead();
@@ -52,7 +53,7 @@ class NoticesScreen extends StatelessWidget {
               if (all.isNotEmpty)
                 IconButton(
                   tooltip: l10n.noticesClear,
-                  icon: const Icon(Icons.delete_sweep_outlined),
+                  icon: const Icon(LucideIcons.list_x),
                   onPressed: () => _clear(context, all),
                 ),
             ],
@@ -104,7 +105,7 @@ class _NoticeTile extends StatelessWidget {
     final localizations = MaterialLocalizations.of(context);
     final (icon, tint, title, body) = switch (notice.kind) {
       NoticeKind.dodge => (
-        Icons.hourglass_top_rounded,
+        LucideIcons.hourglass,
         scheme.error,
         l10n.noticeDodgeTitle(notice.count),
         // The system's own picker never says which app it was.
@@ -113,13 +114,13 @@ class _NoticeTile extends StatelessWidget {
             : l10n.noticeDodgeBody(notice.label),
       ),
       NoticeKind.quickImported => (
-        Icons.edit_note_rounded,
+        LucideIcons.notebook_pen,
         AppColors.meadow,
         l10n.noticeQuickImportedTitle,
         l10n.noticeLines(notice.count),
       ),
       NoticeKind.quickReviewed => (
-        Icons.auto_fix_high_rounded,
+        LucideIcons.wand_sparkles,
         scheme.tertiary,
         l10n.noticeQuickReviewedTitle,
         l10n.noticeLines(notice.count),

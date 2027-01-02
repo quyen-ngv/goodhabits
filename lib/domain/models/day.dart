@@ -79,3 +79,7 @@ int forgivingStreak(
     cursor = dayBefore(cursor);
   }
 }
+
+/// The Monday of the week [day] is in.
+DateTime weekStart(DateTime day) =>
+    DateTime(day.year, day.month, day.day - (day.weekday - 1));

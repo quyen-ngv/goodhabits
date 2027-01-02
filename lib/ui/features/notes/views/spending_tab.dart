@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../plan/plan_gate.dart';
 import '../../../core/widgets/steady_dismissible.dart';
@@ -46,9 +47,6 @@ class _SpendingTabState extends State<SpendingTab> {
   /// The category the user tapped for the line being typed, if any.
   ExpenseCategory? _picked;
 
-  /// How often the line being typed comes back, if it does.
-  BillingCycle? _cycle;
-
   SpendingViewModel get viewModel => widget.viewModel;
 
   @override
@@ -63,22 +61,30 @@ class _SpendingTabState extends State<SpendingTab> {
     setState(() => _needsAmount = draft == null);
     if (draft == null || !mayAdd(context)) return;
     final category = _picked ?? draft.category;
-    final cycle = _cycle;
-    _input.clear();
-    setState(() {
-      _picked = null;
-      _cycle = null;
-    });
+    _clearLine();
     // Typed while a day's bar is picked, it belongs to that day.
-    final day = viewModel.selectedDay;
     await viewModel.add(
       amount: draft.amount,
       note: draft.note,
       category: category,
-      day: day,
-      cycle: cycle,
+      day: viewModel.selectedDay,
     );
-    _tellNext(cycle, day ?? viewModel.today);
+  }
+
+  void _clearLine() {
+    _input.clear();
+    setState(() => _picked = null);
+  }
+
+  /// Takes the line being typed to the sheet, where how often it comes back
+  /// and the day it starts are picked. Every month is what most do.
+  Future<void> _repeat() async {
+    if (!mayAdd(context)) return;
+    final isAdded = await _addInSheet(
+      line: _input.text,
+      cycle: BillingCycle.month,
+    );
+    if (isAdded && mounted) _clearLine();
   }
 
   /// Says when what was just noted is paid next, if it comes back.
@@ -94,23 +100,36 @@ class _SpendingTabState extends State<SpendingTab> {
   /// Notes an expense starting from a photo of the bill.
   Future<void> _scan() async {
     if (!mayAdd(context)) return;
+    await _addInSheet(scan: true);
+  }
+
+  /// Whether something was noted in the sheet.
+  Future<bool> _addInSheet({
+    String line = '',
+    BillingCycle? cycle,
+    bool scan = false,
+  }) async {
     final result = await showExpenseSheet(
       context,
-      today: viewModel.selectedDay ?? viewModel.today,
-      scansFirst: true,
+      today: viewModel.today,
+      day: viewModel.selectedDay,
+      scansFirst: scan,
+      line: line,
+      category: _picked,
+      cycle: cycle,
     );
-    if (result is SaveExpense) {
-      await viewModel.add(
-        amount: result.amount,
-        note: result.note,
-        category: result.category,
-        day: result.day,
-        photoPath: result.photoPath,
-        minutes: result.minutes,
-        cycle: result.cycle,
-      );
-      _tellNext(result.cycle, result.day);
-    }
+    if (result is! SaveExpense) return false;
+    await viewModel.add(
+      amount: result.amount,
+      note: result.note,
+      category: result.category,
+      day: result.day,
+      photoPath: result.photoPath,
+      minutes: result.minutes,
+      cycle: result.cycle,
+    );
+    _tellNext(result.cycle, result.day);
+    return true;
   }
 
   Future<void> _edit(Expense expense) async {
@@ -166,7 +185,7 @@ class _SpendingTabState extends State<SpendingTab> {
     await viewModel.delete(expense);
     toast.show(
       l10n.expenseDeleted,
-      icon: Icons.delete_outline_rounded,
+      icon: LucideIcons.trash,
       actionLabel: l10n.undo,
       onAction: () => viewModel.restore(expense),
     );
@@ -232,10 +251,11 @@ class _SpendingTabState extends State<SpendingTab> {
                           ),
                         ),
                         if (viewModel.bills != null)
-                          CycleButton(
-                            cycle: _cycle,
-                            onChanged: (cycle) =>
-                                setState(() => _cycle = cycle),
+                          TextButton.icon(
+                            key: const ValueKey('expense-cycle'),
+                            onPressed: _repeat,
+                            icon: const Icon(LucideIcons.repeat),
+                            label: Text(l10n.billRepeat),
                           ),
                       ],
                     ),
@@ -285,7 +305,7 @@ class _SpendingTabState extends State<SpendingTab> {
                     children: [
                       IconButton(
                         tooltip: l10n.expenseScan,
-                        icon: const Icon(Icons.document_scanner_outlined),
+                        icon: const Icon(LucideIcons.scan_text),
                         onPressed: _scan,
                       ),
                       Expanded(
@@ -311,7 +331,7 @@ class _SpendingTabState extends State<SpendingTab> {
                           foregroundColor: WidgetStatePropertyAll(Colors.white),
                         ),
                         tooltip: l10n.spendingAdd,
-                        icon: const Icon(Icons.arrow_upward_rounded),
+                        icon: const Icon(LucideIcons.arrow_up),
                         onPressed: _submit,
                       ),
                     ],
@@ -500,14 +520,14 @@ class SpendingMonthCard extends StatelessWidget {
                   color: ink,
                   disabledColor: ink.withValues(alpha: 0.3),
                   tooltip: localizations.previousMonthTooltip,
-                  icon: const Icon(Icons.chevron_left_rounded),
+                  icon: const Icon(LucideIcons.chevron_left),
                   onPressed: () => viewModel.shiftMonth(-1),
                 ),
                 IconButton(
                   color: ink,
                   disabledColor: ink.withValues(alpha: 0.3),
                   tooltip: localizations.nextMonthTooltip,
-                  icon: const Icon(Icons.chevron_right_rounded),
+                  icon: const Icon(LucideIcons.chevron_right),
                   onPressed: viewModel.isCurrentMonth
                       ? null
                       : () => viewModel.shiftMonth(1),
@@ -827,7 +847,7 @@ class _ExpenseTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.card),
         ),
         child: Icon(
-          Icons.delete_outline_rounded,
+          LucideIcons.trash,
           color: scheme.onError,
           semanticLabel: l10n.delete,
         ),
@@ -875,7 +895,7 @@ class _ExpenseTile extends StatelessWidget {
                       fit: BoxFit.cover,
                       cacheWidth: 108,
                       errorBuilder: (_, _, _) => Icon(
-                        Icons.receipt_long_rounded,
+                        LucideIcons.receipt_text,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -884,7 +904,7 @@ class _ExpenseTile extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 if (repeats) ...[
                   Icon(
-                    Icons.repeat_rounded,
+                    LucideIcons.repeat,
                     size: 16,
                     color: scheme.onSurfaceVariant,
                     semanticLabel: l10n.billRepeat,

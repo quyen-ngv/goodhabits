@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
@@ -53,7 +54,10 @@ class _PermissionCardState extends State<PermissionCard> {
         children: [
           Row(
             children: [
-              Icon(Icons.error_outline_rounded, color: scheme.tertiary),
+              Icon(
+                LucideIcons.circle_exclamation_point,
+                color: scheme.tertiary,
+              ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(

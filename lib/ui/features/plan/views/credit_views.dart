@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -65,7 +66,7 @@ class _CreditPillState extends State<CreditPill> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.bolt_rounded, size: 18, color: color),
+                  Icon(LucideIcons.zap, size: 18, color: color),
                   const SizedBox(width: 2),
                   Text(
                     '${status.left}',
@@ -119,7 +120,7 @@ class CreditCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.bolt_rounded, size: 22, color: color),
+              Icon(LucideIcons.zap, size: 22, color: color),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(

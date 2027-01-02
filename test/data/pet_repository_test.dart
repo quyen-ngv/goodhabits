@@ -1,15 +1,14 @@
 import 'package:companion/data/repositories/blocker_repository.dart';
+import 'package:companion/data/repositories/cutback_repository.dart';
 import 'package:companion/data/repositories/garden_repository.dart';
 import 'package:companion/data/repositories/pet_repository.dart';
 import 'package:companion/data/repositories/sqlite_task_repository.dart';
-import 'package:companion/data/repositories/wake_repository.dart';
 import 'package:companion/data/services/database_service.dart';
-import 'package:companion/domain/models/alarm_mission.dart';
 import 'package:companion/domain/models/blocking.dart';
+import 'package:companion/domain/models/day.dart';
 import 'package:companion/domain/models/journey.dart';
 import 'package:companion/domain/models/pet.dart';
 import 'package:companion/domain/models/task.dart';
-import 'package:companion/domain/models/wake.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -58,7 +57,15 @@ void main() {
 
   tearDown(() => databaseService.close());
 
-  Mission mission(String id) => missions.firstWhere((m) => m.id == id);
+  Gift gift(String id) => gifts.firstWhere((gift) => gift.id == id);
+
+  /// Finishes [count] things on the day it is [now].
+  Future<void> finish(int count) async {
+    for (var i = 0; i < count; i++) {
+      final task = await tasks.add(title: 'Read', kind: TaskKind.todo);
+      await tasks.setDone(taskId: task.id, day: now, done: true);
+    }
+  }
 
   test('a new companion is a bare pebble with nothing earned', () async {
     final pet = await pets.load(now);
@@ -70,29 +77,133 @@ void main() {
     expect(pet.owns(Accessory.scarf), isFalse);
   });
 
-  test('walking away once earns the scarf, a treat and the small goal of '
-      'the day', () async {
-    await blocker.resist(instagram);
+  test('the first mission is one thing done, and gives the scarf', () async {
+    final before = await pets.load(now);
+    expect(before.mission, isA<ItemsMission>().having((m) => m.target, 't', 1));
+    expect(before.nextGift, gift('walk1'));
 
+    await finish(1);
     final pet = await pets.load(now);
 
-    expect(pet.isDone(mission('walk1')), isTrue);
+    expect(pet.mission.isDone, isTrue);
+    expect(pet.missionsDone, 1);
     expect(pet.owns(Accessory.scarf), isTrue);
-    expect(pet.treats, 1 + DailyGoal.treats);
+    expect(pet.treats, 1 + DailyMission.treats);
     expect(pet.unseen, 1);
-    expect(pet.nextWalkMission, mission('walk5'));
+    expect(pet.nextGift, gift('quiet1'));
+  });
+
+  test('a day counts once, also when looked at later', () async {
+    await pets.load(now);
+    await finish(2);
+    await pets.load(now);
+    await finish(1);
+    expect((await pets.load(now)).bonusTreats, DailyMission.treats);
+
+    // Done the next day, but not looked at before the day after.
+    now = tuesday.add(const Duration(days: 1));
+    await finish(1);
+    now = tuesday.add(const Duration(days: 2));
+    final pet = await pets.load(now);
+    expect(pet.missionsDone, 2);
+    expect(pet.bonusTreats, 2 * DailyMission.treats);
+    expect(pet.mission.isDone, isFalse);
+  });
+
+  test('the mission gets harder with the missions done', () async {
+    int target(int daysDone) => ItemsMission.after(daysDone, done: 0).target;
+    expect([target(0), target(6), target(7), target(21)], [1, 1, 2, 3]);
+
+    for (var day = 0; day < 7; day++) {
+      now = tuesday.add(Duration(days: day));
+      await finish(1);
+      final pet = await pets.load(now);
+      // The seventh makes the next one harder, not itself.
+      expect(pet.mission.isDone, isTrue);
+      expect(pet.missionsDone, day + 1);
+    }
+    now = tuesday.add(const Duration(days: 7));
+    await finish(1);
+    expect((await pets.load(now)).mission.isDone, isFalse);
+  });
+
+  test('with a plan the mission is to stay within the goal, told the day '
+      'after', () async {
+    blockerService.blocked = {instagram};
+    blockerService.usageOf = (from, to) => {instagram: 60 * 60};
+    final preferences = await SharedPreferences.getInstance();
+    final cutback = CutbackRepository(
+      preferences: preferences,
+      blockerRepository: blocker,
+      clock: () => now,
+    );
+    addTearDown(cutback.dispose);
+    pets = PetRepository(
+      preferences: preferences,
+      databaseService: databaseService,
+      gardenRepository: SqliteGardenRepository(
+        databaseService: databaseService,
+      ),
+      blockerRepository: blocker,
+      cutbackRepository: cutback,
+    );
+    await cutback.start(usual: 120, target: 60, isGuess: false);
+
+    // Things done are no second mission.
+    await finish(3);
+    final today = await pets.load(now);
+    expect(today.mission, isA<WithinMission>());
+    expect(today.missionsDone, 0);
+
+    now = tuesday.add(const Duration(days: 1));
+    final next = await pets.load(now);
+    expect(next.missionsDone, 1);
+    expect(next.newMission, isA<WithinMission>());
+
+    // Past the goal: no mission done, and nothing lost.
+    blockerService.usageOf = (from, to) => {instagram: 200 * 60};
+    now = tuesday.add(const Duration(days: 2));
+    expect((await pets.load(now)).missionsDone, 1);
+  });
+
+  test('what was earned before there was one mission a day is kept', () async {
+    SharedPreferences.setMockInitialValues({
+      'pet_finished': ['walk1', 'done10', 'streak14'],
+      'pet_bonus_treats': 7,
+    });
+    pets = PetRepository(
+      preferences: await SharedPreferences.getInstance(),
+      databaseService: databaseService,
+      gardenRepository: SqliteGardenRepository(
+        databaseService: databaseService,
+      ),
+      blockerRepository: blocker,
+    );
+    // A day long ago whose plant flowered, and a good day this week.
+    now = tuesday.subtract(const Duration(days: 30));
+    await finish(4);
+    now = tuesday.subtract(const Duration(days: 2));
+    await finish(1);
+    now = tuesday;
+
+    final pet = await pets.load(now);
+    expect(pet.ownsHome(HomeKind.treehouse), isTrue);
+    expect(pet.missionsDone, 2);
+    expect(pet.bonusTreats, 7);
+    expect(pet.nextGift, gift('quiet1'));
+    expect((await pets.load(now)).missionsDone, 2);
   });
 
   test('every finished item is a treat, and feeding uses one up', () async {
     final task = await tasks.add(title: 'Read', kind: TaskKind.todo);
     await tasks.setDone(taskId: task.id, day: now, done: true);
 
-    expect((await pets.load(now)).treats, 1);
+    expect((await pets.load(now)).treats, 1 + DailyMission.treats);
     await pets.feed();
 
     final pet = await pets.load(now);
     expect(pet.fed, 1);
-    expect(pet.treats, 0);
+    expect(pet.treats, DailyMission.treats);
   });
 
   test('yesterday is remembered: what was done, skipped and opened', () async {
@@ -130,7 +241,7 @@ void main() {
 
   test('quiet days only count once apps are chosen to pause', () async {
     now = tuesday.add(const Duration(days: 2));
-    expect((await pets.load(now)).stats.countsQuietDays, isFalse);
+    expect((await pets.load(now)).stats.quietDays, 0);
 
     blockerService
       ..enabled = true
@@ -146,7 +257,6 @@ void main() {
     final pet = await pets.load(now);
     // The start day itself was quiet, the next was not, the one after was.
     expect(pet.stats.quietDays, 2);
-    expect(pet.ownsHome(HomeKind.tent), isTrue);
   });
 
   test('a day with blocking switched off is not a quiet day', () async {
@@ -164,20 +274,6 @@ void main() {
     now = now.add(const Duration(days: 1));
 
     expect((await pets.load(now)).stats.quietDays, 1);
-  });
-
-  test('what was earned stays after the streak that earned it ends', () async {
-    final task = await tasks.add(title: 'Walk', kind: TaskKind.habit);
-    for (var day = 0; day < 3; day++) {
-      now = tuesday.add(Duration(days: day));
-      await tasks.setDone(taskId: task.id, day: now, done: true);
-    }
-    expect((await pets.load(now)).isDone(mission('streak3')), isTrue);
-
-    now = tuesday.add(const Duration(days: 30));
-    final pet = await pets.load(now);
-    expect(pet.stats.streak, 0);
-    expect(pet.isDone(mission('streak3')), isTrue);
   });
 
   test('the look and the home are remembered', () async {
@@ -198,104 +294,39 @@ void main() {
 
   test('the first home earned stands on the land by itself, unless the user '
       'took it away', () async {
-    blockerService
-      ..enabled = true
-      ..blocked = {instagram};
-    expect((await pets.load(now)).home, isNull);
+    Future<Pet> days(int from, int to) async {
+      for (var day = from; day < to; day++) {
+        now = tuesday.add(Duration(days: day));
+        await finish(2);
+        await pets.load(now);
+      }
+      return pets.load(now);
+    }
 
-    now = tuesday.add(const Duration(days: 1));
-    expect((await pets.load(now)).home, HomeKind.tent);
+    expect((await days(0, 2)).home, isNull);
+    expect((await days(2, 3)).home, HomeKind.tent);
 
     await pets.setHome(null);
-    now = tuesday.add(const Duration(days: 4));
-    final pet = await pets.load(now);
+    final pet = await days(3, 14);
     expect(pet.ownsHome(HomeKind.mushroom), isTrue);
     expect(pet.home, isNull);
   });
 
-  test('a weekly goal gives its treats once and returns next week', () async {
-    // So many walks in one day also reach two goals of that day: walking
-    // away, and the plant in flower.
-    final each = WeeklyGoal.walkAways.treats + 2 * DailyGoal.treats;
-    // Walking away again within minutes is one decision, so space them.
-    Future<void> walks() async {
-      for (var walk = 0; walk < WeeklyGoal.walkAways.target; walk++) {
-        await blocker.resist(instagram);
-        now = now.add(const Duration(hours: 1));
-      }
-    }
-
-    await walks();
+  test('a mission done is new until the user has been shown', () async {
+    await pets.load(now);
+    await finish(1);
+    expect((await pets.load(now)).newMission, isNotNull);
     final pet = await pets.load(now);
-    expect(pet.weekProgress(WeeklyGoal.walkAways), WeeklyGoal.walkAways.target);
-    expect(pet.bonusTreats, each);
-    // Loading again gives nothing more.
-    expect((await pets.load(now)).treats, pet.treats);
-
-    // Monday: the week starts again, what was earned stays.
-    now = DateTime(2026, 3, 16, 9);
-    final monday = await pets.load(now);
-    expect(monday.weekProgress(WeeklyGoal.walkAways), 0);
-    expect(monday.bonusTreats, each);
-
-    await walks();
-    expect((await pets.load(now)).bonusTreats, 2 * each);
-  });
-
-  test('a weekly goal reached is new until the user has been shown', () async {
-    for (var walk = 0; walk < WeeklyGoal.walkAways.target; walk++) {
-      await blocker.resist('app');
-      now = now.add(const Duration(hours: 1));
-    }
-
-    expect((await pets.load(now)).newWeekly, [WeeklyGoal.walkAways]);
-    // Still new on the next look: nobody has been told yet.
-    final pet = await pets.load(now);
-    expect(pet.newWeekly, [WeeklyGoal.walkAways]);
+    expect(pet.newMission, isNotNull);
 
     await pets.markSeen(pet.finished);
-
-    expect((await pets.load(now)).newWeekly, isEmpty);
+    expect((await pets.load(now)).newMission, isNull);
   });
 
   test('the stage last seen is remembered', () async {
     expect(pets.seenStage, isNull);
     await pets.setSeenStage(GrowthStage.small);
     expect(pets.seenStage, GrowthStage.small);
-  });
-
-  test('a small goal gives one treat a day, even when looked at later, and '
-      'never twice', () async {
-    final task = await tasks.add(title: 'Read', kind: TaskKind.habit);
-    final others = [
-      for (final title in ['Walk', 'Water'])
-        await tasks.add(title: title, kind: TaskKind.habit),
-    ];
-    Future<void> doAll() async {
-      for (final item in [task, ...others]) {
-        await tasks.setDone(taskId: item.id, day: now, done: true);
-      }
-    }
-
-    await doAll();
-    final pet = await pets.load(now);
-    expect(pet.todayProgress(DailyGoal.items), DailyGoal.items.target);
-    expect(pet.todayProgress(DailyGoal.walkAways), 0);
-    expect(pet.bonusTreats, DailyGoal.treats);
-
-    // Taken back and done again on the same day: still one treat.
-    await tasks.setDone(taskId: task.id, day: now, done: false);
-    await pets.load(now);
-    await tasks.setDone(taskId: task.id, day: now, done: true);
-    expect((await pets.load(now)).bonusTreats, DailyGoal.treats);
-
-    // Done the next day, but not looked at before the day after.
-    now = tuesday.add(const Duration(days: 1));
-    await doAll();
-    now = tuesday.add(const Duration(days: 2));
-    final later = await pets.load(now);
-    expect(later.todayProgress(DailyGoal.items), 0);
-    expect(later.bonusTreats, 2 * DailyGoal.treats);
   });
 
   test('a plant grown by focus sessions counts as in flower', () async {
@@ -307,53 +338,23 @@ void main() {
         'created_at': now.millisecondsSinceEpoch,
       });
     }
-    final pet = await pets.load(now);
-    expect(pet.todayProgress(DailyGoal.bloom), 1);
-    expect(pet.weekProgress(WeeklyGoal.blooms), 1);
-
     now = tuesday.add(const Duration(days: 1));
     final yesterday = (await pets.load(now)).yesterday;
     expect(yesterday.bloomed, isTrue);
     expect(yesterday.isEmpty, isFalse);
   });
 
-  test('mornings up on time earn the beanie', () async {
-    final wakes = WakeRepository(databaseService: databaseService);
-    Future<void> wake(int day, {int seconds = 40, bool isEmergency = false}) =>
-        wakes.add(
-          Wake(
-            taskId: 1,
-            title: 'Get up',
-            rangAt: DateTime(2026, 3, day, 6, 30),
-            seconds: seconds,
-            mission: AlarmMission.match,
-            isEmergency: isEmergency,
-          ),
-        );
-
-    await wake(1);
-    await wake(1);
-    await wake(2, seconds: Wake.onTimeSeconds + 1);
-    await wake(3, isEmergency: true);
-    expect((await pets.load(now)).stats.wakeUps, 1);
-
-    for (var day = 4; day < 8; day++) {
-      await wake(day);
-    }
-    final pet = await pets.load(now);
-    expect(pet.stats.wakeUps, 5);
-    expect(pet.owns(Accessory.beanie), isTrue);
-  });
-
-  test('every outfit and every home is earned by a mission', () {
+  test('every outfit and every home is a gift, in order', () {
     const pet = Pet(look: PetLook());
     for (final accessory in Accessory.values) {
-      expect(pet.missionFor(accessory: accessory), isNotNull);
+      expect(pet.giftFor(accessory: accessory), isNotNull);
     }
     for (final home in HomeKind.values) {
-      expect(pet.missionFor(home: home), isNotNull);
+      expect(pet.giftFor(home: home), isNotNull);
     }
-    expect({for (final m in missions) m.id}, hasLength(missions.length));
+    expect({for (final gift in gifts) gift.id}, hasLength(gifts.length));
+    final after = [for (final gift in gifts) gift.missions];
+    expect(after, [...after.toSet()]..sort());
   });
 
   test('the decorations can be switched off', () async {

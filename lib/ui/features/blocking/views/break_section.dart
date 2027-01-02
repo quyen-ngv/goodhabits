@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../../domain/models/social_progress.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -28,7 +29,7 @@ class BreakSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return showConfirmDialog(
       context,
-      icon: Icons.pause_circle_rounded,
+      icon: LucideIcons.circle_pause,
       title: l10n.breakAskTitle,
       message: l10n.breakAskBody,
       confirmLabel: l10n.breakAskConfirm,
@@ -100,7 +101,7 @@ class BreakSection extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  Icons.pause_circle_rounded,
+                  LucideIcons.circle_pause,
                   color: until == null
                       ? scheme.onSurfaceVariant
                       : scheme.onTertiaryContainer,
@@ -138,7 +139,7 @@ class BreakSection extends StatelessWidget {
                     ),
                   ActionChip(
                     key: const ValueKey('break-pick'),
-                    avatar: const Icon(Icons.schedule_rounded, size: 18),
+                    avatar: const Icon(LucideIcons.clock, size: 18),
                     label: Text(l10n.blockBreakPick),
                     onPressed: () => _pick(context),
                   ),

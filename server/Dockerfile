@@ -3,7 +3,11 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
-# Nothing is written at run time, so no root is needed.
+# The day's counts live here. Mount a volume on it, or they start over with
+# every new container.
+RUN mkdir /data && chown nobody /data
+ENV COMPANION_STATE_PATH=/data/state.db
+VOLUME /data
 USER nobody
 EXPOSE 8787
 # Behind a reverse proxy the caller's address comes in X-Forwarded-For.

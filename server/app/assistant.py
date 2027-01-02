@@ -3,6 +3,7 @@
 import json
 import logging
 import time
+from collections.abc import Callable
 from typing import Any
 
 import anthropic
@@ -54,9 +55,29 @@ class UnusableAnswer(Exception):
 
 
 class Assistant:
-    def __init__(self, settings: Settings, client: anthropic.AsyncAnthropic):
+    def __init__(
+        self,
+        settings: Settings,
+        client: anthropic.AsyncAnthropic,
+        on_cost: Callable[[float], None] = lambda usd: None,
+    ):
         self._settings = settings
         self._client = client
+        # Told what each answer cost, in US dollars.
+        self._on_cost = on_cost
+
+    def _count_cost(self, usage: Any) -> None:
+        settings = self._settings
+        self._on_cost(
+            (
+                usage.input_tokens * settings.price_input
+                + usage.output_tokens * settings.price_output
+                + (usage.cache_read_input_tokens or 0) * settings.price_cache_read
+                + (usage.cache_creation_input_tokens or 0)
+                * settings.price_cache_write
+            )
+            / 1_000_000
+        )
 
     async def reply(self, request: ChatRequest) -> ChatResponse:
         settings = self._settings
@@ -98,6 +119,7 @@ class Assistant:
         started = time.monotonic()
         response = await self._client.beta.messages.create(**params)
         usage = response.usage
+        self._count_cost(usage)
         log.info(
             json.dumps(
                 {
@@ -232,6 +254,7 @@ class Assistant:
         started = time.monotonic()
         response = await self._client.beta.messages.create(**params)
         usage = response.usage
+        self._count_cost(usage)
         log.info(
             json.dumps(
                 {

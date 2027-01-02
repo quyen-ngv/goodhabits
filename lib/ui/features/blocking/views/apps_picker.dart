@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import '../../../core/fx.dart';
 import '../../../core/widgets/app_toast.dart';
 
@@ -74,7 +75,7 @@ class AppsPicker extends StatelessWidget {
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               hintText: l10n.appsSearch,
-              prefixIcon: const Icon(Icons.search_rounded),
+              prefixIcon: const Icon(LucideIcons.search),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -178,7 +179,7 @@ class _Guarded extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.shield_moon_rounded, size: 18, color: Colors.white),
+              Icon(LucideIcons.moon_star, size: 18, color: Colors.white),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
@@ -238,7 +239,7 @@ class _Guarded extends StatelessWidget {
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
-                                Icons.close_rounded,
+                                LucideIcons.x,
                                 size: 14,
                                 color: scheme.onSurfaceVariant,
                               ),
@@ -342,6 +343,6 @@ Future<void> _setBlocked(
   toast.show(
     text,
     tone: factor != null ? ToastTone.warning : ToastTone.plain,
-    icon: factor != null ? null : Icons.shield_moon_rounded,
+    icon: factor != null ? null : LucideIcons.moon_star,
   );
 }

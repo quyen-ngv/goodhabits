@@ -11,6 +11,7 @@ import '../../domain/models/expense.dart';
 import '../../domain/models/level.dart';
 import '../../domain/models/lunar.dart';
 import '../../domain/models/note.dart';
+import '../../domain/models/pet.dart';
 import '../../domain/models/plant.dart';
 import '../../domain/models/quote.dart';
 import '../../domain/models/schedule.dart';
@@ -53,6 +54,7 @@ class ChatRepository {
     EventRepository? eventRepository,
     QuickEntryRepository? quickEntryRepository,
     Future<InterceptCounts> Function(DateTime day)? interceptCounts,
+    Future<Pet> Function(DateTime today)? pet,
     Currency Function()? currency,
     required AppLocalizations Function() l10n,
     required String Function() companionName,
@@ -67,6 +69,7 @@ class ChatRepository {
        _memoryRepository = memoryRepository,
        _eventRepository = eventRepository,
        _interceptCounts = interceptCounts,
+       _pet = pet,
        _currency = currency,
        _quickEntryRepository = quickEntryRepository,
        _l10n = l10n,
@@ -131,6 +134,9 @@ class ChatRepository {
 
   /// How often blocked apps were skipped and opened on a day, if known.
   final Future<InterceptCounts> Function(DateTime day)? _interceptCounts;
+
+  /// The companion, which knows today's mission.
+  final Future<Pet> Function(DateTime today)? _pet;
 
   /// What the companion has become and where it is, in plain English.
   final String Function()? _character;
@@ -537,6 +543,7 @@ class ChatRepository {
         await _eventRepository?.upcoming(now, within: _eventDays) ??
         const <UpcomingEvent>[];
     final counts = await _interceptCounts?.call(now);
+    final pet = await _pet?.call(now);
     final lines = [
       'Now: ${_weekdays[now.weekday - 1]} $today '
           '${_clockTime(now.hour * 60 + now.minute)}, '
@@ -563,6 +570,7 @@ class ChatRepository {
       if (counts != null)
         'Paused apps (social media) today: opened ${counts.continued} '
             'times, held back ${counts.resisted} times.',
+      if (pet != null) ..._missionLines(pet),
       if (items.isEmpty) "Today's list is empty." else "Today's list:",
       for (final item in items)
         '- id ${item.task.id} [${item.isDone ? 'done' : 'open'}] '
@@ -607,6 +615,28 @@ class ChatRepository {
       }
     }
   }
+
+  /// The one mission of today and how the plan for less phone is going, so
+  /// the companion can talk about the same numbers the screens show.
+  static List<String> _missionLines(Pet pet) => [
+    switch (pet.mission) {
+      ItemsMission(:final target, :final progress) =>
+        "Today's one mission: finish $target item(s) on the list; "
+            '${pet.mission.isDone ? 'done' : '$progress so far'}.',
+      WithinMission(:final day) =>
+        "Today's one mission: at most ${day.goal} minutes on the paused "
+            'apps; ${day.used} used so far'
+            '${day.isPastGoal ? ', so it is missed today. Do not scold; tomorrow has a new one' : ''}.',
+    },
+    if (pet.cutback case final plan?)
+      'Their plan for less phone: usually ${plan.cutback.usual} minutes a '
+          'day before, target ${plan.cutback.target}, week '
+          '${plan.week.number}, goal now ${plan.today.goal}. It goes down a '
+          'step after a good week, waits or goes back after a hard one'
+          '${plan.isSettled ? '; the target has been kept for ${plan.weeksKept} weeks' : ''}.'
+    else if (pet.missionsDone > 0)
+      'They have done ${pet.missionsDone} daily missions so far.',
+  ];
 
   static const _weekdays = [
     'Monday',

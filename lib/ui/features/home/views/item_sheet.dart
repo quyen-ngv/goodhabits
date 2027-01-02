@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart' show CupertinoPicker;
 import 'package:flutter/material.dart';
 import '../../../core/fx.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
@@ -318,7 +319,7 @@ class _ItemSheetState extends State<ItemSheet> {
                   ],
                   InputChip(
                     avatar: Icon(
-                      Icons.schedule_rounded,
+                      LucideIcons.clock,
                       size: 18,
                       color: scheme.onSurfaceVariant,
                     ),
@@ -334,6 +335,7 @@ class _ItemSheetState extends State<ItemSheet> {
                     showCheckmark: false,
                     onPressed: () => _toggle(_Panel.time),
                     deleteButtonTooltipMessage: l10n.reminderRemove,
+                    deleteIcon: const Icon(LucideIcons.x, size: 18),
                     onDeleted: minutes == null
                         ? null
                         : () => setState(() {
@@ -345,7 +347,7 @@ class _ItemSheetState extends State<ItemSheet> {
                   FilterChip(
                     key: const ValueKey('item-alarm'),
                     avatar: Icon(
-                      Icons.alarm_rounded,
+                      LucideIcons.alarm_clock,
                       size: 18,
                       color: _isAlarm
                           ? scheme.primary
@@ -371,7 +373,7 @@ class _ItemSheetState extends State<ItemSheet> {
                     ),
                     ActionChip(
                       avatar: Icon(
-                        Icons.play_arrow_rounded,
+                        LucideIcons.play,
                         size: 18,
                         color: scheme.onSurfaceVariant,
                       ),
@@ -389,7 +391,7 @@ class _ItemSheetState extends State<ItemSheet> {
                   if (_kind == TaskKind.todo)
                     InputChip(
                       avatar: Icon(
-                        Icons.event_rounded,
+                        LucideIcons.calendar,
                         size: 18,
                         color: scheme.onSurfaceVariant,
                       ),
@@ -403,6 +405,7 @@ class _ItemSheetState extends State<ItemSheet> {
                       selected: _panel == _Panel.day,
                       showCheckmark: false,
                       onPressed: () => _toggle(_Panel.day),
+                      deleteIcon: const Icon(LucideIcons.x, size: 18),
                       onDeleted: _dueDate == null
                           ? null
                           : () => setState(() {
@@ -413,7 +416,7 @@ class _ItemSheetState extends State<ItemSheet> {
                   if (_kind == TaskKind.habit) ...[
                     InputChip(
                       avatar: Icon(
-                        Icons.event_repeat_rounded,
+                        LucideIcons.calendar_sync,
                         size: 18,
                         color: scheme.onSurfaceVariant,
                       ),
@@ -516,7 +519,7 @@ class _ItemSheetState extends State<ItemSheet> {
                   child: TextButton.icon(
                     onPressed: () =>
                         Navigator.of(context).pop(const DeleteItem()),
-                    icon: const Icon(Icons.delete_outline_rounded),
+                    icon: const Icon(LucideIcons.trash),
                     label: Text(l10n.delete),
                     style: TextButton.styleFrom(foregroundColor: scheme.error),
                   ),
@@ -742,7 +745,7 @@ class _DaysPanelState extends State<_DaysPanel> {
                     : () => setState(
                         () => _month = DateTime(_month.year, _month.month - 1),
                       ),
-                icon: const Icon(Icons.chevron_left_rounded),
+                icon: const Icon(LucideIcons.chevron_left),
               ),
               Text(
                 DateFormat.yM(l10n.localeName).format(_month),
@@ -754,7 +757,7 @@ class _DaysPanelState extends State<_DaysPanel> {
                 onPressed: () => setState(
                   () => _month = DateTime(_month.year, _month.month + 1),
                 ),
-                icon: const Icon(Icons.chevron_right_rounded),
+                icon: const Icon(LucideIcons.chevron_right),
               ),
             ],
           ),

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../plan/plan_gate.dart';
 import '../../../../domain/models/wallet_item.dart';
@@ -78,7 +79,7 @@ class WalletTab extends StatelessWidget {
                         textInputAction: TextInputAction.search,
                         decoration: InputDecoration(
                           hintText: l10n.walletSearch,
-                          prefixIcon: const Icon(Icons.search_rounded),
+                          prefixIcon: const Icon(LucideIcons.search),
                         ),
                         onChanged: viewModel.search,
                       ),
@@ -122,7 +123,7 @@ class WalletTab extends StatelessWidget {
               Expanded(
                 child: FilledButton.icon(
                   onPressed: () => _add(context, fromCamera: true),
-                  icon: const Icon(Icons.photo_camera_rounded),
+                  icon: const Icon(LucideIcons.camera),
                   label: Text(l10n.walletCamera),
                 ),
               ),
@@ -130,7 +131,7 @@ class WalletTab extends StatelessWidget {
               Expanded(
                 child: FilledButton.tonalIcon(
                   onPressed: () => _add(context, fromCamera: false),
-                  icon: const Icon(Icons.photo_library_rounded),
+                  icon: const Icon(LucideIcons.images),
                   label: Text(l10n.walletGallery),
                 ),
               ),
@@ -162,7 +163,7 @@ Future<String?> _askName(BuildContext context, {required String initial}) {
   final l10n = AppLocalizations.of(context);
   return showTextDialog(
     context,
-    icon: Icons.badge_outlined,
+    icon: LucideIcons.id_card,
     title: l10n.walletNameLabel,
     hint: l10n.walletNameHint,
     initial: initial,
@@ -195,10 +196,8 @@ class _PhotoCard extends StatelessWidget {
                 fit: BoxFit.cover,
                 // Small in memory: the card is a thumbnail.
                 cacheWidth: 480,
-                errorBuilder: (_, _, _) => Icon(
-                  Icons.broken_image_rounded,
-                  color: scheme.onSurfaceVariant,
-                ),
+                errorBuilder: (_, _, _) =>
+                    Icon(LucideIcons.image_off, color: scheme.onSurfaceVariant),
               ),
             ),
             Padding(
@@ -258,7 +257,7 @@ class _PhotoScreenState extends State<_PhotoScreen> {
     final l10n = AppLocalizations.of(context);
     final isSure = await showConfirmDialog(
       context,
-      icon: Icons.delete_outline_rounded,
+      icon: LucideIcons.trash,
       title: l10n.walletDeleteQuestion,
       confirmLabel: l10n.delete,
       isDestructive: true,
@@ -280,17 +279,17 @@ class _PhotoScreenState extends State<_PhotoScreen> {
         actions: [
           IconButton(
             tooltip: l10n.walletEditPhoto,
-            icon: const Icon(Icons.crop_rotate_rounded),
+            icon: const Icon(LucideIcons.crop),
             onPressed: _edit,
           ),
           IconButton(
             tooltip: l10n.editItem,
-            icon: const Icon(Icons.edit_rounded),
+            icon: const Icon(LucideIcons.pencil),
             onPressed: _rename,
           ),
           IconButton(
             tooltip: l10n.delete,
-            icon: const Icon(Icons.delete_outline_rounded),
+            icon: const Icon(LucideIcons.trash),
             onPressed: _delete,
           ),
         ],
@@ -302,7 +301,7 @@ class _PhotoScreenState extends State<_PhotoScreen> {
             File(_item.path),
             // A photo that did not come along to a new phone.
             errorBuilder: (_, _, _) => const Icon(
-              Icons.broken_image_outlined,
+              LucideIcons.image_off,
               color: Colors.white54,
               size: 48,
             ),

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../../domain/models/companion_mood.dart';
 import '../../../../domain/models/level.dart';
@@ -266,7 +267,7 @@ class _EventPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(
-            Icons.event_available_rounded,
+            LucideIcons.calendar_check,
             size: 16,
             color: Color(0xFF7C2D12),
           ),

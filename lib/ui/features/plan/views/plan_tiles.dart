@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../config/links.dart';
@@ -142,9 +143,7 @@ class _PlanTile extends StatelessWidget {
                 ),
               ),
               Icon(
-                isSelected
-                    ? Icons.check_circle_rounded
-                    : Icons.radio_button_off_rounded,
+                isSelected ? LucideIcons.circle_check : LucideIcons.circle,
                 size: 22,
                 color: isSelected ? scheme.primary : scheme.outline,
               ),
@@ -321,7 +320,7 @@ class PlanPriceStatus extends StatelessWidget {
                 // A spinner never rests, so it is left out when the phone
                 // asks for no motion.
                 if (MediaQuery.disableAnimationsOf(context))
-                  Icon(Icons.hourglass_top_rounded, color: scheme.primary)
+                  Icon(LucideIcons.hourglass, color: scheme.primary)
                 else
                   const SizedBox.square(
                     dimension: 20,
@@ -341,7 +340,7 @@ class PlanPriceStatus extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 OutlinedButton.icon(
                   onPressed: viewModel.loadOffers,
-                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  icon: const Icon(LucideIcons.refresh_cw, size: 18),
                   label: Text(l10n.planRetry),
                 ),
               ],

@@ -58,7 +58,7 @@ class HomeViewModel extends ChangeNotifier {
   bool _isLoading = true;
   bool _hasError = false;
 
-  /// Today's habits and to-dos, see [_byTime].
+  /// Today's habits and to-dos, see [inDayOrder].
   List<TodayItem> get items => _items;
   bool get isLoading => _isLoading;
   bool get hasError => _hasError;
@@ -227,27 +227,6 @@ class HomeViewModel extends ChangeNotifier {
   Future<void> restore(TodayItem item) =>
       _run(() => _taskRepository.restore(item.task.id));
 
-  /// Habits and to-dos as one list: those with a time first, earliest on
-  /// top, then the rest in the order they were added.
-  static List<TodayItem> _byTime(List<TodayItem> items) {
-    final timed = [
-      for (final item in items)
-        if (item.task.reminderMinutes != null) item,
-    ];
-    // Dart's sort is not stable, so equal times fall back to the old place.
-    timed.sort((a, b) {
-      final byTime = a.task.reminderMinutes!.compareTo(b.task.reminderMinutes!);
-      return byTime != 0
-          ? byTime
-          : items.indexOf(a).compareTo(items.indexOf(b));
-    });
-    return [
-      ...timed,
-      for (final item in items)
-        if (item.task.reminderMinutes == null) item,
-    ];
-  }
-
   /// Applies [change], then reloads today so the screen always shows what is
   /// stored.
   Future<void> _run(Future<void> Function() change) async {
@@ -255,7 +234,7 @@ class HomeViewModel extends ChangeNotifier {
       await change();
       final today = _clock();
       _items = List.unmodifiable(
-        _byTime(await _taskRepository.itemsFor(today)),
+        inDayOrder(await _taskRepository.itemsFor(today), (item) => item.task),
       );
       _garden = await _gardenRepository.load(today);
       _spentToday = totalOf(await _expenseRepository.between(today, today));

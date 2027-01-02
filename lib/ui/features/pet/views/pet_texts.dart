@@ -38,17 +38,6 @@ String homeName(AppLocalizations l10n, HomeKind home) => switch (home) {
   HomeKind.igloo => l10n.homeIgloo,
 };
 
-/// What [mission] asks for, as one line.
-String missionTitle(AppLocalizations l10n, Mission mission) =>
-    switch (mission.metric) {
-      MissionMetric.walkAways => l10n.missionWalkAways(mission.target),
-      MissionMetric.quietDays => l10n.missionQuietDays(mission.target),
-      MissionMetric.blooms => l10n.missionBlooms(mission.target),
-      MissionMetric.itemsDone => l10n.missionItemsDone(mission.target),
-      MissionMetric.streak => l10n.missionStreak(mission.target),
-      MissionMetric.wakeUps => l10n.missionWakeUps(mission.target),
-    };
-
 String rewardName(AppLocalizations l10n, Reward reward) => switch (reward) {
   AccessoryReward() => accessoryName(l10n, reward.accessory),
   HomeReward() => homeName(l10n, reward.home),

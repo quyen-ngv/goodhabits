@@ -17,6 +17,13 @@ import '../fakes/fake_services.dart';
 void main() {
   setUpAll(sqfliteFfiInit);
 
+  /// The companion never rests, so nothing settles.
+  Future<void> sheetMoves(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
   for (final screen in const [Size(360, 640), Size(412, 915)]) {
     testWidgets('the scene fills the width and the status bar on $screen', (
       tester,
@@ -60,7 +67,7 @@ void main() {
           home: PetScreen(
             viewModel: viewModel,
             companionName: 'Pip',
-            onChooseApps: () {},
+            onOpenMission: () {},
           ),
         ),
       );
@@ -84,30 +91,44 @@ void main() {
       );
       expect(find.textContaining('·'), findsNothing);
 
+      // With none left, a tap tells where more come from.
+      if (!isBedtime(DateTime.now())) {
+        await tester.tap(find.text('0'));
+        await sheetMoves(tester);
+        expect(find.text('How to get treats'), findsOneWidget);
+        expect(find.text('Finish a focus session'), findsOneWidget);
+        Navigator.of(tester.element(find.text('How to get treats'))).pop();
+        await sheetMoves(tester);
+      }
+
       // The words under the bar start below it.
       final bar = tester.widget<AppBar>(find.byType(AppBar));
       expect(bar.backgroundColor, Colors.transparent);
 
-      // Once the scene is gone the bar has a ground of its own.
-      // The wardrobe is the page long enough to scroll it away.
+      // Once the scene is gone the bar has a ground of its own. The
+      // wardrobe is long enough to scroll it away, but for the tallest phone.
       await tester.tap(find.byKey(const ValueKey('room-closet')));
       await tester.pump(const Duration(milliseconds: 300));
-      // On a tall screen only with its missions unfolded.
-      if (find.text('Missions').evaluate().isNotEmpty) {
-        await tester.ensureVisible(find.text('Missions'));
-        await tester.pump();
-        await tester.tap(find.text('Missions'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-      }
+      // Something locked says how it is earned.
+      await tester.tap(find.text('Scarf').first);
+      await sheetMoves(tester);
+      expect(find.text('Comes after 1 mission'), findsOneWidget);
+      Navigator.of(tester.element(find.text('Comes after 1 mission'))).pop();
+      await sheetMoves(tester);
+
       await tester.dragFrom(
         Offset(screen.width / 2, screen.height - 60),
         const Offset(0, -450),
       );
       await tester.pump(const Duration(milliseconds: 300));
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      final isGone = position.pixels > scene.height - kToolbarHeight;
+      if (screen.height < 900) expect(isGone, isTrue);
       expect(
         tester.widget<AppBar>(find.byType(AppBar)).backgroundColor,
-        isNull,
+        isGone ? isNull : Colors.transparent,
       );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());

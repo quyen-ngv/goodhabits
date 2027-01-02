@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../fx.dart';
 import '../theme/app_theme.dart';
@@ -138,9 +139,9 @@ class _ToastViewState extends State<_ToastView> with TickerProviderStateMixin {
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final (IconData icon, Color accent) = switch (widget.tone) {
-      ToastTone.plain => (Icons.info_rounded, scheme.onSurfaceVariant),
-      ToastTone.good => (Icons.check_circle_rounded, AppColors.meadow),
-      ToastTone.warning => (Icons.error_rounded, scheme.error),
+      ToastTone.plain => (LucideIcons.info, scheme.onSurfaceVariant),
+      ToastTone.good => (LucideIcons.circle_check, AppColors.meadow),
+      ToastTone.warning => (LucideIcons.circle_exclamation_point, scheme.error),
     };
     final position = CurvedAnimation(
       parent: _slide,

@@ -53,6 +53,7 @@ import 'package:companion/ui/features/summary/views/week_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -169,15 +170,15 @@ void main() {
     );
     await tester.pump();
     if (withSheet) {
-      await tester.tap(find.byIcon(Icons.add_rounded).at(1));
+      await tester.tap(find.byIcon(LucideIcons.plus).at(1));
       await tester.pumpAndSettle();
       if (name.endsWith('days')) {
         await tester.tap(find.byType(ChoiceChip).at(1));
         await tester.pumpAndSettle();
-        await tester.tap(find.byIcon(Icons.schedule_rounded).last);
+        await tester.tap(find.byIcon(LucideIcons.clock).last);
         await tester.pumpAndSettle();
-        await tester.tap(find.byIcon(Icons.alarm_rounded));
-        await tester.tap(find.byIcon(Icons.event_repeat_rounded));
+        await tester.tap(find.byIcon(LucideIcons.alarm_clock));
+        await tester.tap(find.byIcon(LucideIcons.calendar_sync));
         await tester.pumpAndSettle();
       }
     }
@@ -418,7 +419,7 @@ void main() {
     });
     await tester.binding.setSurfaceSize(const Size(390, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    for (var step = 0; step < 9; step++) {
+    for (var step = 0; step < 10; step++) {
       final key = GlobalKey();
       await tester.pumpWidget(
         frame(
@@ -432,6 +433,7 @@ void main() {
             onChooseKind: (_) async {},
             onAddHabit: (_, _) async {},
             onFinished: () {},
+            onAskNotifications: () async => true,
             initialStep: step,
           ),
         ),
@@ -522,7 +524,7 @@ void main() {
         PetScreen(
           viewModel: viewModel,
           companionName: 'Momo',
-          onChooseApps: () {},
+          onOpenMission: () {},
         ),
       ),
     );

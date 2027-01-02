@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -7,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/wide_layout.dart';
 import '../../../core/widgets/centered_message.dart';
 import '../../../core/widgets/companion_character.dart';
+import '../../cutback/views/mission_tile.dart';
 import '../view_models/summary_view_model.dart';
 import 'social_progress_section.dart';
 
@@ -58,6 +60,10 @@ class SummaryScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
+              MissionTile(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                onOpen: () => context.push(Routes.cutback),
+              ),
               Material(
                 color: theme.colorScheme.surfaceContainer,
                 borderRadius: BorderRadius.circular(AppRadius.card),
@@ -69,7 +75,7 @@ class SummaryScreen extends StatelessWidget {
                     l10n.weekReportOpen,
                     style: theme.textTheme.titleSmall,
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(LucideIcons.chevron_right),
                   onTap: () => context.push(Routes.week),
                 ),
               ),

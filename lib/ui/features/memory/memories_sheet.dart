@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/repositories/memory_repository.dart';
@@ -67,7 +68,7 @@ class _MemoriesSheetState extends State<MemoriesSheet> {
     await _reload();
     toast.show(
       l10n.itemDeleted,
-      icon: Icons.delete_outline_rounded,
+      icon: LucideIcons.trash,
       actionLabel: l10n.undo,
       onAction: () async {
         await widget.restore(memory);
@@ -123,7 +124,7 @@ class _MemoriesSheetState extends State<MemoriesSheet> {
                       title: Text(memory.fact),
                       trailing: IconButton(
                         tooltip: l10n.delete,
-                        icon: const Icon(Icons.close_rounded),
+                        icon: const Icon(LucideIcons.x),
                         onPressed: () => _delete(memory),
                       ),
                     );

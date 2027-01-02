@@ -12,6 +12,7 @@ import 'package:companion/ui/features/plan/view_models/plan_view_model.dart';
 import 'package:companion/ui/features/plan/views/credit_views.dart';
 import 'package:companion/ui/features/plan/views/paywall_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -142,7 +143,7 @@ void main() {
     server.status = null;
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.bolt_rounded), findsNothing);
+    expect(find.byIcon(LucideIcons.zap), findsNothing);
   });
 
   testWidgets('buying a plan asks for its credits at once', (tester) async {

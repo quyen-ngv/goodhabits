@@ -9,6 +9,7 @@ from app import main
 from app.access import Access
 from app.assistant import Assistant
 from app.config import Settings, get_settings
+from app.sessions import Sessions
 from app.tools import TOOL_NAMES, TOOLS, tools_for
 
 
@@ -28,7 +29,10 @@ class FakeMessages:
             stop_reason=self.stop_reason,
             _request_id="req_test",
             usage=SimpleNamespace(
-                input_tokens=10, output_tokens=5, cache_read_input_tokens=0
+                input_tokens=10,
+                output_tokens=5,
+                cache_read_input_tokens=0,
+                cache_creation_input_tokens=None,
             ),
             to_json=lambda: json.dumps(body),
         )
@@ -41,14 +45,17 @@ def client_for(messages: FakeMessages, **settings) -> TestClient:
     settings.setdefault("app_token", ACCESS_CODE)
     config = Settings(_env_file=None, **settings)
     fake = SimpleNamespace(beta=SimpleNamespace(messages=messages))
-    main.app.dependency_overrides[get_settings] = lambda: config
-    main.app.dependency_overrides[main.get_assistant] = lambda: Assistant(
-        config, fake
-    )
     # No RevenueCat key in these settings, so this client is never used.
     access = Access(config, httpx.AsyncClient())
+    sessions = Sessions(b"test secret", config.session_seconds)
+    main.app.dependency_overrides[get_settings] = lambda: config
+    main.app.dependency_overrides[main.get_assistant] = lambda: Assistant(
+        config, fake, on_cost=access.add_cost
+    )
     main.app.dependency_overrides[main.get_access] = lambda: access
-    return TestClient(main.app, headers={"Authorization": f"Bearer {ACCESS_CODE}"})
+    main.app.dependency_overrides[main.get_sessions] = lambda: sessions
+    token, _ = sessions.issue("a" * 32)
+    return TestClient(main.app, headers={"Authorization": f"Bearer {token}"})
 
 
 @pytest.fixture(autouse=True)

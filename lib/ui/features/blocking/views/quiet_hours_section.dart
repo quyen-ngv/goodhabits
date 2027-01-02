@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../domain/models/block_window.dart';
@@ -101,9 +102,9 @@ class _WindowTile extends StatelessWidget {
     final start = _time(context, window.startMinutes);
     final end = _time(context, window.endMinutes);
     final (icon, title) = switch (window.kind) {
-      BlockWindowKind.sleep => (Icons.bedtime_rounded, l10n.blockWindowSleep),
-      BlockWindowKind.work => (Icons.work_rounded, l10n.blockWindowWork),
-      BlockWindowKind.study => (Icons.menu_book_rounded, l10n.blockWindowStudy),
+      BlockWindowKind.sleep => (LucideIcons.moon, l10n.blockWindowSleep),
+      BlockWindowKind.work => (LucideIcons.briefcase, l10n.blockWindowWork),
+      BlockWindowKind.study => (LucideIcons.book_open, l10n.blockWindowStudy),
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

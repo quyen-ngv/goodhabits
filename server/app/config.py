@@ -15,6 +15,17 @@ class Settings(BaseSettings):
     # `Authorization: Bearer <code>`. With none set, those routes refuse
     # everyone: the server never answers strangers by default.
     app_token: str = ""
+    # With that code an install asks for a token of its own, good for this
+    # long; the other routes take only the token.
+    session_seconds: int = 6 * 3600
+    # Tokens one address may ask for in a day.
+    daily_sessions_per_address: int = 300
+    # Lets builds from before there were tokens in with the code alone. Only
+    # for the time until nobody has such a build any more.
+    accept_shared_code: bool = False
+
+    # Where the day's counts are kept, so a restart does not forget them.
+    state_path: str = "state.db"
 
     # RevenueCat's secret key (`sk_...`), to ask whether a caller has paid.
     # With none set nobody is checked and every address gets the Pro
@@ -26,8 +37,21 @@ class Settings(BaseSettings):
     # Requests a day. One chat message is one request plus one for each
     # round of tools, so up to five.
     pro_daily_requests: int = 400
-    # For callers who have not paid (the free trial), by address.
+    # For an install that has not paid (the free trial).
     free_daily_requests: int = 60
+    # For all such installs at one address together. Phones on one mobile
+    # network often share an address, so it is more than one install gets;
+    # an install can be made up, an address cannot.
+    free_daily_requests_per_address: int = 300
+
+    # What the model may cost in one day, in US dollars, everybody together.
+    # Once it is reached nobody is answered until midnight UTC. 0: no limit.
+    daily_budget_usd: float = 5.0
+    # US dollars for a million tokens of `model`. Change them with it.
+    price_input: float = 0.10
+    price_output: float = 0.50
+    price_cache_read: float = 0.01
+    price_cache_write: float = 0.125
 
     # Shown on the public pages (terms, privacy, support). The stores ask
     # for a way to reach somebody.

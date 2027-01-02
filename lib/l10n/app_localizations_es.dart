@@ -225,10 +225,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get gardenRule =>
-      'Cada cosa que terminas, y cada vez que decides no deslizar, hace crecer un poco la planta de hoy. Con cuatro pasos, florece.';
-
-  @override
   String get flowerDaisy => 'Margarita';
 
   @override
@@ -514,9 +510,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get petNoTreats => 'No quedan premios. Cada cosa que terminas da uno.';
-
-  @override
   String get petSectionCharacter => 'Personaje';
 
   @override
@@ -524,9 +517,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get petSectionHome => 'Casa';
-
-  @override
-  String get petSectionMissions => 'Misiones';
 
   @override
   String get petNone => 'Nada';
@@ -574,39 +564,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeCabin => 'Cabaña';
 
   @override
-  String missionWalkAways(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Deja pasar el scroll $count veces',
-      one: 'Deja pasar el scroll una vez',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String missionQuietDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count días enteros sin abrir una app bloqueada',
-      one: 'Un día entero sin abrir una app bloqueada',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String missionBlooms(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Haz florecer $count flores',
-      one: 'Haz florecer una flor',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String missionItemsDone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -618,20 +575,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String missionStreak(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Sigue $count días seguidos',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get missionNeedsBlocker =>
-      'Elige primero las apps que pausar; luego cuentan los días.';
-
-  @override
   String rewardTreats(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -641,14 +584,6 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String petLockedBy(String mission) {
-    return 'Misión para desbloquear: $mission';
-  }
-
-  @override
-  String get petRewardNew => 'Nuevo';
 
   @override
   String interceptAttempt(int count) {
@@ -2339,29 +2274,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ask5b => 'Divertidas';
 
   @override
-  String get weekTitle => 'Esta semana';
-
-  @override
-  String weekItems(int target) {
-    return 'Termina $target tareas';
-  }
-
-  @override
-  String weekWalks(int target) {
-    return 'Deja una app sin abrir $target veces';
-  }
-
-  @override
-  String weekBlooms(int target) {
-    return 'Haz florecer $target plantas';
-  }
-
-  @override
-  String weekReward(int count) {
-    return '+$count premios';
-  }
-
-  @override
   String get guardOffTitle => 'La pausa de apps se ha detenido';
 
   @override
@@ -2414,9 +2326,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rewardTreatsEarned => 'Premios ganados';
-
-  @override
-  String get rewardWeekDone => 'Meta semanal cumplida';
 
   @override
   String rewardGrew(String name) {
@@ -2951,17 +2860,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeIgloo => 'Iglú';
 
   @override
-  String missionWakeUps(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Levántate a tiempo $count mañanas',
-      one: 'Levántate a tiempo 1 mañana',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get talesByKind =>
       'Me quedé una hora sin moverme junto a una roca. Un gorrión se posó en quien no era.|Encontré una pared calentita y tuve que tumbarme encima. Me llevó casi todo el viaje. Valió la pena.|Crucé el campo corriendo con las orejas al viento. Luego volví corriendo, porque fue genial.|Le di la mano a una colmena. Las abejas fueron educadas. Ahora guardo las distancias.|Salté desde un escalón y aleteé. Fue un vuelo corto, pero fue un vuelo.|Traje un palo a casa todo el camino. En la verja no cabía. Seguimos hablándolo.|Seguí unas huellas en silencio durante mucho rato. Eran mías.|Bajé la colina deslizándome de barriga. Abajo volví a subir andando, muy en serio.|Saludé a un pez y me contestó algo. Creo que era sobre el tiempo.|Floté sobre un pícnic y les di un poco de sombra. Alguien le dio las gracias al árbol.|Intenté asustar a una calabaza. Ni se movió. Muy valiente, esa calabaza.|Me colgué de una hoja para ver el mundo al revés. Es igual, solo que los patos parecen sorprendidos.';
 
@@ -3013,15 +2911,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String tasteMore(String name) {
     return 'Viaje a viaje vas conociendo a $name.';
   }
-
-  @override
-  String get dayGoalsTitle => 'Pequeñas metas de hoy';
-
-  @override
-  String get dayWalk => 'Deja pasar una app en pausa una vez';
-
-  @override
-  String get dayBloom => 'La planta de hoy florece';
 
   @override
   String get petSectionRoom => 'Habitación';
@@ -3350,4 +3239,241 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsAiUseHint =>
       'Envía tus mensajes, y lo necesario para responderlos, a Claude de Anthropic.';
+
+  @override
+  String get billOnce => 'Una vez';
+
+  @override
+  String billStarts(String date) {
+    return 'Empieza: $date';
+  }
+
+  @override
+  String billNext(String date) {
+    return 'Próximo pago: $date';
+  }
+
+  @override
+  String get howBlooms =>
+      'Toma cuatro buenas decisiones en un día y su planta florece. Cada día da como mucho una flor.';
+
+  @override
+  String get treatsHowTitle => 'Cómo conseguir premios';
+
+  @override
+  String get goodItem => 'Termina algo de tu lista';
+
+  @override
+  String get goodWalk => 'Sal de una app en pausa';
+
+  @override
+  String get goodFocus => 'Termina una sesión de concentración';
+
+  @override
+  String get growToday => 'La planta de hoy';
+
+  @override
+  String growLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buenas decisiones más y florece.',
+      one: 'Una buena decisión más y florece.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get growDone => 'Ya floreció. Mañana habrá otra semilla y otra flor.';
+
+  @override
+  String get growHow =>
+      'Cada una es un paso. Un día da como mucho una flor, así que más días son más flores.';
+
+  @override
+  String get flowerUnknownTitle => 'Una flor que aún no conoces';
+
+  @override
+  String get flowerUnknownBody =>
+      'La semilla de cada día esconde un tipo de flor. Haz que florezca y verás cuál. Algunas son más raras.';
+
+  @override
+  String get obPermTitle => 'Lo que tu compañero necesita';
+
+  @override
+  String get obPermBody =>
+      'Puedes cambiarlo más tarde en los ajustes del teléfono.';
+
+  @override
+  String get permNotifyTitle => 'Recordatorios y alarmas';
+
+  @override
+  String get permNotifyBody =>
+      'Sin notificaciones, el teléfono no puede recordarte nada de tu lista. Solo llega lo que tú configures.';
+
+  @override
+  String get permNotifyOff =>
+      'Las notificaciones están desactivadas. Puedes activarlas en los ajustes del teléfono.';
+
+  @override
+  String get permAllow => 'Permitir';
+
+  @override
+  String get permGranted => 'Permitido';
+
+  @override
+  String get cutbackTitle => 'Un poco menos cada semana';
+
+  @override
+  String get cutbackIntro =>
+      'Elige adónde quieres llegar. La meta baja un paso por semana y tu compañero sigue atento después. Es un plan para un hábito, no un tratamiento médico.';
+
+  @override
+  String get cutbackStart => 'Empezar hoy';
+
+  @override
+  String get cutbackNeedApps =>
+      'Primero elige las apps que quieres usar menos.';
+
+  @override
+  String get cutbackRule =>
+      '¿Unos días difíciles? El objetivo espera o retrocede un paso. Nunca empiezas de cero.';
+
+  @override
+  String get cutbackStop => 'Terminar el plan';
+
+  @override
+  String get cutbackStopBody =>
+      'Se borrará tu progreso en este plan. Las apps siguen en pausa como ahora.';
+
+  @override
+  String get missionToday => 'Misión de hoy';
+
+  @override
+  String missionWithin(String goal) {
+    return 'Como máximo $goal en las apps elegidas';
+  }
+
+  @override
+  String missionLeft(String left) {
+    return 'Quedan $left hoy';
+  }
+
+  @override
+  String get missionOver =>
+      'Superaste la meta de hoy. Pasa. Mañana hay una misión nueva.';
+
+  @override
+  String get missionDone => 'Hecho por hoy';
+
+  @override
+  String missionDaysDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count misiones hechas',
+      one: '1 misión hecha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get missionHow =>
+      'Una misión al día. Se hace un poco más difícil con las semanas. No hace falta que los días sean seguidos.';
+
+  @override
+  String get giftNext => 'Próximo regalo';
+
+  @override
+  String giftAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Llega tras $count misiones',
+      one: 'Llega tras 1 misión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rewardMissionDone => 'Misión cumplida';
+
+  @override
+  String cutbackUsual(String time) {
+    return 'En los últimos 7 días usaste estas apps unos $time al día.';
+  }
+
+  @override
+  String get cutbackGuess =>
+      '¿Cuánto usas estas apps en un día normal, más o menos?';
+
+  @override
+  String get cutbackGuessNote =>
+      'Basta con una idea. Si te quedaste corto, se corrige a los tres días.';
+
+  @override
+  String get cutbackTarget => 'Adónde quieres llegar';
+
+  @override
+  String cutbackPerDay(String time) {
+    return '$time al día';
+  }
+
+  @override
+  String cutbackWeeks(int count, String goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Meta de hoy: $goal. Unas $count semanas para llegar.',
+      one: 'Meta de hoy: $goal. Cerca de 1 semana para llegar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cutbackFromTo(String from, String to) {
+    return 'De $from a $to al día';
+  }
+
+  @override
+  String cutbackWeek(int week) {
+    return 'Semana $week';
+  }
+
+  @override
+  String get cutbackThen =>
+      'Después lo mantienes ahí. Si vuelve a subir, la meta da un paso atrás y baja contigo otra vez.';
+
+  @override
+  String get cutbackDown =>
+      'La semana pasada fue bien, así que la meta baja un paso.';
+
+  @override
+  String get cutbackStay =>
+      'La semana pasada fue irregular, así que la meta se queda igual.';
+
+  @override
+  String get cutbackUp =>
+      'La semana pasada fue difícil, así que la meta retrocedió un paso. No se pierde nada.';
+
+  @override
+  String get cutbackThere => 'Llegaste. Ahora toca mantenerlo.';
+
+  @override
+  String cutbackKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count semanas manteniéndolo. Tu compañero sigue contigo.',
+      one: '1 semana manteniéndolo. Tu compañero sigue contigo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cutbackChange => 'Cambiar la meta';
+
+  @override
+  String get cutbackRough =>
+      'El iPhone solo indica aproximadamente cuánto se usan las apps; los minutos son aproximados.';
 }

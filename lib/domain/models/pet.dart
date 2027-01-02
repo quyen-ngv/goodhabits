@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'cutback.dart';
 import 'journey.dart';
 
 /// The shapes the companion can take. All of them are free to choose. New
@@ -36,62 +37,52 @@ enum Accessory {
 /// The home that stands behind the companion in its room.
 enum HomeKind { tent, mushroom, cabin, treehouse, igloo }
 
-/// What a mission counts. Every one of them is something done away from
-/// this app, so nothing here is earned by spending time in it.
-enum MissionMetric {
-  /// Times the user walked away from an app they want to use less.
-  walkAways,
+/// The one thing to do today. There is never more than one, and it gets a
+/// little harder over the weeks.
+@immutable
+sealed class DailyMission {
+  const DailyMission();
 
-  /// Whole days on which no such app was opened at all.
-  quietDays,
+  /// Treats it gives.
+  static const treats = 3;
 
-  /// Days whose plant flowered.
-  blooms,
-
-  /// Items finished.
-  itemsDone,
-
-  /// Days in the current run.
-  streak,
-
-  /// Mornings the user got up on time for the alarm.
-  wakeUps,
+  bool get isDone;
 }
 
-/// Something to reach within one week, Monday to Sunday. It comes back
-/// every week, and reaching it gives treats that are kept for good.
-enum WeeklyGoal {
-  items(12, 3),
-  walkAways(5, 3),
-  blooms(3, 5);
+/// Finish [target] things on the list: the mission of someone who is not
+/// cutting down on any app.
+class ItemsMission extends DailyMission {
+  const ItemsMission({required this.target, this.progress = 0});
 
-  const WeeklyGoal(this.target, this.treats);
+  /// [daysDone] are the missions done before the day.
+  factory ItemsMission.after(int daysDone, {required int done}) => ItemsMission(
+    target: daysDone < 7
+        ? 1
+        : daysDone < 21
+        ? 2
+        : 3,
+    progress: done,
+  );
 
   final int target;
-  final int treats;
+  final int progress;
+
+  @override
+  bool get isDone => progress >= target;
 }
 
-/// A small thing to reach today. It comes back every day and gives one
-/// treat. Like everything here it happens by itself: nothing has to be
-/// opened to collect it.
-enum DailyGoal {
-  items(3),
-  walkAways(1),
-  bloom(1);
+/// Stay within the day's goal on the paused apps. Only the end of the day
+/// can tell.
+class WithinMission extends DailyMission {
+  const WithinMission(this.day);
 
-  const DailyGoal(this.target);
+  final CutbackDay day;
 
-  /// What each of them gives.
-  static const treats = 1;
-
-  final int target;
+  @override
+  bool get isDone => day.isMet ?? false;
 }
 
-/// The Monday of the week [day] is in.
-DateTime weekStart(DateTime day) =>
-    DateTime(day.year, day.month, day.day - (day.weekday - 1));
-
-/// What finishing a mission gives.
+/// What a number of missions done gives.
 @immutable
 sealed class Reward {
   const Reward();
@@ -113,82 +104,44 @@ class TreatReward extends Reward {
   final int count;
 }
 
-/// Reach [target] on [metric] once, keep [reward] for good.
+/// What the companion gets once [missions] daily missions are done. It is
+/// kept for good.
 @immutable
-class Mission {
-  const Mission(this.id, this.metric, this.target, this.reward);
+class Gift {
+  const Gift(this.id, this.missions, this.reward);
 
   final String id;
-  final MissionMetric metric;
-  final int target;
+  final int missions;
   final Reward reward;
 }
 
-/// Every mission there is; those that count the same thing are in order of
-/// difficulty. What was earned is kept by id, so an id never changes.
-const missions = <Mission>[
-  Mission(
-    'walk1',
-    MissionMetric.walkAways,
-    1,
-    AccessoryReward(Accessory.scarf),
-  ),
-  Mission('bloom1', MissionMetric.blooms, 1, AccessoryReward(Accessory.bowTie)),
-  Mission('quiet1', MissionMetric.quietDays, 1, HomeReward(HomeKind.tent)),
-  Mission('done10', MissionMetric.itemsDone, 10, TreatReward(5)),
-  Mission(
-    'walk5',
-    MissionMetric.walkAways,
-    5,
-    AccessoryReward(Accessory.ribbon),
-  ),
-  Mission('streak3', MissionMetric.streak, 3, TreatReward(5)),
-  Mission(
-    'bloom3',
-    MissionMetric.blooms,
-    3,
-    AccessoryReward(Accessory.glasses),
-  ),
-  Mission('quiet3', MissionMetric.quietDays, 3, HomeReward(HomeKind.mushroom)),
-  Mission(
-    'walk20',
-    MissionMetric.walkAways,
-    20,
-    AccessoryReward(Accessory.partyHat),
-  ),
-  Mission('streak7', MissionMetric.streak, 7, TreatReward(10)),
-  Mission('done50', MissionMetric.itemsDone, 50, TreatReward(10)),
-  Mission('quiet7', MissionMetric.quietDays, 7, HomeReward(HomeKind.cabin)),
-  Mission(
-    'bloom14',
-    MissionMetric.blooms,
-    14,
-    AccessoryReward(Accessory.crown),
-  ),
-  Mission('wake5', MissionMetric.wakeUps, 5, AccessoryReward(Accessory.beanie)),
-  Mission(
-    'bloom7',
-    MissionMetric.blooms,
-    7,
-    AccessoryReward(Accessory.flowerCrown),
-  ),
-  Mission('streak14', MissionMetric.streak, 14, HomeReward(HomeKind.treehouse)),
-  Mission(
-    'done100',
-    MissionMetric.itemsDone,
-    100,
-    AccessoryReward(Accessory.headphones),
-  ),
-  Mission(
-    'walk50',
-    MissionMetric.walkAways,
-    50,
-    AccessoryReward(Accessory.bandana),
-  ),
-  Mission('quiet14', MissionMetric.quietDays, 14, HomeReward(HomeKind.igloo)),
+/// Every gift there is, in the order they come: close together at first,
+/// then further apart, for about three months. What was earned is kept by
+/// id, so an id never changes; the names are from when each gift had a
+/// mission of its own.
+const gifts = <Gift>[
+  Gift('walk1', 1, AccessoryReward(Accessory.scarf)),
+  Gift('quiet1', 3, HomeReward(HomeKind.tent)),
+  Gift('bloom1', 5, AccessoryReward(Accessory.bowTie)),
+  Gift('done10', 7, TreatReward(5)),
+  Gift('walk5', 10, AccessoryReward(Accessory.ribbon)),
+  Gift('streak3', 12, TreatReward(5)),
+  Gift('quiet3', 14, HomeReward(HomeKind.mushroom)),
+  Gift('bloom3', 18, AccessoryReward(Accessory.glasses)),
+  Gift('streak7', 21, TreatReward(10)),
+  Gift('walk20', 25, AccessoryReward(Accessory.partyHat)),
+  Gift('wake5', 30, AccessoryReward(Accessory.beanie)),
+  Gift('done50', 33, TreatReward(10)),
+  Gift('quiet7', 36, HomeReward(HomeKind.cabin)),
+  Gift('bloom7', 42, AccessoryReward(Accessory.flowerCrown)),
+  Gift('streak14', 50, HomeReward(HomeKind.treehouse)),
+  Gift('done100', 60, AccessoryReward(Accessory.headphones)),
+  Gift('bloom14', 70, AccessoryReward(Accessory.crown)),
+  Gift('walk50', 80, AccessoryReward(Accessory.bandana)),
+  Gift('quiet14', 90, HomeReward(HomeKind.igloo)),
 ];
 
-/// What the user has done so far, as the missions count it.
+/// What the user has done so far.
 @immutable
 class PetStats {
   const PetStats({
@@ -196,34 +149,23 @@ class PetStats {
     this.quietDays = 0,
     this.blooms = 0,
     this.itemsDone = 0,
-    this.streak = 0,
-    this.wakeUps = 0,
     this.steps = 0,
-    this.countsQuietDays = false,
   });
 
+  /// Times the user walked away from an app they want to use less.
   final int walkAways;
+
+  /// Whole days on which no such app was opened at all.
   final int quietDays;
+
+  /// Days whose plant flowered.
   final int blooms;
+
+  /// Items finished.
   final int itemsDone;
-  final int streak;
-  final int wakeUps;
 
   /// Every good choice ever made; each one is worth a treat.
   final int steps;
-
-  /// Whether quiet days can be counted at all: only once the companion is
-  /// set up to step in front of apps.
-  final bool countsQuietDays;
-
-  int valueOf(MissionMetric metric) => switch (metric) {
-    MissionMetric.walkAways => walkAways,
-    MissionMetric.quietDays => quietDays,
-    MissionMetric.blooms => blooms,
-    MissionMetric.itemsDone => itemsDone,
-    MissionMetric.streak => streak,
-    MissionMetric.wakeUps => wakeUps,
-  };
 }
 
 /// What happened on one finished day, to look back on.
@@ -290,14 +232,24 @@ class Pet {
     this.finished = const {},
     this.seen = const {},
     this.yesterday = const DayRecap(),
-    this.week = const {},
-    this.today = const {},
+    this.mission = const ItemsMission(target: 1),
+    this.missionsDone = 0,
+    this.newMission,
+    this.cutback,
     this.bonusTreats = 0,
-    this.newWeekly = const [],
   });
 
-  /// Weekly goals reached that the user has not been shown yet.
-  final List<WeeklyGoal> newWeekly;
+  /// The one mission of today.
+  final DailyMission mission;
+
+  /// Days whose mission was done, over all time.
+  final int missionsDone;
+
+  /// A mission done that the user has not been shown yet.
+  final DailyMission? newMission;
+
+  /// The plan for using the paused apps less, when one is running.
+  final CutbackPlan? cutback;
 
   final PetLook look;
   final HomeKind? home;
@@ -306,50 +258,35 @@ class Pet {
   final int fed;
   final PetStats stats;
 
-  /// Ids of the missions done. A streak mission stays done after the run
-  /// ends: what was earned is never taken back.
+  /// Ids of the gifts earned. What was earned is never taken back.
   final Set<String> finished;
 
-  /// Ids of the finished missions the user has already been shown.
+  /// Ids of the gifts the user has already been shown.
   final Set<String> seen;
 
   /// The day before today, as the companion remembers it.
   final DayRecap yesterday;
 
-  /// How far each of this week's goals is.
-  final Map<WeeklyGoal, int> week;
-
-  /// How far each of today's goals is.
-  final Map<DailyGoal, int> today;
-
-  /// Treats the weekly and daily goals have given, over all time.
+  /// Treats the missions have given, over all time.
   final int bonusTreats;
 
-  /// How far [goal] is this week, never past its target.
-  int weekProgress(WeeklyGoal goal) => (week[goal] ?? 0).clamp(0, goal.target);
+  bool isEarned(Gift gift) => finished.contains(gift.id);
 
-  /// How far [goal] is today, never past its target.
-  int todayProgress(DailyGoal goal) => (today[goal] ?? 0).clamp(0, goal.target);
+  /// The gift that comes next; null once all are earned.
+  Gift? get nextGift => gifts.where((gift) => !isEarned(gift)).firstOrNull;
 
-  bool isDone(Mission mission) => finished.contains(mission.id);
-
-  /// How far [mission] is, never past its target.
-  int progressOf(Mission mission) => isDone(mission)
-      ? mission.target
-      : stats.valueOf(mission.metric).clamp(0, mission.target);
-
-  bool owns(Accessory accessory) => missions.any(
-    (mission) =>
-        isDone(mission) &&
-        mission.reward is AccessoryReward &&
-        (mission.reward as AccessoryReward).accessory == accessory,
+  bool owns(Accessory accessory) => gifts.any(
+    (gift) =>
+        isEarned(gift) &&
+        gift.reward is AccessoryReward &&
+        (gift.reward as AccessoryReward).accessory == accessory,
   );
 
-  bool ownsHome(HomeKind home) => missions.any(
-    (mission) =>
-        isDone(mission) &&
-        mission.reward is HomeReward &&
-        (mission.reward as HomeReward).home == home,
+  bool ownsHome(HomeKind home) => gifts.any(
+    (gift) =>
+        isEarned(gift) &&
+        gift.reward is HomeReward &&
+        (gift.reward as HomeReward).home == home,
   );
 
   /// Every home earned so far, in the order of [HomeKind].
@@ -358,39 +295,26 @@ class Pet {
       if (ownsHome(home)) home,
   ];
 
-  /// The mission that gives [accessory] or [home].
-  Mission missionFor({Accessory? accessory, HomeKind? home}) =>
-      missions.firstWhere((mission) {
-        final reward = mission.reward;
-        return switch (reward) {
-          AccessoryReward() => reward.accessory == accessory,
-          HomeReward() => reward.home == home,
-          TreatReward() => false,
-        };
-      });
+  /// The gift that is [accessory] or [home].
+  Gift giftFor({Accessory? accessory, HomeKind? home}) => gifts.firstWhere(
+    (gift) => switch (gift.reward) {
+      AccessoryReward(accessory: final given) => given == accessory,
+      HomeReward(home: final given) => given == home,
+      TreatReward() => false,
+    },
+  );
 
   /// Treats left to give: one for every good choice, plus the ones missions
-  /// gave, minus the ones eaten.
+  /// and gifts gave, minus the ones eaten.
   int get treats {
     var total = stats.steps + bonusTreats;
-    for (final mission in missions) {
-      final reward = mission.reward;
-      if (isDone(mission) && reward is TreatReward) total += reward.count;
+    for (final gift in gifts) {
+      final reward = gift.reward;
+      if (isEarned(gift) && reward is TreatReward) total += reward.count;
     }
     return (total - fed).clamp(0, 1 << 30);
   }
 
-  /// Finished missions the user has not been shown yet.
+  /// Gifts the user has not been shown yet.
   int get unseen => finished.difference(seen).length;
-
-  /// The mission closest to done that walking away from an app moves
-  /// forward, to mention on the pause screen. Null when none is left.
-  Mission? get nextWalkMission {
-    for (final mission in missions) {
-      if (mission.metric == MissionMetric.walkAways && !isDone(mission)) {
-        return mission;
-      }
-    }
-    return null;
-  }
 }

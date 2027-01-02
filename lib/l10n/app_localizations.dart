@@ -480,12 +480,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{No flowers yet} =1{1 day in flower} other{{count} days in flower}}'**
   String gardenBloomDays(int count);
 
-  /// Explains how the daily plant grows
-  ///
-  /// In en, this message translates to:
-  /// **'Each thing you finish, and each time you skip the scroll, grows today\'s plant one step. Four steps and it flowers.'**
-  String get gardenRule;
-
   /// Name of a flower in the collection
   ///
   /// In en, this message translates to:
@@ -918,12 +912,6 @@ abstract class AppLocalizations {
   /// **'Treats: {count}'**
   String petTreats(int count);
 
-  /// Shown when no treat is left
-  ///
-  /// In en, this message translates to:
-  /// **'No treats left. Each thing you finish gives one.'**
-  String get petNoTreats;
-
   /// Heading above the characters to choose from
   ///
   /// In en, this message translates to:
@@ -941,12 +929,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Home'**
   String get petSectionHome;
-
-  /// Heading above the missions
-  ///
-  /// In en, this message translates to:
-  /// **'Missions'**
-  String get petSectionMissions;
 
   /// Choice that wears nothing or has no home
   ///
@@ -1038,59 +1020,17 @@ abstract class AppLocalizations {
   /// **'Cabin'**
   String get homeCabin;
 
-  /// Mission: walk away from an app the user wants to use less
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Walk away from scrolling once} other{Walk away from scrolling {count} times}}'**
-  String missionWalkAways(int count);
-
-  /// Mission: whole days without opening a blocked app
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{A whole day without opening a blocked app} other{{count} whole days without opening a blocked app}}'**
-  String missionQuietDays(int count);
-
-  /// Mission: days whose plant flowered
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Grow a flower} other{Grow {count} flowers}}'**
-  String missionBlooms(int count);
-
   /// Mission: items finished
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{Finish one thing} other{Finish {count} things}}'**
   String missionItemsDone(int count);
 
-  /// Mission: days in a row
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, other{Keep going {count} days in a row}}'**
-  String missionStreak(int count);
-
-  /// Under a quiet-day mission when no app is chosen to block yet
-  ///
-  /// In en, this message translates to:
-  /// **'Choose apps to pause first; then quiet days count.'**
-  String get missionNeedsBlocker;
-
   /// A reward of treats
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 treat} other{{count} treats}}'**
   String rewardTreats(int count);
-
-  /// Shown when a locked item is tapped
-  ///
-  /// In en, this message translates to:
-  /// **'Mission to unlock: {mission}'**
-  String petLockedBy(String mission);
-
-  /// Badge on a mission finished since the last visit
-  ///
-  /// In en, this message translates to:
-  /// **'New'**
-  String get petRewardNew;
 
   /// On the pause screen: how many times today the user came to a paused app, this one included
   ///
@@ -3798,36 +3738,6 @@ abstract class AppLocalizations {
   /// **'Full of fun'**
   String get ask5b;
 
-  /// No description provided for @weekTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'This week'**
-  String get weekTitle;
-
-  /// No description provided for @weekItems.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish {target} items'**
-  String weekItems(int target);
-
-  /// No description provided for @weekWalks.
-  ///
-  /// In en, this message translates to:
-  /// **'Walk away from an app {target} times'**
-  String weekWalks(int target);
-
-  /// No description provided for @weekBlooms.
-  ///
-  /// In en, this message translates to:
-  /// **'Make {target} plants flower'**
-  String weekBlooms(int target);
-
-  /// No description provided for @weekReward.
-  ///
-  /// In en, this message translates to:
-  /// **'+{count} treats'**
-  String weekReward(int count);
-
   /// No description provided for @guardOffTitle.
   ///
   /// In en, this message translates to:
@@ -3923,12 +3833,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Treats earned'**
   String get rewardTreatsEarned;
-
-  /// The celebration shown when something is earned for the companion
-  ///
-  /// In en, this message translates to:
-  /// **'Weekly goal reached'**
-  String get rewardWeekDone;
 
   /// The celebration shown when something is earned for the companion
   ///
@@ -4590,12 +4494,6 @@ abstract class AppLocalizations {
   /// **'Igloo'**
   String get homeIgloo;
 
-  /// Mission: mornings got up on time for the alarm
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Get up on time 1 morning} other{Get up on time {count} mornings}}'**
-  String missionWakeUps(int count);
-
   /// Trip stories told in the first person by the companion, one each for: pebble, cat, bunny, bear, chick, puppy, fox, penguin, axolotl, cloud, ghost, water drop. Entries are separated by "|": keep their number and order, and use no other "|".
   ///
   /// In en, this message translates to:
@@ -4673,24 +4571,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You get to know {name} trip by trip.'**
   String tasteMore(String name);
-
-  /// Heading over three small daily goals
-  ///
-  /// In en, this message translates to:
-  /// **'Small goals for today'**
-  String get dayGoalsTitle;
-
-  /// Daily goal
-  ///
-  /// In en, this message translates to:
-  /// **'Walk away from a paused app once'**
-  String get dayWalk;
-
-  /// Daily goal
-  ///
-  /// In en, this message translates to:
-  /// **'Today’s plant flowers'**
-  String get dayBloom;
 
   /// Heading over two switches in the companion’s room
   ///
@@ -5201,6 +5081,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sends your messages, and what is needed to answer them, to Claude by Anthropic.'**
   String get settingsAiUseHint;
+
+  /// No description provided for @billOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Once'**
+  String get billOnce;
+
+  /// No description provided for @billStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String billStarts(String date);
+
+  /// No description provided for @billNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next payment: {date}'**
+  String billNext(String date);
+
+  /// No description provided for @howBlooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Make four good choices in one day and its plant flowers. Each day grows one flower at most.'**
+  String get howBlooms;
+
+  /// No description provided for @treatsHowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to get treats'**
+  String get treatsHowTitle;
+
+  /// No description provided for @goodItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish something on your list'**
+  String get goodItem;
+
+  /// No description provided for @goodWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn back from a paused app'**
+  String get goodWalk;
+
+  /// No description provided for @goodFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish a focus session'**
+  String get goodFocus;
+
+  /// No description provided for @growToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s plant'**
+  String get growToday;
+
+  /// No description provided for @growLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One more good choice and it flowers.} other{{count} more good choices and it flowers.}}'**
+  String growLeft(int count);
+
+  /// No description provided for @growDone.
+  ///
+  /// In en, this message translates to:
+  /// **'It has flowered. Tomorrow brings a new seed, and a new flower.'**
+  String get growDone;
+
+  /// No description provided for @growHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Each of these is one step. A day grows one flower at most, so more days mean more flowers.'**
+  String get growHow;
+
+  /// No description provided for @flowerUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A flower you have not met yet'**
+  String get flowerUnknownTitle;
+
+  /// No description provided for @flowerUnknownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day hides one kind of flower in its seed. Bring the day to flower and you see which. Some are rarer than others.'**
+  String get flowerUnknownBody;
+
+  /// No description provided for @obPermTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What your companion needs'**
+  String get obPermTitle;
+
+  /// No description provided for @obPermBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this later in your phone’s settings.'**
+  String get obPermBody;
+
+  /// No description provided for @permNotifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders and alarms'**
+  String get permNotifyTitle;
+
+  /// No description provided for @permNotifyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Without notifications your phone cannot remind you of anything on your list. Only what you set yourself is sent.'**
+  String get permNotifyBody;
+
+  /// No description provided for @permNotifyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off. You can turn them on in your phone’s settings.'**
+  String get permNotifyOff;
+
+  /// No description provided for @permAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get permAllow;
+
+  /// No description provided for @permGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get permGranted;
+
+  /// No description provided for @cutbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A little less each week'**
+  String get cutbackTitle;
+
+  /// No description provided for @cutbackIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where you want to end up. The goal goes down one step a week, and your companion keeps watch after you get there. It is a plan for a habit, not a medical treatment.'**
+  String get cutbackIntro;
+
+  /// No description provided for @cutbackStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start today'**
+  String get cutbackStart;
+
+  /// No description provided for @cutbackNeedApps.
+  ///
+  /// In en, this message translates to:
+  /// **'First choose the apps you want to cut down.'**
+  String get cutbackNeedApps;
+
+  /// No description provided for @cutbackRule.
+  ///
+  /// In en, this message translates to:
+  /// **'A hard few days? The goal waits, or goes back one step. You never start over.'**
+  String get cutbackRule;
+
+  /// No description provided for @cutbackStop.
+  ///
+  /// In en, this message translates to:
+  /// **'End the plan'**
+  String get cutbackStop;
+
+  /// No description provided for @cutbackStopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress in this plan will be removed. The apps stay paused as they are.'**
+  String get cutbackStopBody;
+
+  /// No description provided for @missionToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s mission'**
+  String get missionToday;
+
+  /// No description provided for @missionWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {goal} on the apps you chose'**
+  String missionWithin(String goal);
+
+  /// No description provided for @missionLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} left today'**
+  String missionLeft(String left);
+
+  /// No description provided for @missionOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Past today\'s goal. That happens. Tomorrow brings a new mission.'**
+  String get missionOver;
+
+  /// No description provided for @missionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done for today'**
+  String get missionDone;
+
+  /// No description provided for @missionDaysDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mission done} other{{count} missions done}}'**
+  String missionDaysDone(int count);
+
+  /// No description provided for @missionHow.
+  ///
+  /// In en, this message translates to:
+  /// **'One mission a day. It gets a little harder over the weeks. The days need not be in a row.'**
+  String get missionHow;
+
+  /// No description provided for @giftNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next gift'**
+  String get giftNext;
+
+  /// No description provided for @giftAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Comes after 1 mission} other{Comes after {count} missions}}'**
+  String giftAfter(int count);
+
+  /// No description provided for @rewardMissionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission done'**
+  String get rewardMissionDone;
+
+  /// No description provided for @cutbackUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'Over the last 7 days you used these apps about {time} a day.'**
+  String cutbackUsual(String time);
+
+  /// No description provided for @cutbackGuess.
+  ///
+  /// In en, this message translates to:
+  /// **'About how long do you use these apps on a normal day?'**
+  String get cutbackGuess;
+
+  /// No description provided for @cutbackGuessNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A rough guess is fine. If it was too low, it is put right after three days.'**
+  String get cutbackGuessNote;
+
+  /// No description provided for @cutbackTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you want to end up'**
+  String get cutbackTarget;
+
+  /// No description provided for @cutbackPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} a day'**
+  String cutbackPerDay(String time);
+
+  /// No description provided for @cutbackWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Today\'s goal: {goal}. About 1 week to get there.} other{Today\'s goal: {goal}. About {count} weeks to get there.}}'**
+  String cutbackWeeks(int count, String goal);
+
+  /// No description provided for @cutbackFromTo.
+  ///
+  /// In en, this message translates to:
+  /// **'From {from} down to {to} a day'**
+  String cutbackFromTo(String from, String to);
+
+  /// No description provided for @cutbackWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week}'**
+  String cutbackWeek(int week);
+
+  /// No description provided for @cutbackThen.
+  ///
+  /// In en, this message translates to:
+  /// **'After that you keep it there. If it creeps up again, the goal takes a step back and comes down with you once more.'**
+  String get cutbackThen;
+
+  /// No description provided for @cutbackDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week went well, so the goal is a step lower.'**
+  String get cutbackDown;
+
+  /// No description provided for @cutbackStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week was mixed, so the goal stays where it is.'**
+  String get cutbackStay;
+
+  /// No description provided for @cutbackUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week was hard, so the goal took a step back. Nothing is lost.'**
+  String get cutbackUp;
+
+  /// No description provided for @cutbackThere.
+  ///
+  /// In en, this message translates to:
+  /// **'You are there. Now it is about keeping it.'**
+  String get cutbackThere;
+
+  /// No description provided for @cutbackKept.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Kept for 1 week. Your companion goes on watching with you.} other{Kept for {count} weeks. Your companion goes on watching with you.}}'**
+  String cutbackKept(int count);
+
+  /// No description provided for @cutbackChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the target'**
+  String get cutbackChange;
+
+  /// No description provided for @cutbackRough.
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone only tells roughly how long apps were used, so the minutes here are approximate.'**
+  String get cutbackRough;
 }
 
 class _AppLocalizationsDelegate

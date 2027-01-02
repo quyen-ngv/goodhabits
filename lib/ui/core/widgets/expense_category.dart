@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:provider/provider.dart';
 
 import '../../../domain/models/expense.dart';
@@ -20,19 +21,13 @@ String expenseCategoryName(AppLocalizations l10n, ExpenseCategory category) =>
 /// The picture and colour of [category].
 (IconData, Color) expenseCategoryLook(ExpenseCategory category) =>
     switch (category) {
-      ExpenseCategory.food => (Icons.restaurant_rounded, AppColors.amber),
-      ExpenseCategory.transport => (
-        Icons.directions_bus_rounded,
-        Color(0xFF3B82F6),
-      ),
-      ExpenseCategory.shopping => (
-        Icons.shopping_bag_rounded,
-        Color(0xFFEC4899),
-      ),
-      ExpenseCategory.bills => (Icons.receipt_long_rounded, AppColors.violet),
-      ExpenseCategory.fun => (Icons.celebration_rounded, AppColors.emerald),
-      ExpenseCategory.health => (Icons.favorite_rounded, AppColors.red),
-      ExpenseCategory.other => (Icons.payments_rounded, Color(0xFF64748B)),
+      ExpenseCategory.food => (LucideIcons.utensils, AppColors.amber),
+      ExpenseCategory.transport => (LucideIcons.bus, Color(0xFF3B82F6)),
+      ExpenseCategory.shopping => (LucideIcons.shopping_bag, Color(0xFFEC4899)),
+      ExpenseCategory.bills => (LucideIcons.receipt_text, AppColors.violet),
+      ExpenseCategory.fun => (LucideIcons.party_popper, AppColors.emerald),
+      ExpenseCategory.health => (LucideIcons.heart, AppColors.red),
+      ExpenseCategory.other => (LucideIcons.banknote, Color(0xFF64748B)),
     };
 
 /// A category's picture on a soft square of its colour.

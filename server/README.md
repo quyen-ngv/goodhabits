@@ -39,11 +39,18 @@ Tests: `.venv/Scripts/pip install -r requirements-dev.txt` then
 
 | Name | Default | Meaning |
 |------|---------|---------|
-| `COMPANION_APP_TOKEN` | none | Required. The code callers must send; see "Who can call it". |
+| `COMPANION_APP_TOKEN` | none | Required. The code an app sends to get a token; see "Who can call it". |
+| `COMPANION_SESSION_SECONDS` | `21600` | How long a token is good for. |
+| `COMPANION_DAILY_SESSIONS_PER_ADDRESS` | `300` | Tokens one address may ask for in a day. |
+| `COMPANION_ACCEPT_SHARED_CODE` | `false` | Let builds from before there were tokens in with the code alone. |
+| `COMPANION_STATE_PATH` | `state.db` | The SQLite file with the day's counts (`/data/state.db` in the container). |
+| `COMPANION_DAILY_BUDGET_USD` | `5` | What the model may cost in a day (UTC), everybody together. `0`: no limit. |
+| `COMPANION_PRICE_INPUT`, `_OUTPUT`, `_CACHE_READ`, `_CACHE_WRITE` | `0.10`, `0.50`, `0.01`, `0.125` | US dollars for a million tokens of the model. Check them against Anthropic's price list, and change them with `COMPANION_MODEL`. |
 | `COMPANION_REVENUECAT_SECRET_KEY` | none | RevenueCat's secret key (`sk_...`), to check who has paid. Empty: nobody is checked and every address gets the Pro allowance, for a developer's machine only. |
 | `COMPANION_REVENUECAT_ENTITLEMENT` | `pro` | The entitlement that means "paid". |
 | `COMPANION_PRO_DAILY_REQUESTS` | `400` | Requests a day for an install that has paid. One chat message is up to five. |
-| `COMPANION_FREE_DAILY_REQUESTS` | `60` | Requests a day for one address that has not paid (the free trial). `0` makes the assistant Pro only. |
+| `COMPANION_FREE_DAILY_REQUESTS` | `60` | Requests a day for one install that has not paid (the free trial). `0` makes the assistant Pro only. |
+| `COMPANION_FREE_DAILY_REQUESTS_PER_ADDRESS` | `300` | Requests a day for all such installs at one address. Phones on one mobile network often share one. |
 | `COMPANION_PLAN_CACHE_SECONDS` | `300` | How long an answer from RevenueCat is trusted. |
 | `COMPANION_MODEL` | `claude-haiku-5-5` | Model that answers. |
 | `COMPANION_EFFORT` | `low` | How hard the model thinks: `low` to `max`. |
@@ -59,10 +66,13 @@ Claude Opus 5.6 needs 30-day data retention on the Anthropic account.
 
 ## Who can call it
 
-Every route under `/v1` needs the header `Authorization: Bearer <code>`,
-where the code is `COMPANION_APP_TOKEN` in the server's environment. A call
-without it gets 401, and a server with no code set answers 503 to everyone.
-Only `/healthz` is open. The app gets the same code when it is built:
+`POST /v1/session` takes the header `Authorization: Bearer <code>`, where
+the code is `COMPANION_APP_TOKEN` in the server's environment, and a random
+`install` name of 32 hex digits. It answers with a `token` for that install
+and `expires_in` seconds. Every other route under `/v1` takes only such a
+token. A call without the right one gets 401, and a server with no code set
+answers 503 to everyone. `/healthz` and the legal pages are open. The app
+asks for its token by itself; it gets the code when it is built:
 
 ```bash
 flutter build apk --dart-define=ASSISTANT_BASE_URL=https://<host>/companion \
@@ -70,7 +80,9 @@ flutter build apk --dart-define=ASSISTANT_BASE_URL=https://<host>/companion \
 ```
 
 The code sits inside the app, so someone who takes the APK apart can read
-it: change it (server and a new build) if it leaks. What else keeps the
+it and ask for tokens: change it (server and a new build) if it leaks. Only
+app attestation (Play Integrity, App Attest) can tell a real app from such a
+caller; until then the limits below bound what it costs. What else keeps the
 server a friend for the day and not a free model:
 
 - **Scope**: the persona in `app/prompts.py` keeps to everyday life and turns
@@ -87,14 +99,29 @@ server a friend for the day and not a free model:
 - **Rate**: a daily allowance, in `app/access.py`. The app has no accounts,
   so it sends the id RevenueCat gave the install as `X-Companion-User`, and
   the server asks RevenueCat whether that id has paid. A paying id gets
-  `COMPANION_PRO_DAILY_REQUESTS`; everyone else shares
-  `COMPANION_FREE_DAILY_REQUESTS` by address, so made-up ids win nothing.
+  `COMPANION_PRO_DAILY_REQUESTS`; everyone else gets
+  `COMPANION_FREE_DAILY_REQUESTS` by install, and no more than
+  `COMPANION_FREE_DAILY_REQUESTS_PER_ADDRESS` for all at one address, so
+  made-up installs win little.
   Over the allowance is 429. Every counted answer carries what is left in
   `X-Credits-Left` and `X-Credits-Limit`, and `GET /v1/allowance` says it
-  without counting (the app calls these credits). Counts live in memory: run one worker, and
-  behind a proxy start uvicorn with `--proxy-headers` and
+  without counting (the app calls these credits). Counts are kept in
+  the state file, under a keyed hash instead of the id or address, and are
+  removed with the first request of the next day. Behind a proxy start uvicorn with `--proxy-headers` and
   `--forwarded-allow-ips` so the address is the caller's and not the
-  proxy's. Still put a monthly spend limit on the API key's workspace.
+  proxy's.
+- **Cost**: each answer's tokens are priced and added up. Past
+  `COMPANION_DAILY_BUDGET_USD` the server answers 503 until midnight UTC and
+  logs an error. It is counted after each answer, so a few that run at the
+  same moment can go slightly over. Still put a monthly spend limit on the
+  API key's workspace.
+
+### Updating a server that already has users
+
+Builds from before there were tokens send the code itself and get 401 from
+this version. Set `COMPANION_ACCEPT_SHARED_CODE=true` until they are gone,
+then take it out. New builds also work with an older server: where
+`/v1/session` answers 404 they send the code.
 
 A prompt cannot be made impossible to talk around; the size, rate and spend
 limits are what bound the damage when someone manages it.
@@ -106,6 +133,9 @@ limits are what bound the damage when someone manages it.
 | `app/prompts.py` | Who the companion is and how it behaves. |
 | `app/tools.py` | Every tool the model can call. |
 | `app/assistant.py` | The call to Claude. |
+| `app/access.py` | Who has paid, the day's allowances and the budget. |
+| `app/sessions.py` | The tokens. |
+| `app/ledger.py` | The state file. |
 | `app/schemas.py` | The request and response the app sees. |
 | `app/main.py` | Routes, the limits on a request, error answers. |
 

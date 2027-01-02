@@ -16,29 +16,42 @@ import '../../../../domain/models/task.dart';
 /// is taken back from.
 typedef DoneItem = ({TodayItem item, DateTime day});
 
+/// A line of a day's list, and the day it was ticked off on; null while it
+/// is open.
+typedef DayLine = ({TodayItem item, DateTime? doneOn});
+
 /// What the app knows about one day: what was finished, spent, written
 /// down and focused on.
 @immutable
 class DayJournal {
   const DayJournal({
-    this.done = const [],
+    this.lines = const [],
     this.spent = 0,
     this.notes = const [],
     this.focusMinutes = 0,
-    this.todos = const [],
     this.bills = const [],
   });
 
+  /// What was finished that day and what is still to do, as one list in the
+  /// order of the list at home. A tick never moves a line.
+  final List<DayLine> lines;
+
   /// What is still to do: for today everything left on its list, for any
   /// other day the to-dos that are for that day.
-  final List<TodayItem> todos;
+  List<TodayItem> get todos => [
+    for (final line in lines)
+      if (line.doneOn == null) line.item,
+  ];
 
   /// The bills paid on that day that are too far ahead to have a to-do.
   final List<Bill> bills;
 
   /// What was finished that day, and the to-dos for that day that were
   /// finished today.
-  final List<DoneItem> done;
+  List<DoneItem> get done => [
+    for (final line in lines)
+      if (line.doneOn case final day?) (item: line.item, day: day),
+  ];
   final double spent;
 
   /// The notes written that day.
@@ -46,8 +59,7 @@ class DayJournal {
   final int focusMinutes;
 
   bool get isEmpty =>
-      done.isEmpty &&
-      todos.isEmpty &&
+      lines.isEmpty &&
       bills.isEmpty &&
       spent == 0 &&
       notes.isEmpty &&
@@ -227,37 +239,28 @@ class CalendarViewModel extends ChangeNotifier {
       debugPrint('CalendarViewModel failed: $error\n$stackTrace');
       _hasError = true;
     }
-    notifyListeners();
+    if (!_isDisposed) notifyListeners();
+  }
+
+  bool _isDisposed = false;
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
   }
 
   Future<DayJournal> _journalOf(DateTime day, List<Bill> bills) async {
     final now = _clock();
     final daysAhead = daysBetween(now, day);
-    final done = <DoneItem>[
-      if (daysAhead <= 0)
-        for (final item in await _taskRepository.itemsFor(day))
-          if (item.isDone) (item: item, day: day),
-      // Ticked off today for another day: it stays on that day, so a
-      // wrong tap can be taken back where it was made.
-      if (daysAhead != 0)
-        for (final item in await _taskRepository.itemsFor(now))
-          if (item.isDone && item.task.isFor(day)) (item: item, day: now),
-    ];
-    final doneIds = {for (final (:item, day: _) in done) item.task.id};
-    final todos = [
-      for (final item in await _taskRepository.itemsFor(
-        daysAhead < 0 ? now : day,
-      ))
-        if (!item.isDone &&
-            !doneIds.contains(item.task.id) &&
-            (daysAhead == 0 || item.task.isFor(day)))
-          item,
-    ];
+    final lines = inDayOrder(
+      await _linesOf(day, now, daysAhead),
+      (line) => line.item.task,
+    );
     // A day still to come has nothing else to look back on.
     if (daysAhead > 0) {
       return DayJournal(
-        done: done,
-        todos: todos,
+        lines: lines,
         bills: [
           for (final bill in bills)
             if (bill.isAheadOn(day)) bill,
@@ -267,14 +270,52 @@ class CalendarViewModel extends ChangeNotifier {
     final key = dayKey(day);
     final focus = await _focusRepository.totalsFor(day);
     return DayJournal(
-      done: done,
+      lines: lines,
       spent: totalOf(await _expenseRepository.between(day, day)),
       notes: [
         for (final note in await _noteRepository.all())
           if (dayKey(note.createdAt) == key) note.body,
       ],
       focusMinutes: focus.minutes,
-      todos: todos,
     );
+  }
+
+  /// The list of [day] as it was saved. Something for that day that was
+  /// ticked off today stays on it, so a wrong tap can be taken back where
+  /// it was made.
+  Future<List<DayLine>> _linesOf(
+    DateTime day,
+    DateTime now,
+    int daysAhead,
+  ) async {
+    final onDay = await _taskRepository.itemsFor(day);
+    if (daysAhead == 0) {
+      return [
+        for (final item in onDay)
+          (item: item, doneOn: item.isDone ? day : null),
+      ];
+    }
+    final forDay = {
+      for (final item in await _taskRepository.itemsFor(now))
+        if (item.task.isFor(day)) item.task.id: item,
+    };
+    if (daysAhead < 0) {
+      return [
+        for (final item in onDay)
+          if (item.isDone)
+            (item: item, doneOn: day)
+          // Not there today: it was finished on a day in between.
+          else if (forDay[item.task.id] case final today?)
+            (item: today, doneOn: today.isDone ? now : null),
+      ];
+    }
+    return [
+      for (final item in onDay)
+        if (item.task.isFor(day) && forDay[item.task.id] == null)
+          (item: item, doneOn: null),
+      for (final item in forDay.values)
+        if (item.isDone) (item: item, doneOn: now),
+      // The two lists come apart, so what was added first leads.
+    ]..sort((a, b) => a.item.task.id.compareTo(b.item.task.id));
   }
 }

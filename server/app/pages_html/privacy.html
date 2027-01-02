@@ -28,7 +28,7 @@
 </table>
 
 <h2>What our server keeps</h2>
-<p>The chat server does not store your messages, the answers, or your photos; they are processed to answer you and then discarded. For the running day only, it holds the random identifier of the install and how much of the assistant was used (a count, not the content), so that fair-use limits and your plan can be applied; these counts are not written to a database and lapse on their own. Its logs record counts and timing, never the text of a message. Your IP address is used to deliver the answer and to limit abuse, and is not linked to your content.</p>
+<p>The chat server does not store your messages, the answers, or your photos; they are processed to answer you and then discarded. For the running day only, it keeps how much of the assistant was used (a count, not the content), so that fair-use limits and your plan can be applied. The count is stored under a scrambled code made from a random identifier of the install or from the IP address, not under the identifier or address itself, and is deleted with the first request of the next day. Its logs record counts and timing, never the text of a message. Your IP address is used to deliver the answer and to limit abuse, and is not linked to your content.</p>
 <p>Anthropic processes what is sent to it in order to produce the answer, as our processor, under its commercial terms; it does not use it to train its models.</p>
 
 <h2>What we never do</h2>

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../domain/models/alarm_mission.dart';
@@ -139,7 +140,7 @@ class _MissionPickerState extends State<MissionPicker> {
                     ),
                   _Option(
                     key: const ValueKey('mission-math'),
-                    icon: Icons.calculate_rounded,
+                    icon: LucideIcons.calculator,
                     title: l10n.missionMath,
                     body: l10n.missionMathBody(AlarmGoal.rounds),
                     isSelected: _mission.isMath,
@@ -188,7 +189,7 @@ class _MissionPickerState extends State<MissionPicker> {
                               children: [
                                 if (_scanCode != null) ...[
                                   Icon(
-                                    Icons.check_circle_rounded,
+                                    LucideIcons.circle_check,
                                     size: 18,
                                     color: AppColors.meadow,
                                   ),
@@ -225,7 +226,7 @@ class _MissionPickerState extends State<MissionPicker> {
                     onPressed: !_isReady
                         ? null
                         : () => context.push(Routes.alarmTest, extra: _choice),
-                    icon: const Icon(Icons.play_arrow_rounded),
+                    icon: const Icon(LucideIcons.play),
                     label: Text(l10n.missionTry),
                   ),
                 ),
@@ -329,7 +330,7 @@ class _Option extends StatelessWidget {
                       ),
                       if (isSelected)
                         Icon(
-                          Icons.check_circle_rounded,
+                          LucideIcons.circle_check,
                           color: scheme.onPrimaryContainer,
                         ),
                     ],

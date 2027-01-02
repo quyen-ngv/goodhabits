@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:intl/intl.dart';
 
 import '../../../data/repositories/bill_repository.dart';
@@ -6,51 +7,18 @@ import '../../../domain/models/bill.dart';
 import '../../../domain/models/expense.dart';
 import '../../../domain/models/task.dart';
 import '../../../l10n/app_localizations.dart';
-import '../fx.dart';
 import '../theme/app_theme.dart';
 import 'app_toast.dart';
 import 'expense_category.dart';
 import 'expense_sheet.dart';
 
-/// How often an expense comes back, changed by tapping: once, every week,
-/// every month, every year. It opens nothing, so the keyboard stays.
-class CycleButton extends StatelessWidget {
-  const CycleButton({super.key, required this.cycle, required this.onChanged});
-
-  final BillingCycle? cycle;
-  final ValueChanged<BillingCycle?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return TextButton.icon(
-      key: const ValueKey('expense-cycle'),
-      onPressed: () {
-        Fx.toggle();
-        onChanged(switch (cycle) {
-          null => BillingCycle.month,
-          BillingCycle.month => BillingCycle.week,
-          BillingCycle.week => BillingCycle.year,
-          BillingCycle.year => null,
-        });
-      },
-      style: cycle == null
-          ? null
-          : TextButton.styleFrom(
-              backgroundColor: scheme.primaryContainer,
-              foregroundColor: scheme.onPrimaryContainer,
-            ),
-      icon: const Icon(Icons.repeat_rounded),
-      label: Text(switch (cycle) {
-        null => l10n.billRepeat,
-        BillingCycle.week => l10n.billWeekly,
-        BillingCycle.month => l10n.billMonthly,
-        BillingCycle.year => l10n.billYearly,
-      }),
-    );
-  }
-}
+/// What [cycle] is called; null is once.
+String cycleName(AppLocalizations l10n, BillingCycle? cycle) => switch (cycle) {
+  null => l10n.billOnce,
+  BillingCycle.week => l10n.billWeekly,
+  BillingCycle.month => l10n.billMonthly,
+  BillingCycle.year => l10n.billYearly,
+};
 
 String billName(AppLocalizations l10n, Bill bill) =>
     bill.name.isEmpty ? expenseCategoryName(l10n, bill.category) : bill.name;
@@ -63,7 +31,7 @@ void showNextPayment(BuildContext context, Bill bill, DateTime today) {
       DateFormat.MMMEd(l10n.localeName).format(bill.nextAfter(today)),
     ),
     tone: ToastTone.good,
-    icon: Icons.event_repeat_rounded,
+    icon: LucideIcons.calendar_sync,
   );
 }
 
@@ -81,12 +49,12 @@ Future<BillDelete?> askBillDelete(BuildContext context) {
         mainAxisSize: MainAxisSize.min,
         children: [
           ListTile(
-            leading: const Icon(Icons.delete_outline_rounded),
+            leading: const Icon(LucideIcons.trash),
             title: Text(l10n.billDeleteOne),
             onTap: () => Navigator.of(context).pop(BillDelete.one),
           ),
           ListTile(
-            leading: Icon(Icons.event_busy_rounded, color: error),
+            leading: Icon(LucideIcons.calendar_x, color: error),
             title: Text(l10n.billStop, style: TextStyle(color: error)),
             subtitle: Text(l10n.billStopHint),
             onTap: () => Navigator.of(context).pop(BillDelete.all),
@@ -113,7 +81,7 @@ Future<void> stopBill(
   await reload();
   toast.show(
     l10n.billStopped(billName(l10n, bill)),
-    icon: Icons.event_busy_rounded,
+    icon: LucideIcons.calendar_x,
     actionLabel: l10n.undo,
     onAction: () async {
       await bills.resume(bill.id);

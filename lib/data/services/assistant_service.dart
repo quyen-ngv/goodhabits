@@ -138,11 +138,13 @@ class ServerAssistantService implements AssistantService, CreditSource {
   ServerAssistantService({
     required String Function() baseUrl,
     String accessCode = '',
+    String Function()? installId,
     Future<String?> Function()? userId,
     bool Function()? isAllowed,
     HttpClient? httpClient,
   }) : _baseUrl = baseUrl,
        _accessCode = accessCode,
+       _installId = installId,
        _userId = userId,
        _isAllowed = isAllowed,
        _httpClient = httpClient ?? HttpClient();
@@ -155,8 +157,15 @@ class ServerAssistantService implements AssistantService, CreditSource {
 
   final String Function() _baseUrl;
 
-  /// The server's `COMPANION_APP_TOKEN`; it refuses calls without it.
+  /// The server's `COMPANION_APP_TOKEN`: good for asking for a token.
   final String _accessCode;
+
+  /// A random name for this install, which its token is made out to.
+  final String Function()? _installId;
+
+  /// The token the server gave this install, and when to ask for the next.
+  /// With a server from before there were tokens it is the code itself.
+  ({String base, String token, DateTime until})? _session;
 
   /// The store's id of this install: the server asks the store whether it
   /// has a plan, and counts the day's requests under it.
@@ -352,6 +361,72 @@ class ServerAssistantService implements AssistantService, CreditSource {
     String path, [
     Map<String, Object?>? body,
   ]) async {
+    final key = await _key();
+    try {
+      return await _request(path, body, key);
+    } on AssistantException catch (error) {
+      // The server may have thrown its tokens away; a new one is asked for
+      // once.
+      if (error.statusCode != HttpStatus.unauthorized || _session == null) {
+        rethrow;
+      }
+      _session = null;
+      return _request(path, body, await _key());
+    }
+  }
+
+  /// What opens the server's doors: this install's token, or the code
+  /// itself with a server from before there were tokens.
+  Future<String> _key() async {
+    final installId = _installId;
+    if (installId == null || _accessCode.isEmpty) return _accessCode;
+    final base = _baseUrl();
+    final session = _session;
+    if (session != null &&
+        session.base == base &&
+        DateTime.now().isBefore(session.until)) {
+      return session.token;
+    }
+    _session = null;
+    try {
+      final answer = await _request('/v1/session', {
+        'install': installId(),
+      }, _accessCode);
+      if (answer case {
+        'token': final String token,
+        'expires_in': final int seconds,
+      }) {
+        _session = (
+          base: base,
+          token: token,
+          // A little early, so that it does not end on the way.
+          until: DateTime.now().add(Duration(seconds: seconds - 60)),
+        );
+        return token;
+      }
+      throw const AssistantException('Unexpected session');
+    } on AssistantException catch (error) {
+      if (error.statusCode == HttpStatus.notFound) {
+        // Not asked again before every message; now and then it is, for the
+        // server may have been replaced by a newer one.
+        _session = (
+          base: base,
+          token: _accessCode,
+          until: DateTime.now().add(const Duration(hours: 1)),
+        );
+        return _accessCode;
+      }
+      // Being refused a token is not the day's allowance being used up.
+      if (error.isLimit) throw AssistantException(error.message);
+      rethrow;
+    }
+  }
+
+  Future<Map<String, Object?>> _request(
+    String path,
+    Map<String, Object?>? body,
+    String key,
+  ) async {
     final String raw;
     final int status;
     String? userId;
@@ -366,11 +441,8 @@ class ServerAssistantService implements AssistantService, CreditSource {
       final request = await _httpClient
           .openUrl(body == null ? 'GET' : 'POST', Uri.parse('$base$path'))
           .timeout(_timeout);
-      if (_accessCode.isNotEmpty) {
-        request.headers.set(
-          HttpHeaders.authorizationHeader,
-          'Bearer $_accessCode',
-        );
+      if (key.isNotEmpty) {
+        request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $key');
       }
       if (userId != null && userId.isNotEmpty) {
         request.headers.set('X-Companion-User', userId);

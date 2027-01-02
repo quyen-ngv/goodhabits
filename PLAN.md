@@ -203,6 +203,21 @@ Việc cần làm:
 - [x] Trong phiên tập trung, nhân vật tự làm một món đồ thủ công; xong phiên thì có thành phẩm và món đó vào bộ sưu tập. Dừng giữa chừng thì món để dở, lần sau làm tiếp, không mất gì. → **Xong 01/01 (đợt 2):** 80 món, có kệ trưng bày.
 - [x] Mỗi màn hình một điểm nhấn: bớt thẻ và chữ ở trang chủ; màn hình chờ chỉ một chuyển động và một câu chính. → **Xong 01/01 (đợt 2)**
 
+## Giai đoạn 15 — Mỗi ngày một nhiệm vụ, bớt lướt dần, và khoá phần AI (02/01/2027)
+- [x] Giờ của to-do trên màn chờ khi mở mạng xã hội: Android và iOS, việc có giờ xếp trước.
+- [x] Gộp nhiệm vụ và lộ trình 21 ngày làm một: mỗi ngày đúng 1 nhiệm vụ (bỏ 19 nhiệm vụ chạy song song, 3 mục tiêu ngày, 3 mục tiêu tuần và việc nhỏ của lộ trình cũ).
+  - Chưa bật kế hoạch giảm lướt: xong 1 việc trong danh sách; sau 7 nhiệm vụ là 2 việc, sau 21 là 3 việc.
+  - Đã bật: lướt tối đa X phút hôm nay. X giảm một nấc mỗi tuần (1/8 quãng đường, ít nhất 5 phút) tới mức người dùng chọn.
+  - Cuối tuần xem lại: đạt hơn nửa số ngày thì giảm, lúc được lúc không thì giữ, không ngày nào đạt thì lùi một nấc. Tới mức rồi vẫn theo dõi tiếp, không có ngày kết thúc.
+  - Có mục tiêu ngay ngày đầu, không có ngày "chỉ đo". Android lấy mức dùng 7 ngày trước khi cài; iPhone để người dùng ước chừng, đoán thấp quá thì ngày thứ 4 tự chỉnh.
+  - Quà mở theo số nhiệm vụ đã xong (1 đến 90), không cần liên tiếp; đồ đã có giữ nguyên.
+- [ ] iOS: đo phút dùng bằng mốc của Screen Time đã viết, chưa build và chưa thử trên máy thật.
+- [ ] Trần chi phí AI cho từng người (đề xuất 1,5 USD mỗi tháng): chờ anh quyết.
+- [x] Server AI: mỗi máy một token 6 giờ; bộ đếm lưu SQLite nên khởi động lại không mất; trần chi phí mỗi ngày (mặc định 5 USD). Chi tiết ở `server/README.md`.
+- [ ] Triển khai server mới. Bật `COMPANION_ACCEPT_SHARED_CODE=true` cho tới khi không còn bản app cũ.
+- [ ] Đặt `COMPANION_REVENUECAT_SECRET_KEY` trên server để phân biệt người đã trả tiền.
+- [ ] Xác thực app thật (Play Integrity, App Attest): cần tài khoản Google, Apple, Firebase của anh.
+
 ## Các quyết định đã chốt (em quyết theo yêu cầu của anh)
 - Phạm vi: làm hết cả 12 giai đoạn, không bỏ mục nào.
 - Thứ tự: 1 → 2 → 3 cùng 12 (paywall và màn mời đăng ký làm một lượt), 7 (báo thức), 8 (widget), 10 (nhân vật), 4 → 5 → 6, 11, và 9 cuối cùng.

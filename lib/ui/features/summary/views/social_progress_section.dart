@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../../domain/models/social_progress.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -125,16 +126,16 @@ class _Headline extends StatelessWidget {
       _ when !progress.hasTimes => (null, Colors.white, l10n.widgetGuardWalks),
       null => (null, Colors.white, null),
       final c when c <= -_sameSeconds => (
-        Icons.trending_down_rounded,
+        LucideIcons.trending_down,
         const Color(0xFFB4F7D0),
         l10n.progressLess(span(-c)),
       ),
       final c when c >= _sameSeconds => (
-        Icons.trending_up_rounded,
+        LucideIcons.trending_up,
         const Color(0xFFFFDF8C),
         l10n.progressMore(span(c)),
       ),
-      _ => (Icons.trending_flat_rounded, Colors.white, l10n.progressSame),
+      _ => (LucideIcons.move_right, Colors.white, l10n.progressSame),
     };
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -365,13 +366,13 @@ class _AppRow extends StatelessWidget {
                     if (hasTimes) ...[
                       if (change <= -_sameSeconds)
                         const Icon(
-                          Icons.trending_down_rounded,
+                          LucideIcons.trending_down,
                           size: 16,
                           color: AppColors.meadow,
                         )
                       else if (change >= _sameSeconds)
                         Icon(
-                          Icons.trending_up_rounded,
+                          LucideIcons.trending_up,
                           size: 16,
                           color: scheme.tertiary,
                         ),

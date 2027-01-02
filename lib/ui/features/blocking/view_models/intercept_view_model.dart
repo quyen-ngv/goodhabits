@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../../../../data/repositories/blocker_repository.dart';
+import '../../../../data/repositories/cutback_repository.dart';
 import '../../../../data/repositories/event_repository.dart';
 import '../../../../data/repositories/garden_repository.dart';
 import '../../../../data/repositories/task_repository.dart';
@@ -11,6 +12,7 @@ import '../../../../data/services/surface_service.dart';
 import '../../../../domain/models/block_window.dart';
 import '../../../../domain/models/blocking.dart';
 import '../../../../domain/models/companion_mood.dart';
+import '../../../../domain/models/cutback.dart';
 import '../../../../domain/models/event.dart';
 import '../../../../domain/models/plant.dart';
 import '../../../../domain/models/task.dart';
@@ -25,6 +27,7 @@ class InterceptViewModel extends ChangeNotifier {
     required GardenRepository gardenRepository,
     EventRepository? eventRepository,
     SurfaceService? surfaceService,
+    CutbackRepository? cutbackRepository,
     DateTime Function() clock = DateTime.now,
     Random? random,
     this.strictness = Strictness.balanced,
@@ -41,6 +44,7 @@ class InterceptViewModel extends ChangeNotifier {
            : strictness.waitAfter(0),
        _eventRepository = eventRepository,
        _surfaceService = surfaceService,
+       _cutbackRepository = cutbackRepository,
        _blockerRepository = blockerRepository,
        _taskRepository = taskRepository,
        _gardenRepository = gardenRepository,
@@ -114,6 +118,7 @@ class InterceptViewModel extends ChangeNotifier {
   final GardenRepository _gardenRepository;
   final EventRepository? _eventRepository;
   final SurfaceService? _surfaceService;
+  final CutbackRepository? _cutbackRepository;
   final DateTime Function() _clock;
 
   Timer? _timer;
@@ -124,12 +129,19 @@ class InterceptViewModel extends ChangeNotifier {
   bool _isBusy = false;
   bool _isDisposed = false;
   int _minutes = passMinutes;
+  bool _hasChosenMinutes = false;
+  CutbackDay? _cutbackDay;
+
+  /// Today in the plan for using the paused apps less, or null without one.
+  CutbackDay? get cutbackDay => _cutbackDay;
 
   /// Minutes the app would be opened for.
   int get minutes => _minutes;
 
   void chooseMinutes(int minutes) {
-    if (_isBusy || minutes == _minutes) return;
+    if (_isBusy) return;
+    _hasChosenMinutes = true;
+    if (minutes == _minutes) return;
     _minutes = minutes;
     notifyListeners();
   }
@@ -177,7 +189,10 @@ class InterceptViewModel extends ChangeNotifier {
                 : wait) -
             strictness.waitAfter(0);
       }
-      final items = await _taskRepository.itemsFor(today);
+      final items = inDayOrder(
+        await _taskRepository.itemsFor(today),
+        (item) => item.task,
+      );
       _steps = (await _gardenRepository.load(today)).todayPlant.steps;
       _suggestions = List.unmodifiable(
         items.where((item) => !item.isDone).take(_maxSuggestions),
@@ -188,7 +203,26 @@ class InterceptViewModel extends ChangeNotifier {
       if (_appLabel.isEmpty) _appLabel = package;
     }
     // The user may already have chosen and left while this was loading.
-    if (!_isDisposed) notifyListeners();
+    if (_isDisposed) return;
+    notifyListeners();
+    await _loadCutback();
+  }
+
+  /// After the rest, because measuring the day takes a moment.
+  Future<void> _loadCutback() async {
+    try {
+      final plan = await _cutbackRepository?.load();
+      if (plan == null || _isDisposed) return;
+      _cutbackDay = plan.today;
+      // Past the day's goal the shortest opening is the one offered. The
+      // others can still be chosen.
+      if (plan.today.isPastGoal && !_hasChosenMinutes && !_isBusy) {
+        _minutes = passChoices.first;
+      }
+      notifyListeners();
+    } on Exception catch (error, stackTrace) {
+      debugPrint('The cutback plan failed to load: $error\n$stackTrace');
+    }
   }
 
   /// The user picked something from the list instead.

@@ -15,6 +15,7 @@ import 'package:companion/ui/features/calendar/views/calendar_screen.dart';
 import 'package:companion/ui/features/notes/view_models/spending_view_model.dart';
 import 'package:companion/ui/features/notes/views/spending_tab.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -156,7 +157,7 @@ void main() {
       });
       await pump(tester, screen());
       expect(find.text('Call mum'), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.radio_button_unchecked_rounded));
+      await tester.tap(find.byIcon(LucideIcons.circle));
       await settle(tester);
       expect(calendar.journal.todos, isEmpty);
       expect(calendar.journal.done.single.item.task.title, 'Call mum');
@@ -165,8 +166,46 @@ void main() {
       await settle(tester);
       expect(calendar.journal.done, isEmpty);
       expect(calendar.journal.todos.single.task.title, 'Call mum');
-      expect(find.byIcon(Icons.radio_button_unchecked_rounded), findsOneWidget);
+      expect(find.byIcon(LucideIcons.circle), findsOneWidget);
     });
+
+    test('a tick moves nothing in the list', () async {
+      for (final title in ['first', 'second', 'third']) {
+        await tasks.add(title: title, kind: TaskKind.todo);
+      }
+      await tasks.add(
+        title: 'at eight',
+        kind: TaskKind.todo,
+        reminderMinutes: 480,
+      );
+      await calendar.load();
+      List<String> titles() => [
+        for (final line in calendar.journal.lines) line.item.task.title,
+      ];
+      const order = ['at eight', 'first', 'second', 'third'];
+      expect(titles(), order);
+      final first = calendar.journal.todos[1];
+      await calendar.finish(first);
+      expect(titles(), order);
+      expect(calendar.journal.done.single.item.task.title, 'first');
+      await calendar.unfinish(calendar.journal.done.single);
+      expect(titles(), order);
+    });
+
+    for (final day in [DateTime(2026, 3, 5), DateTime(2026, 3, 20)]) {
+      test('nor on another day, ${day.day}', () async {
+        for (final title in ['first', 'second', 'third']) {
+          await tasks.add(title: title, kind: TaskKind.todo, dueDate: day);
+        }
+        await calendar.select(day);
+        await calendar.finish(calendar.journal.todos.first);
+        expect(
+          [for (final line in calendar.journal.lines) line.item.task.title],
+          ['first', 'second', 'third'],
+        );
+        expect(calendar.journal.lines.first.doneOn, isNotNull);
+      });
+    }
 
     testWidgets('a bill can be stopped from a later day, and brought '
         'back', (tester) async {
@@ -212,9 +251,7 @@ void main() {
 
   group('expense sheet', () {
     for (final (width, scale) in [(320.0, 1.6), (400.0, 1.0)]) {
-      testWidgets('tapping goes through the periods, $width wide', (
-        tester,
-      ) async {
+      testWidgets('repeats from a day picked, $width wide', (tester) async {
         ExpenseSheetResult? result;
         await pump(
           tester,
@@ -233,25 +270,40 @@ void main() {
         await tester.tap(find.text('open'));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), 'wifi 20');
-        for (final label in ['Repeat', 'Monthly', 'Weekly', 'Yearly']) {
-          await tester.pump();
+        await tester.pump();
+        // Every choice is on show, and once is picked.
+        for (final label in ['Once', 'Weekly', 'Monthly', 'Yearly']) {
           expect(find.text(label), findsOneWidget);
-          await tester.ensureVisible(find.byKey(cycleButton));
-          await tester.tap(find.byKey(cycleButton));
         }
+        expect(find.textContaining('Next payment'), findsNothing);
+        await tester.ensureVisible(find.text('Monthly'));
+        await tester.tap(find.text('Monthly'));
         await tester.pump();
-        await tester.tap(find.byKey(cycleButton));
-        await tester.pump();
+        expect(find.textContaining('Starts'), findsOneWidget);
+        expect(find.textContaining('Next payment: Fri, Apr 10'), findsOne);
+
+        // It can start on a day still to come, which is then paid first.
+        await tester.ensureVisible(find.byKey(const ValueKey('expense-day')));
+        await tester.tap(find.byKey(const ValueKey('expense-day')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('25'));
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Next payment: Wed, Mar 25'), findsOne);
+        expect(tester.takeException(), isNull);
         await tester.ensureVisible(find.byType(FilledButton));
         await tester.tap(find.byType(FilledButton));
         await tester.pumpAndSettle();
-        expect((result! as SaveExpense).cycle, BillingCycle.month);
+        final saved = result! as SaveExpense;
+        expect(saved.cycle, BillingCycle.month);
+        expect(saved.day, DateTime(2026, 3, 25));
       });
     }
   });
 
-  testWidgets('the line in the wallet can repeat, and starts over after '
-      'it', (tester) async {
+  testWidgets('the line in the wallet goes on in the sheet to repeat', (
+    tester,
+  ) async {
     final spending = SpendingViewModel(
       expenseRepository: expenses,
       billRepository: bills,
@@ -264,14 +316,18 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(cycleButton));
     await tester.pump();
-    await tester.tap(find.byTooltip('Note spending'));
+    await tester.pumpAndSettle();
+    // What was typed comes along, and every month is picked.
+    expect(find.text('wifi 20'), findsNWidgets(2));
+    await tester.ensureVisible(find.byType(FilledButton));
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
     expect(bills.saved.single.name, 'wifi');
     expect(bills.saved.single.cycle, BillingCycle.month);
     expect(find.textContaining('Apr 10'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'tea 2');
-    await tester.pump();
-    expect(find.text('Repeat'), findsOneWidget);
+    expect(find.text('wifi 20'), findsNothing);
     AppToast.dismiss();
   });
 

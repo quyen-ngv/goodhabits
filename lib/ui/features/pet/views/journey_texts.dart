@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../../domain/models/journey.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -71,22 +72,22 @@ String findName(AppLocalizations l10n, int find) => [
 
 /// A picture for each find: the near ones first, then the far ones.
 const findIcons = <IconData>[
-  Icons.circle_rounded,
-  Icons.flutter_dash_rounded,
-  Icons.eco_rounded,
-  Icons.spa_rounded,
-  Icons.waves_rounded,
-  Icons.park_rounded,
-  Icons.radio_button_checked_rounded,
-  Icons.local_florist_rounded,
-  Icons.light_rounded,
-  Icons.map_rounded,
-  Icons.star_rounded,
-  Icons.cloud_rounded,
-  Icons.notifications_rounded,
-  Icons.energy_savings_leaf_rounded,
-  Icons.explore_rounded,
-  Icons.blur_circular_rounded,
+  LucideIcons.circle,
+  LucideIcons.bird,
+  LucideIcons.leaf,
+  LucideIcons.sprout,
+  LucideIcons.waves_horizontal,
+  LucideIcons.tree_deciduous,
+  LucideIcons.circle_dot,
+  LucideIcons.flower_2,
+  LucideIcons.lamp,
+  LucideIcons.map,
+  LucideIcons.star,
+  LucideIcons.cloud,
+  LucideIcons.bell,
+  LucideIcons.feather,
+  LucideIcons.compass,
+  LucideIcons.circle_dot_dashed,
 ];
 
 String stageName(AppLocalizations l10n, GrowthStage stage) => switch (stage) {

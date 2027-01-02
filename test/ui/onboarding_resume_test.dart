@@ -26,6 +26,7 @@ void main() {
   late SettingsViewModel settings;
   late List<String> habits;
   var finished = 0;
+  var allowsNotifications = true;
   late BlockedAppsViewModel apps;
   late FakeBlockerService blocker;
 
@@ -88,6 +89,7 @@ void main() {
           onAddHabit: (title, icon) async => habits.add(icon),
           onFinished: () => finished++,
           onSkipApps: () async => blocker.blocked = {},
+          onAskNotifications: () async => allowsNotifications,
         ),
       ),
     );
@@ -293,11 +295,11 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await turn(tester);
     expect(find.text(l10n.obHabitWater), findsOneWidget);
-    await tester.tap(find.text(l10n.notNow));
-    await turn(tester);
-
-    await tester.tap(find.text(l10n.notNow));
-    await turn(tester);
+    // Past the plan, the apps and the permissions.
+    for (var page = 0; page < 3; page++) {
+      await tester.tap(find.text(l10n.notNow));
+      await turn(tester);
+    }
     expect(find.text(l10n.obTimeAsk), findsOneWidget);
     expect(
       tester
@@ -356,7 +358,6 @@ void main() {
       ],
     );
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
-    expect(find.text(l10n.permissionTitle), findsOneWidget);
 
     // Reading the list again goes through the real database.
     await tester.runAsync(() async {
@@ -367,14 +368,39 @@ void main() {
 
     expect(blocker.blocked, isEmpty);
     expect(apps.chosen, isEmpty);
+    expect(find.text(l10n.obPermTitle), findsOneWidget);
+  });
+
+  testWidgets('each permission is asked on its own page, and ticked off', (
+    tester,
+  ) async {
+    await pumpOnboarding(
+      tester,
+      draft: {'step': 'permission', 'kind': 'cat', 'hatched': true},
+    );
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    expect(find.text(l10n.permissionTitle), findsOneWidget);
+    expect(find.text(l10n.permNotifyTitle), findsOneWidget);
+
+    // Refused first: the page says so and can be asked again.
+    allowsNotifications = false;
+    await tester.ensureVisible(find.text(l10n.permAllow));
+    await tester.tap(find.text(l10n.permAllow));
+    await tester.pump();
+    expect(find.text(l10n.permNotifyOff), findsOneWidget);
+    allowsNotifications = true;
+    await tester.ensureVisible(find.text(l10n.permAllow));
+    await tester.tap(find.text(l10n.permAllow));
+    await tester.pump();
+    expect(find.text(l10n.permAllow), findsNothing);
+    expect(find.text(l10n.permGranted), findsOneWidget);
+
+    await tester.tap(find.text(l10n.next));
+    await turn(tester);
     expect(find.text(l10n.obTimeAsk), findsOneWidget);
   });
 
-  for (final (old, now) in [
-    ('tour', 'focus'),
-    ('name', 'hatch'),
-    ('permission', 'apps'),
-  ]) {
+  for (final (old, now) in [('tour', 'focus'), ('name', 'hatch')]) {
     testWidgets('a draft left at the old page "$old" opens at "$now"', (
       tester,
     ) async {
@@ -386,8 +412,7 @@ void main() {
 
       final title = switch (now) {
         'focus' => l10n.obFocusAsk,
-        'hatch' => l10n.obNameWhat,
-        _ => l10n.appsTitle,
+        _ => l10n.obNameWhat,
       };
       expect(find.text(title), findsOneWidget);
     });
@@ -405,6 +430,7 @@ void main() {
       'plan',
       'alarm',
       'apps',
+      'permission',
       'time',
       'ready',
     ]) {

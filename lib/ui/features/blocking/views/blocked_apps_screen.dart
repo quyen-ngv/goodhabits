@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../routing/routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/wide_layout.dart';
+import '../../cutback/views/mission_tile.dart';
 import '../view_models/blocked_apps_view_model.dart';
 import '../../../../domain/models/blocking.dart';
 import '../../../../domain/models/social_progress.dart';
@@ -41,6 +45,10 @@ class BlockedAppsScreen extends StatelessWidget {
             // Before the list of every app, which can be very long.
             if (viewModel.isSupported && !viewModel.isLoading) ...[
               if (viewModel.hasChosen) ...[
+                MissionTile(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  onOpen: () => context.push(Routes.cutback),
+                ),
                 BreakSection(viewModel: viewModel),
                 if (viewModel.isMuting case final isMuting?) ...[
                   const SizedBox(height: AppSpacing.sm),
@@ -50,7 +58,7 @@ class BlockedAppsScreen extends StatelessWidget {
                     clipBehavior: Clip.antiAlias,
                     child: SwitchListTile(
                       key: const ValueKey('mute-notifications'),
-                      secondary: const Icon(Icons.notifications_off_rounded),
+                      secondary: const Icon(LucideIcons.bell_off),
                       title: Text(l10n.muteTitle),
                       subtitle: Text(l10n.muteBody),
                       value: isMuting,
@@ -145,8 +153,8 @@ class _History extends StatelessWidget {
                       children: [
                         Icon(
                           change.isBlocked
-                              ? Icons.add_circle_outline_rounded
-                              : Icons.remove_circle_outline_rounded,
+                              ? LucideIcons.circle_plus
+                              : LucideIcons.circle_minus,
                           size: 18,
                           color: change.isBlocked
                               ? AppColors.meadow

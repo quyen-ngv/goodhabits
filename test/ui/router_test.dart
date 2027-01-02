@@ -102,6 +102,7 @@ void main() {
       Routes.papers,
       Routes.summary,
       Routes.week,
+      Routes.cutback,
       Routes.pet,
       Routes.focus,
       Routes.calendar,

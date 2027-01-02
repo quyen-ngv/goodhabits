@@ -3,6 +3,7 @@ import 'dart:ui' show PathMetric;
 import 'package:flutter/semantics.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import '../../../core/fx.dart';
 
 import '../../../core/widgets/steady_dismissible.dart';
@@ -80,7 +81,7 @@ class _TodayItemTileState extends State<TodayItemTile> {
           borderRadius: BorderRadius.circular(AppRadius.card),
         ),
         child: Icon(
-          Icons.edit_rounded,
+          LucideIcons.pencil,
           color: Colors.white,
           semanticLabel: l10n.editItem,
         ),
@@ -93,7 +94,7 @@ class _TodayItemTileState extends State<TodayItemTile> {
           borderRadius: BorderRadius.circular(AppRadius.card),
         ),
         child: Icon(
-          Icons.delete_outline_rounded,
+          LucideIcons.trash,
           color: scheme.onError,
           semanticLabel: l10n.delete,
         ),
@@ -182,8 +183,8 @@ class _TodayItemTileState extends State<TodayItemTile> {
                                     children: [
                                       Icon(
                                         item.task.isAlarm
-                                            ? Icons.alarm_rounded
-                                            : Icons.schedule_rounded,
+                                            ? LucideIcons.alarm_clock
+                                            : LucideIcons.clock,
                                         size: 14,
                                         color: scheme.onSurfaceVariant,
                                         semanticLabel: item.task.isAlarm

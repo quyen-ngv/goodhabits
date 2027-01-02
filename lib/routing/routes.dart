@@ -14,6 +14,9 @@ abstract final class Routes {
 
   /// The last finished week, told by the companion.
   static const week = '/week';
+
+  /// Today's one mission, and the plan for using the paused apps less.
+  static const cutback = '/cutback';
   static const pet = '/pet';
 
   /// The same room, opened where the garden is.

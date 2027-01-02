@@ -34,8 +34,11 @@ void main() {
         blockerService: FakeBlockerService(),
         databaseService: databaseService,
       );
-      // One walk away finishes the first mission: a scarf.
-      await blocker.resist('app');
+      // One thing done is the first mission: it gives a scarf.
+      await (await databaseService.database).insert('completions', {
+        'task_id': 1,
+        'day': dayKey(DateTime.now()),
+      });
       viewModel = PetViewModel(
         gardenRepository: SqliteGardenRepository(
           databaseService: databaseService,

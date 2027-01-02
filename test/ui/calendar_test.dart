@@ -99,6 +99,20 @@ void main() {
   tearDown(() => calendar.dispose());
 
   group('view model', () {
+    test('leaving while the month still loads does no harm', () async {
+      final left = CalendarViewModel(
+        eventRepository: events,
+        taskRepository: tasks,
+        expenseRepository: expenses,
+        noteRepository: notes,
+        focusRepository: focus,
+        clock: () => now,
+      );
+      final loading = left.load();
+      left.dispose();
+      await expectLater(loading, completes);
+    });
+
     test('turning the month picks its first day, or today', () async {
       await calendar.load();
       expect(calendar.month, DateTime(2026, 3));

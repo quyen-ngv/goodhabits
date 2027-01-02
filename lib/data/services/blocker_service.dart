@@ -36,6 +36,11 @@ abstract interface class BlockerService {
   /// package. Null where the system does not tell.
   Future<Map<String, int>?> usage(DateTime from, DateTime to);
 
+  /// Roughly how many minutes the chosen apps were used, by day key, where
+  /// the system says no more than "it has been this long by now". A day it
+  /// said nothing about is left out.
+  Future<Map<String, int>> measuredMinutes();
+
   /// Leaves to the phone's home screen.
   Future<void> goHome();
 
@@ -92,6 +97,9 @@ List<Map<String, int>> windowsToPlatform(List<BlockWindow> windows) => [
 
 /// For platforms where the app draws its own pause screen.
 mixin NoSystemShield implements BlockerService {
+  @override
+  Future<Map<String, int>> measuredMinutes() async => const {};
+
   @override
   bool get usesSystemShield => false;
 

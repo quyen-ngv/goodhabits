@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../core/fx.dart';
 
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../domain/models/alarm_mission.dart';
@@ -23,7 +24,6 @@ import '../../../core/widgets/egg.dart';
 import '../../../core/widgets/task_icon.dart';
 import '../../blocking/view_models/blocked_apps_view_model.dart';
 import '../../blocking/views/apps_picker.dart';
-import '../../blocking/views/permission_card.dart';
 import '../../pet/views/pet_texts.dart';
 import '../../plan/view_models/plan_view_model.dart';
 import '../../plan/views/plan_tiles.dart';
@@ -31,9 +31,22 @@ import '../../plan/views/plan_widgets.dart';
 import '../../plan/views/trial_offer_page.dart';
 import '../../settings/view_models/settings_view_model.dart';
 import '../onboarding_answers.dart';
+import 'permission_steps.dart';
 import '../../../core/widgets/entrance.dart';
 
-enum _Step { welcome, focus, egg, hatch, plan, alarm, apps, time, trial, ready }
+enum _Step {
+  welcome,
+  focus,
+  egg,
+  hatch,
+  plan,
+  alarm,
+  apps,
+  permission,
+  time,
+  trial,
+  ready,
+}
 
 /// The steps nobody has to answer: they have a quiet way past them.
 const _optional = {
@@ -41,12 +54,13 @@ const _optional = {
   _Step.plan,
   _Step.alarm,
   _Step.apps,
+  _Step.permission,
   _Step.time,
 };
 
 /// First run, one small thing per screen: say what matters, meet the
 /// companion that fits, hatch and name it, get a tiny plan, pick the apps to
-/// use less.
+/// use less, and allow what the companion needs to help.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({
     super.key,
@@ -58,6 +72,7 @@ class OnboardingScreen extends StatefulWidget {
     required this.onAddHabit,
     required this.onFinished,
     this.onSkipApps,
+    this.onAskNotifications,
     this.initialStep = 0,
   });
 
@@ -80,6 +95,9 @@ class OnboardingScreen extends StatefulWidget {
   /// Empties the list of apps without writing it down as apps taken off,
   /// which would count against the user when they are chosen later.
   final Future<void> Function()? onSkipApps;
+
+  /// Asks the system for notifications, and says whether they are allowed.
+  final Future<bool> Function()? onAskNotifications;
 
   /// Where to open, for previews.
   final int initialStep;
@@ -174,7 +192,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           // tour came right before the question of what matters.
           'tour' => _Step.focus,
           'name' => _Step.hatch,
-          'permission' => _Step.apps,
           _ => _Step.values.asNameMap()[stepName],
         };
         final at = step == null ? -1 : _steps.indexOf(step);
@@ -233,10 +250,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     // off; the others are asked when they first switch one on.
     if (_areas.contains(OnboardingArea.sleep)) _Step.alarm,
     _Step.apps,
+    if (_asksNotifications || _asksBlocker) _Step.permission,
     _Step.time,
     _Step.trial,
     _Step.ready,
   ];
+
+  bool get _asksNotifications => widget.onAskNotifications != null;
+
+  /// Without blocking support there is no permission to ask for, and the
+  /// system's picker asks for it itself.
+  bool get _asksBlocker =>
+      widget.apps.isSupported && !widget.apps.usesSystemShield;
 
   _Step get _step => _steps[_index.clamp(0, _steps.length - 1)];
 
@@ -614,7 +639,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               title: Text(mission.label(l10n)),
               subtitle: Text(mission.body(l10n)),
               trailing: _alarmMission == mission
-                  ? const Icon(Icons.check_circle_rounded)
+                  ? const Icon(LucideIcons.circle_check)
                   : null,
               onTap: () => setState(() => _mission = mission),
             ),
@@ -625,7 +650,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               Routes.alarmTest,
               extra: AlarmTrial(mission: _alarmMission),
             ),
-            icon: const Icon(Icons.play_arrow_rounded),
+            icon: const Icon(LucideIcons.play),
             label: Text(l10n.missionTry),
           ),
         ),
@@ -634,20 +659,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _Step.apps => _Page(
       title: l10n.appsTitle,
       body: l10n.appsBody,
+      children: [AppsPicker(viewModel: widget.apps)],
+    ),
+    _Step.permission => _Page(
+      look: PetLook(kind: _kind),
+      title: l10n.obPermTitle,
+      body: l10n.obPermBody,
       children: [
-        AppsPicker(viewModel: widget.apps),
-        // Without blocking support there is no permission to ask for, and
-        // the system's picker asks for it itself.
-        if (widget.apps.isSupported && !widget.apps.usesSystemShield) ...[
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            l10n.permissionTitle,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          PermissionCard(viewModel: widget.apps),
-        ],
+        PermissionSteps(
+          apps: _asksBlocker ? widget.apps : null,
+          onAskNotifications: widget.onAskNotifications,
+        ),
       ],
     ),
     _Step.time => _Page(
@@ -803,7 +825,7 @@ class _TopBar extends StatelessWidget {
             child: IconButton(
               onPressed: onBack,
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              icon: const Icon(Icons.arrow_back_rounded),
+              icon: const Icon(LucideIcons.arrow_left),
             ),
           ),
           Expanded(
@@ -939,7 +961,7 @@ class _PickRow extends StatelessWidget {
     final check = AnimatedSwitcher(
       duration: AppMotion.brisk,
       child: Icon(
-        isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
+        isSelected ? LucideIcons.circle_check : LucideIcons.circle,
         key: ValueKey(isSelected),
         color: isSelected ? AppColors.meadow : scheme.outlineVariant,
       ),

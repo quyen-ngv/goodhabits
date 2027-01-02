@@ -8,6 +8,7 @@ import 'package:companion/ui/features/home/views/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:companion/data/repositories/settings_repository.dart';
 import 'package:companion/ui/features/settings/view_models/settings_view_model.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -101,12 +102,19 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('the alarm button sets one at the next hour, name or not', (
+  testWidgets('the alarm shortcut sets one at the next hour, name or not', (
     tester,
   ) async {
     await pumpHome(tester);
 
-    await tester.tap(find.byKey(const ValueKey('home-add-alarm')));
+    // There is one plus on the list; alarms are behind the one of the box
+    // at the bottom.
+    expect(find.byIcon(LucideIcons.alarm_clock_plus), findsNothing);
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Shortcuts'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(LucideIcons.alarm_clock_plus));
     await tester.pumpAndSettle();
     final chip = tester.widget<FilterChip>(
       find.byKey(const ValueKey('item-alarm')),
@@ -119,6 +127,9 @@ void main() {
     expect(task.title, 'Alarm');
     expect(task.isAlarm, isTrue);
     expect(task.reminderMinutes! % 60, 0);
+    // Back from the chat, the list shows that it rings.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Alarm'), findsWidgets);
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
@@ -217,7 +228,7 @@ void main() {
     expect(find.text('0/2'), findsOneWidget);
     expect(find.text('Habit'), findsOneWidget);
     expect(find.text('To-do'), findsOneWidget);
-    expect(find.byIcon(Icons.menu_book_rounded), findsOneWidget);
+    expect(find.byIcon(LucideIcons.book_open), findsOneWidget);
   });
 
   testWidgets('swiping left deletes, and Undo brings the item back', (

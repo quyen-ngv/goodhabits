@@ -110,6 +110,27 @@ class Task {
   );
 }
 
+/// The order of a day's list: what has a time first, earliest on top, then
+/// the rest in the order given. Ticking something off changes nothing here,
+/// so it stays where it is.
+List<T> inDayOrder<T>(List<T> items, Task Function(T item) taskOf) {
+  final timed = [
+    for (final (index, item) in items.indexed)
+      if (taskOf(item).reminderMinutes case final minutes?)
+        (minutes: minutes, index: index, item: item),
+  ];
+  // Dart's sort is not stable, so equal times fall back to the old place.
+  timed.sort((a, b) {
+    final byTime = a.minutes.compareTo(b.minutes);
+    return byTime != 0 ? byTime : a.index.compareTo(b.index);
+  });
+  return [
+    for (final entry in timed) entry.item,
+    for (final item in items)
+      if (taskOf(item).reminderMinutes == null) item,
+  ];
+}
+
 /// A task as it appears in one day's list.
 @immutable
 class TodayItem {

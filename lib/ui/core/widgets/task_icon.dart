@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../domain/models/task.dart';
 import '../theme/app_theme.dart';
@@ -17,34 +18,34 @@ const _indigo = Color(0xFF6366F1);
 /// The pictures a task can carry, by the name stored with the task. The
 /// order is the order of the picker.
 const taskIcons = <String, (IconData, Color)>{
-  'water': (Icons.water_drop_rounded, _sky),
-  'book': (Icons.menu_book_rounded, _violet),
-  'walk': (Icons.directions_walk_rounded, _green),
-  'run': (Icons.directions_run_rounded, _orange),
-  'calm': (Icons.self_improvement_rounded, _teal),
-  'sleep': (Icons.bedtime_rounded, _indigo),
-  'phone': (Icons.phonelink_erase_rounded, _rose),
-  'food': (Icons.restaurant_rounded, _amber),
-  'paw': (Icons.pets_rounded, _orange),
-  'rabbit': (Icons.cruelty_free_rounded, _pink),
-  'bird': (Icons.flutter_dash_rounded, _sky),
-  'bee': (Icons.emoji_nature_rounded, _amber),
-  'leaf': (Icons.eco_rounded, _green),
-  'sun': (Icons.wb_sunny_rounded, _amber),
-  'heart': (Icons.favorite_rounded, _rose),
-  'star': (Icons.star_rounded, _amber),
-  'study': (Icons.school_rounded, _indigo),
-  'write': (Icons.edit_note_rounded, _violet),
-  'work': (Icons.work_rounded, _teal),
-  'code': (Icons.code_rounded, _sky),
-  'music': (Icons.music_note_rounded, _pink),
-  'art': (Icons.brush_rounded, _violet),
-  'bike': (Icons.pedal_bike_rounded, _green),
-  'gym': (Icons.fitness_center_rounded, _orange),
-  'clean': (Icons.cleaning_services_rounded, _teal),
-  'shop': (Icons.shopping_bag_rounded, _pink),
-  'call': (Icons.call_rounded, _green),
-  'pill': (Icons.medication_rounded, _rose),
+  'water': (LucideIcons.droplet, _sky),
+  'book': (LucideIcons.book_open, _violet),
+  'walk': (LucideIcons.footprints, _green),
+  'run': (LucideIcons.activity, _orange),
+  'calm': (LucideIcons.flower, _teal),
+  'sleep': (LucideIcons.moon, _indigo),
+  'phone': (LucideIcons.smartphone, _rose),
+  'food': (LucideIcons.utensils, _amber),
+  'paw': (LucideIcons.paw_print, _orange),
+  'rabbit': (LucideIcons.rabbit, _pink),
+  'bird': (LucideIcons.bird, _sky),
+  'bee': (LucideIcons.bug, _amber),
+  'leaf': (LucideIcons.leaf, _green),
+  'sun': (LucideIcons.sun, _amber),
+  'heart': (LucideIcons.heart, _rose),
+  'star': (LucideIcons.star, _amber),
+  'study': (LucideIcons.graduation_cap, _indigo),
+  'write': (LucideIcons.notebook_pen, _violet),
+  'work': (LucideIcons.briefcase, _teal),
+  'code': (LucideIcons.code, _sky),
+  'music': (LucideIcons.eighth_notes, _pink),
+  'art': (LucideIcons.brush, _violet),
+  'bike': (LucideIcons.person_cycling, _green),
+  'gym': (LucideIcons.dumbbell, _orange),
+  'clean': (LucideIcons.brush_cleaning, _teal),
+  'shop': (LucideIcons.shopping_bag, _pink),
+  'call': (LucideIcons.phone, _green),
+  'pill': (LucideIcons.pill, _rose),
 };
 
 /// The picture for [icon], or the default of [kind] when it has none.
@@ -52,9 +53,9 @@ const taskIcons = <String, (IconData, Color)>{
     taskIcons[icon] ??
     switch (kind) {
       // The to-do of a bill; not one to pick.
-      _ when icon == 'money' => (Icons.payments_rounded, _amber),
-      TaskKind.habit => (Icons.autorenew_rounded, _green),
-      TaskKind.todo => (Icons.task_alt_rounded, _sky),
+      _ when icon == 'money' => (LucideIcons.banknote, _amber),
+      TaskKind.habit => (LucideIcons.refresh_cw, _green),
+      TaskKind.todo => (LucideIcons.circle_check_big, _sky),
     };
 
 /// A task's picture on a soft tile of its own colour.

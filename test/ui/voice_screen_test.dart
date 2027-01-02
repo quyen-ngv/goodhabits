@@ -9,6 +9,7 @@ import 'package:companion/ui/core/widgets/companion_character.dart';
 import 'package:companion/ui/features/chat/view_models/chat_view_model.dart';
 import 'package:companion/ui/features/chat/views/voice_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -221,7 +222,7 @@ void main() {
     speech.say('hi');
     await settle(tester);
 
-    await tester.tap(find.byIcon(Icons.volume_up_rounded));
+    await tester.tap(find.byIcon(LucideIcons.volume_2));
     await settle(tester);
     expect(voice.isSpeaking, isFalse);
     expect(speech.starts, 2);
@@ -300,7 +301,7 @@ void main() {
     // The microphone opens again only when asked to.
     expect(speech.starts, 1);
 
-    await tester.tap(find.byIcon(Icons.mic_rounded));
+    await tester.tap(find.byIcon(LucideIcons.mic));
     await settle(tester);
     speech.say('hi');
     await settle(tester);

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -124,7 +125,7 @@ class _WeekCardSheetState extends State<_WeekCardSheet> {
               onPressed: picture == null || _isSharing
                   ? null
                   : () => _share(picture),
-              icon: const Icon(Icons.ios_share),
+              icon: const Icon(LucideIcons.share),
               label: Text(l10n.weekCardShare),
             ),
           ),

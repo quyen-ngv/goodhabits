@@ -113,12 +113,18 @@ void main() {
       final shield = _SystemShield();
       final tasks = InMemoryTaskRepository();
       await tasks.add(title: 'Water', kind: TaskKind.habit);
+      await tasks.add(
+        title: 'Run',
+        kind: TaskKind.habit,
+        reminderMinutes: 1050,
+      );
       final now = DateTime(2027, 1, 15, 10);
       await ShieldContentPublisher(
         blockerService: shield,
         taskRepository: tasks,
         theme: () => 'dark',
         texts: () => {'limitReached': 'Used {count}'},
+        time: (minutes) => '${minutes ~/ 60}:${minutes % 60}',
         rules: (today) async {
           expect(today, now);
           return ShieldRules.of(strictness: Strictness.strict, openedToday: 5);
@@ -127,7 +133,8 @@ void main() {
       ).publish();
 
       final map = shield.content!.toMap();
-      expect(map['items'], ['Water']);
+      // What has a time comes first and says it.
+      expect(map['items'], ['17:30 · Run', 'Water']);
       expect(map['theme'], 'dark');
       expect(map['opensLimit'], 5);
       expect(map['openedToday'], 5);

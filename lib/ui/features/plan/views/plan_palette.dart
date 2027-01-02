@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// The colours of the plans and the page that offers them: one for each
 /// thing the app does, and one warm accent. Kept in one place so they can
@@ -53,10 +54,10 @@ abstract final class PlanPalette {
 
 /// One of the four things the app does.
 enum PlanFeature {
-  block(PlanPalette.block, Icons.hourglass_bottom_rounded),
-  day(PlanPalette.day, Icons.check_circle_rounded),
-  money(PlanPalette.money, Icons.event_available_rounded),
-  chat(PlanPalette.chat, Icons.chat_bubble_rounded);
+  block(PlanPalette.block, LucideIcons.hourglass),
+  day(PlanPalette.day, LucideIcons.circle_check),
+  money(PlanPalette.money, LucideIcons.calendar_check),
+  chat(PlanPalette.chat, LucideIcons.message_circle);
 
   const PlanFeature(this.color, this.icon);
 

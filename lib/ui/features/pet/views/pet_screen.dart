@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:provider/provider.dart';
 import '../../../core/fx.dart';
-import '../../../core/widgets/app_toast.dart';
 
 import '../../../../data/repositories/journey_repository.dart';
 import '../../../../domain/models/journey.dart';
@@ -23,6 +23,8 @@ import '../../../core/widgets/home_art.dart';
 import '../../plan/view_models/plan_view_model.dart';
 import '../view_models/pet_view_model.dart';
 import 'garden_section.dart';
+import '../../cutback/views/mission_tile.dart';
+import 'how_to_sheet.dart';
 import 'journey_card.dart';
 import 'reward_celebration.dart';
 import 'pet_texts.dart';
@@ -32,15 +34,14 @@ import 'pet_texts.dart';
 enum _RoomTab { today, garden, closet }
 
 /// The companion's room: stroke it, feed it, and under it three short
-/// pages: today, the garden, and the wardrobe with the missions that fill
-/// it. Nothing here runs on a clock: it is a place the user comes to when
+/// pages: today, the garden, and the wardrobe the missions fill. Nothing here runs on a clock: it is a place the user comes to when
 /// they feel like it.
 class PetScreen extends StatefulWidget {
   const PetScreen({
     super.key,
     required this.viewModel,
     required this.companionName,
-    required this.onChooseApps,
+    required this.onOpenMission,
     this.journeys,
     this.opensAtGarden = false,
   });
@@ -54,18 +55,14 @@ class PetScreen extends StatefulWidget {
   final PetViewModel viewModel;
   final String companionName;
 
-  /// Opens the screen where the apps to pause are chosen.
-  final VoidCallback onChooseApps;
+  /// Opens the screen of today's mission.
+  final VoidCallback onOpenMission;
 
   @override
   State<PetScreen> createState() => _PetScreenState();
 }
 
 class _PetScreenState extends State<PetScreen> {
-  /// Missions that were new when the screen opened keep their badge until
-  /// it closes, although they count as seen from then on.
-  Set<String> _newOnOpen = const {};
-
   /// Whether the scene has gone under the bar on top, which then needs a
   /// ground of its own to stay readable.
   final _isScenePassed = ValueNotifier(false);
@@ -129,9 +126,6 @@ class _PetScreenState extends State<PetScreen> {
   Future<void> _open() async {
     await viewModel.load();
     if (!mounted) return;
-    setState(() {
-      _newOnOpen = viewModel.pet.finished.difference(viewModel.pet.seen);
-    });
     // What is new is celebrated, then counts as seen.
     await celebrateRewards(
       context,
@@ -141,22 +135,24 @@ class _PetScreenState extends State<PetScreen> {
     await viewModel.markSeen();
   }
 
-  void _showLocked(Mission mission) {
-    final l10n = AppLocalizations.of(context);
-    AppToast.of(context).show(
-      l10n.petLockedBy(missionTitle(l10n, mission)),
-      icon: Icons.lock_rounded,
-    );
-  }
+  void _showGift(Gift gift) =>
+      showGiftSheet(context, gift: gift, pet: viewModel.pet);
 
   void _feed() {
     if (viewModel.pet.treats == 0) {
-      AppToast.of(context).show(AppLocalizations.of(context).petNoTreats);
+      showTreatsSheet(context, mission: viewModel.pet.mission);
       return;
     }
     Fx.pop();
     viewModel.feed();
   }
+
+  /// The gift that comes next and how many missions are still to go.
+  List<Widget> _nextGift(AppLocalizations l10n, Pet pet) => [
+    _SectionTitle('${l10n.giftNext} · ${pet.finished.length}/${gifts.length}'),
+    if (pet.nextGift case final gift?)
+      _GiftTile(gift: gift, pet: pet, onTap: () => _showGift(gift)),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -218,7 +214,7 @@ class _PetScreenState extends State<PetScreen> {
                     Center(
                       child: FilledButton.tonalIcon(
                         onPressed: () => viewModel.setResting(false),
-                        icon: const Icon(Icons.wb_sunny_rounded),
+                        icon: const Icon(LucideIcons.sun),
                         label: Text(l10n.restEnd),
                       ),
                     ),
@@ -227,41 +223,9 @@ class _PetScreenState extends State<PetScreen> {
                       repository: journeys,
                       companionName: widget.companionName,
                     ),
-                  _SectionTitle(l10n.dayGoalsTitle),
-                  _Goals(
-                    goals: [
-                      for (final goal in DailyGoal.values)
-                        (
-                          text: switch (goal) {
-                            DailyGoal.items => l10n.weekItems(goal.target),
-                            DailyGoal.walkAways => l10n.dayWalk,
-                            DailyGoal.bloom => l10n.dayBloom,
-                          },
-                          progress: pet.todayProgress(goal),
-                          target: goal.target,
-                          reward: '+${l10n.rewardTreats(DailyGoal.treats)}',
-                        ),
-                    ],
-                  ),
-                  _Fold(
-                    title: l10n.weekTitle,
-                    child: _Goals(
-                      goals: [
-                        for (final goal in WeeklyGoal.values)
-                          (
-                            text: switch (goal) {
-                              WeeklyGoal.items => l10n.weekItems(goal.target),
-                              WeeklyGoal.walkAways => l10n.weekWalks(
-                                goal.target,
-                              ),
-                              WeeklyGoal.blooms => l10n.weekBlooms(goal.target),
-                            },
-                            progress: pet.weekProgress(goal),
-                            target: goal.target,
-                            reward: l10n.weekReward(goal.treats),
-                          ),
-                      ],
-                    ),
+                  Padding(
+                    padding: _sectionPadding,
+                    child: MissionTile(onOpen: widget.onOpenMission),
                   ),
                 ],
                 _RoomTab.garden => [
@@ -311,8 +275,8 @@ class _PetScreenState extends State<PetScreen> {
                           isLocked: !pet.owns(accessory),
                           onTap: pet.owns(accessory)
                               ? () => viewModel.wear(accessory)
-                              : () => _showLocked(
-                                  pet.missionFor(accessory: accessory),
+                              : () => _showGift(
+                                  pet.giftFor(accessory: accessory),
                                 ),
                           child: _MiniCompanion(
                             look: PetLook(
@@ -331,7 +295,7 @@ class _PetScreenState extends State<PetScreen> {
                         isSelected: pet.home == null,
                         onTap: () => viewModel.moveInto(null),
                         child: Icon(
-                          Icons.landscape_rounded,
+                          LucideIcons.mountain,
                           size: 36,
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -343,27 +307,12 @@ class _PetScreenState extends State<PetScreen> {
                           isLocked: !pet.ownsHome(home),
                           onTap: pet.ownsHome(home)
                               ? () => viewModel.moveInto(home)
-                              : () => _showLocked(pet.missionFor(home: home)),
+                              : () => _showGift(pet.giftFor(home: home)),
                           child: HomeSprite(kind: home, size: 52),
                         ),
                     ],
                   ),
-                  _Fold(
-                    title: l10n.petSectionMissions,
-                    detail:
-                        '${missions.where(pet.isDone).length}/${missions.length}',
-                    child: Column(
-                      children: [
-                        for (final mission in missions)
-                          _MissionTile(
-                            mission: mission,
-                            pet: pet,
-                            isNew: _newOnOpen.contains(mission.id),
-                            onChooseApps: widget.onChooseApps,
-                          ),
-                      ],
-                    ),
-                  ),
+                  ..._nextGift(l10n, pet),
                   _Fold(
                     title: l10n.petSectionRoom,
                     child: Column(
@@ -433,7 +382,13 @@ class _RoomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!isOverScene) {
-      return AppBar(title: Text(title), flexibleSpace: const PaintedStrip());
+      return AppBar(
+        titleSpacing: WideLayout.isTwoPane(context)
+            ? null
+            : WideLayout.titleSpacing(context),
+        title: Text(title),
+        flexibleSpace: const PaintedStrip(),
+      );
     }
     return AppBar(
       backgroundColor: Colors.transparent,
@@ -443,6 +398,7 @@ class _RoomBar extends StatelessWidget {
         shadows: onSceneShadows,
       ),
       systemOverlayStyle: statusBarStyle(context, isOverScene: true),
+      titleSpacing: WideLayout.titleSpacing(context),
       title: Text(title, style: const TextStyle(shadows: onSceneShadows)),
     );
   }
@@ -563,7 +519,8 @@ class _Room extends StatelessWidget {
               ),
             if (!isAsleep)
               PositionedDirectional(
-                end: AppSpacing.sm + AppSpacing.xs,
+                // The companion stands on the other side.
+                start: AppSpacing.sm + AppSpacing.xs,
                 bottom: AppSpacing.sm + AppSpacing.xs,
                 child: Semantics(
                   button: true,
@@ -720,10 +677,9 @@ class _Tabs extends StatelessWidget {
 /// A section that stays closed until it is asked for, so the page shows
 /// only what matters now.
 class _Fold extends StatelessWidget {
-  const _Fold({required this.title, this.detail, required this.child});
+  const _Fold({required this.title, required this.child});
 
   final String title;
-  final String? detail;
   final Widget child;
 
   @override
@@ -732,28 +688,14 @@ class _Fold extends StatelessWidget {
     return Theme(
       data: theme.copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
+        trailing: const Icon(LucideIcons.chevrons_up_down, size: 20),
         tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         childrenPadding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        title: Row(
-          children: [
-            Flexible(
-              child: Text(
-                title,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            if (detail case final detail?) ...[
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                detail,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ],
+        title: Text(
+          title,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
         ),
         children: [child],
       ),
@@ -870,7 +812,7 @@ class _Choice extends StatelessWidget {
                           Opacity(opacity: isLocked ? 0.35 : 1, child: child),
                           if (isLocked)
                             Icon(
-                              Icons.lock_rounded,
+                              LucideIcons.lock,
                               size: 22,
                               color: scheme.onSurfaceVariant,
                             ),
@@ -913,167 +855,49 @@ class _MiniCompanion extends StatelessWidget {
   );
 }
 
-class _MissionTile extends StatelessWidget {
-  const _MissionTile({
-    required this.mission,
-    required this.pet,
-    required this.isNew,
-    required this.onChooseApps,
-  });
+class _GiftTile extends StatelessWidget {
+  const _GiftTile({required this.gift, required this.pet, required this.onTap});
 
-  final Mission mission;
+  final Gift gift;
   final Pet pet;
-  final bool isNew;
-  final VoidCallback onChooseApps;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final isDone = pet.isDone(mission);
-    final progress = pet.progressOf(mission);
-    final needsBlocker =
-        mission.metric == MissionMetric.quietDays &&
-        !pet.stats.countsQuietDays &&
-        !isDone;
-    final icon = switch (mission.metric) {
-      MissionMetric.walkAways => Icons.directions_walk_rounded,
-      MissionMetric.quietDays => Icons.phonelink_erase_rounded,
-      MissionMetric.blooms => Icons.local_florist_rounded,
-      MissionMetric.itemsDone => Icons.task_alt_rounded,
-      MissionMetric.streak => Icons.local_fire_department_rounded,
-      MissionMetric.wakeUps => Icons.alarm_on_rounded,
-    };
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        0,
-        AppSpacing.md,
-        AppSpacing.sm,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: Material(
         color: scheme.surfaceContainer,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          side: BorderSide(
-            color: isDone
-                ? AppColors.meadow.withValues(alpha: 0.5)
-                : scheme.outlineVariant,
-          ),
-        ),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: needsBlocker ? onChooseApps : null,
+          onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm + AppSpacing.xs),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: isDone
-                        ? AppColors.meadow
-                        : scheme.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(
-                    isDone ? Icons.check_rounded : icon,
-                    color: isDone ? Colors.white : scheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm + AppSpacing.xs),
+                const Icon(LucideIcons.gift, color: AppColors.meadow),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        missionTitle(l10n, mission),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                        rewardName(l10n, gift.reward),
+                        style: theme.textTheme.titleSmall,
                       ),
-                      const SizedBox(height: 6),
-                      if (needsBlocker)
-                        Text(
-                          l10n.missionNeedsBlocker,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        )
-                      else
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: LinearProgressIndicator(
-                                  value: progress / mission.target,
-                                  minHeight: 8,
-                                  backgroundColor: scheme.outlineVariant,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Text(
-                              '$progress/${mission.target}',
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+                      const SizedBox(height: AppSpacing.xs),
+                      StepBar(
+                        progress: pet.missionsDone.clamp(0, gift.missions),
+                        target: gift.missions,
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm + AppSpacing.xs),
-                _RewardBadge(
-                  text: isNew
-                      ? '${l10n.petRewardNew}: '
-                            '${rewardName(l10n, mission.reward)}'
-                      : rewardName(l10n, mission.reward),
-                  isEarned: isDone,
-                ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RewardBadge extends StatelessWidget {
-  const _RewardBadge({required this.text, required this.isEarned});
-
-  final String text;
-  final bool isEarned;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 104),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: isEarned ? AppGradients.reward : null,
-          color: isEarned ? null : scheme.outlineVariant,
-          borderRadius: BorderRadius.circular(AppRadius.small),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-          child: Text(
-            text,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: isEarned ? const Color(0xFF7C2D12) : scheme.onSurface,
-              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -1116,71 +940,4 @@ class _RoomSwitch extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// The goals of a day or a week: how far each is and the treats it gives.
-class _Goals extends StatelessWidget {
-  const _Goals({required this.goals});
-
-  final List<({String text, int progress, int target, String reward})> goals;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      child: Material(
-        color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final goal in goals) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(goal.text, style: theme.textTheme.bodyMedium),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    if (goal.progress >= goal.target)
-                      Icon(
-                        Icons.check_circle_rounded,
-                        size: 18,
-                        color: AppColors.meadow,
-                      )
-                    else
-                      Text(
-                        '${goal.progress}/${goal.target}',
-                        style: theme.textTheme.labelMedium,
-                      ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      goal.reward,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    minHeight: 6,
-                    backgroundColor: scheme.outlineVariant,
-                    value: goal.progress / goal.target,
-                  ),
-                ),
-                if (goal != goals.last)
-                  const SizedBox(height: AppSpacing.sm + 2),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

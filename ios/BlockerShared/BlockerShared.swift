@@ -24,6 +24,18 @@ enum BlockerConfig {
   /// Starts when the earliest pass runs out, in case the end above is missed.
   static let passAfter = DeviceActivityName("companion.pass.after")
 
+  /// The whole day, every day: the system says when the chosen apps have
+  /// been used for so many minutes of it.
+  static let usage = DeviceActivityName("companion.usage")
+
+  /// The minutes it says so at: close together in the first hour, where a
+  /// few minutes matter, then every quarter of an hour up to six hours.
+  static let usageMarks = Array(stride(from: 5, through: 60, by: 5))
+    + Array(stride(from: 75, through: 360, by: 15))
+
+  /// Days of use kept until the app has read them.
+  static let usageDays = 40
+
   /// One for each set of quiet hours, by its place in the list.
   static func window(_ index: Int) -> DeviceActivityName {
     DeviceActivityName("companion.window.\(index)")
@@ -118,6 +130,8 @@ enum BlockerStore {
     static let grants = "grants"
     static let windows = "windows"
     static let pausedUntil = "pausedUntil"
+    static let usage = "usageMinutes"
+    static let usageFor = "usageFor"
   }
 
   private static let defaults = UserDefaults(suiteName: BlockerConfig.appGroup) ?? .standard
@@ -136,6 +150,81 @@ enum BlockerStore {
   static func saveSelection(_ selection: FamilyActivitySelection) {
     guard let data = try? PropertyListEncoder().encode(selection) else { return }
     defaults.set(data, forKey: Key.selection)
+    measureUsage()
+  }
+
+  // MARK: How long the chosen apps were used
+
+  /// Asks the system to say, every day, each time the chosen apps have been
+  /// used for another of `usageMarks`. It never says more than that, so the
+  /// minutes are rough. Does nothing when that is already arranged for the
+  /// same apps, because starting again may count the day from now on only.
+  static func measureUsage() {
+    let chosen = defaults.data(forKey: Key.selection)
+    if defaults.data(forKey: Key.usageFor) == chosen { return }
+    let center = DeviceActivityCenter()
+    center.stopMonitoring([BlockerConfig.usage])
+    defaults.removeObject(forKey: Key.usageFor)
+    let selection = loadSelection()
+    if selection.applicationTokens.isEmpty && selection.categoryTokens.isEmpty
+      && selection.webDomainTokens.isEmpty
+    {
+      return
+    }
+    var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [:]
+    for minutes in BlockerConfig.usageMarks {
+      let threshold = DateComponents(hour: minutes / 60, minute: minutes % 60)
+      let event: DeviceActivityEvent
+      if #available(iOS 17.4, *) {
+        event = DeviceActivityEvent(
+          applications: selection.applicationTokens,
+          categories: selection.categoryTokens,
+          webDomains: selection.webDomainTokens,
+          threshold: threshold,
+          includesPastActivity: true
+        )
+      } else {
+        event = DeviceActivityEvent(
+          applications: selection.applicationTokens,
+          categories: selection.categoryTokens,
+          webDomains: selection.webDomainTokens,
+          threshold: threshold
+        )
+      }
+      events[DeviceActivityEvent.Name(String(minutes))] = event
+    }
+    do {
+      try center.startMonitoring(
+        BlockerConfig.usage,
+        during: DeviceActivitySchedule(
+          intervalStart: DateComponents(hour: 0, minute: 0),
+          intervalEnd: DateComponents(hour: 23, minute: 59),
+          repeats: true
+        ),
+        events: events
+      )
+      defaults.set(chosen, forKey: Key.usageFor)
+    } catch {
+      // The minutes the apps were opened for are counted instead.
+      NSLog("Companion: could not measure the use of apps: \(error)")
+    }
+  }
+
+  /// The system said the chosen apps have now been used this long today.
+  static func noteUsage(event: String, now: Date = Date()) {
+    guard let minutes = Int(event) else { return }
+    var days = measuredMinutes()
+    let today = ShieldContent.dayKey(now)
+    guard minutes > days[today] ?? 0 else { return }
+    days[today] = minutes
+    // The keys sort by date.
+    for old in days.keys.sorted().dropLast(BlockerConfig.usageDays) { days[old] = nil }
+    defaults.set(days, forKey: Key.usage)
+  }
+
+  /// Minutes the chosen apps were used, by day, as far as the system said.
+  static func measuredMinutes() -> [String: Int] {
+    defaults.dictionary(forKey: Key.usage) as? [String: Int] ?? [:]
   }
 
   static func setSuspended(_ suspended: Bool) {
@@ -588,7 +677,7 @@ struct ShieldContent {
   ]
 
   // Same form as `dayKey` on the Dart side: yyyy-MM-dd in local time.
-  private static func dayKey(_ date: Date) -> String {
+  static func dayKey(_ date: Date) -> String {
     let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
     return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
   }

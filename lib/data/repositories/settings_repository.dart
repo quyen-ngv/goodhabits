@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/alarm_mission.dart';
@@ -29,6 +31,21 @@ class SettingsRepository {
   );
 
   final SharedPreferences _preferences;
+
+  /// A random name for this install, made up on first use. The chat server
+  /// counts the day's requests under it; it says nothing about the phone or
+  /// the user.
+  String get installId {
+    final known = _preferences.getString('install_id');
+    if (known != null) return known;
+    final random = Random.secure();
+    final made = [
+      for (var i = 0; i < 16; i++)
+        random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ].join();
+    _preferences.setString('install_id', made);
+    return made;
+  }
 
   /// Language code chosen by the user, or null to follow the device.
   String? get localeCode => _preferences.getString(_localeKey);

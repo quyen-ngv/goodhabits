@@ -2,6 +2,8 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/repositories/receipt_repository.dart';
@@ -11,6 +13,7 @@ import '../../../domain/models/bill.dart';
 import '../../../domain/models/expense.dart';
 import '../../../l10n/app_localizations.dart';
 import '../assistant_consent.dart';
+import '../fx.dart';
 import '../theme/app_theme.dart';
 import 'bill_actions.dart';
 import 'expense_category.dart';
@@ -56,6 +59,7 @@ class DeleteExpense extends ExpenseSheetResult {
 /// the camera and the bill reader of this app wired in. With [scansFirst]
 /// it starts by asking for a photo of the bill. [cycle] is how often
 /// [initial] comes back, and [isAhead] says it is a payment not made yet.
+/// A new one can start from a typed [line], a picked [category] and a [day].
 Future<ExpenseSheetResult?> showExpenseSheet(
   BuildContext context, {
   Expense? initial,
@@ -63,6 +67,9 @@ Future<ExpenseSheetResult?> showExpenseSheet(
   bool scansFirst = false,
   BillingCycle? cycle,
   bool isAhead = false,
+  String line = '',
+  ExpenseCategory? category,
+  DateTime? day,
 }) {
   T? find<T>() {
     try {
@@ -86,6 +93,9 @@ Future<ExpenseSheetResult?> showExpenseSheet(
       scansFirst: scansFirst,
       cycle: cycle,
       isAhead: isAhead,
+      line: line,
+      category: category,
+      day: day,
     ),
   );
 }
@@ -104,9 +114,17 @@ class ExpenseSheet extends StatefulWidget {
     this.scansFirst = false,
     this.cycle,
     this.isAhead = false,
+    this.line = '',
+    this.category,
+    this.day,
   });
 
   final Expense? initial;
+
+  /// What a new expense starts with.
+  final String line;
+  final ExpenseCategory? category;
+  final DateTime? day;
   final DateTime today;
 
   /// Gets a photo; without it the sheet offers none.
@@ -128,7 +146,7 @@ class ExpenseSheet extends StatefulWidget {
 class _ExpenseSheetState extends State<ExpenseSheet> {
   /// A new expense is one line, "coffee 4.50", and the amount is read out
   /// of it.
-  final _line = TextEditingController();
+  late final _line = TextEditingController(text: widget.line);
 
   /// One that already has its amount, from before or off a bill, keeps the
   /// words and the money apart: a note such as "cable 2 m" would otherwise
@@ -141,8 +159,8 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
     },
   );
   late bool _isSplit = widget.initial != null;
-  late ExpenseCategory? _picked = widget.initial?.category;
-  late DateTime _day = widget.initial?.day ?? widget.today;
+  late ExpenseCategory? _picked = widget.initial?.category ?? widget.category;
+  late DateTime _day = widget.initial?.day ?? widget.day ?? widget.today;
   late String? _photoPath = widget.initial?.photoPath;
 
   /// The time of day the user set; null keeps the one it has, which for a
@@ -213,10 +231,26 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
       ? DateTime(widget.today.year + 5, 12, 31)
       : widget.today;
 
-  void _setCycle(BillingCycle? cycle) => setState(() {
-    _cycle = cycle;
-    if (_day.isAfter(_lastDay)) _day = widget.today;
-  });
+  void _setCycle(BillingCycle? cycle) {
+    Fx.toggle();
+    setState(() {
+      _cycle = cycle;
+      if (_day.isAfter(_lastDay)) _day = widget.today;
+    });
+  }
+
+  /// When it is paid next, for one that is about to start coming back. One
+  /// that already does keeps its own days.
+  DateTime? get _nextPayment => switch (_cycle) {
+    final cycle? when widget.cycle == null || _isNew => Bill(
+      id: 0,
+      name: '',
+      amount: 0,
+      cycle: cycle,
+      firstDay: _day,
+    ).nextAfter(widget.today),
+    _ => null,
+  };
 
   /// The time of day on show, in minutes after midnight.
   int get _shownMinutes {
@@ -268,12 +302,12 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_camera_rounded),
+              leading: const Icon(LucideIcons.camera),
               title: Text(l10n.walletCamera),
               onTap: () => Navigator.of(context).pop(true),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library_rounded),
+              leading: const Icon(LucideIcons.images),
               title: Text(l10n.walletGallery),
               onTap: () => Navigator.of(context).pop(false),
             ),
@@ -316,6 +350,9 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
       _scanMessage = message;
     });
   }
+
+  String _dayText(BuildContext context) =>
+      MaterialLocalizations.of(context).formatMediumDate(_day);
 
   @override
   Widget build(BuildContext context) {
@@ -393,7 +430,7 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
                         )
                       : TextField(
                           controller: _line,
-                          autofocus: _isNew && !widget.scansFirst,
+                          autofocus: !widget.scansFirst && widget.line.isEmpty,
                           textCapitalization: TextCapitalization.sentences,
                           textInputAction: TextInputAction.done,
                           maxLength: 120,
@@ -497,44 +534,94 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
                       ],
                     ),
                   ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.md),
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
+                    horizontal: AppSpacing.lg,
                   ),
-                  child: Wrap(
-                    spacing: AppSpacing.xs,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      TextButton.icon(
-                        onPressed: _pickDay,
-                        icon: const Icon(Icons.event_rounded),
-                        label: Text(
-                          MaterialLocalizations.of(
-                            context,
-                          ).formatMediumDate(_day),
-                        ),
-                      ),
-                      TextButton.icon(
-                        onPressed: _pickTime,
-                        icon: const Icon(Icons.schedule_rounded),
-                        label: Text(
-                          MaterialLocalizations.of(context).formatTimeOfDay(
-                            TimeOfDay(
-                              hour: _shownMinutes ~/ 60,
-                              minute: _shownMinutes % 60,
+                      Text(l10n.billRepeat, style: theme.textTheme.titleSmall),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        children: [
+                          for (final cycle in [null, ...BillingCycle.values])
+                            ChoiceChip(
+                              key: ValueKey('cycle-${cycle?.name ?? 'once'}'),
+                              showCheckmark: false,
+                              label: Text(cycleName(l10n, cycle)),
+                              selected: cycle == _cycle,
+                              onSelected: (_) => _setCycle(cycle),
                             ),
-                            alwaysUse24HourFormat:
-                                MediaQuery.alwaysUse24HourFormatOf(context),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Row(
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: _WhenTile(
+                              key: const ValueKey('expense-day'),
+                              icon: LucideIcons.calendar,
+                              // Once it comes back, this is where it begins.
+                              text: _isNew && _cycle != null
+                                  ? l10n.billStarts(_dayText(context))
+                                  : _dayText(context),
+                              onTap: _pickDay,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            flex: 2,
+                            child: _WhenTile(
+                              icon: LucideIcons.clock,
+                              text: MaterialLocalizations.of(context)
+                                  .formatTimeOfDay(
+                                    TimeOfDay(
+                                      hour: _shownMinutes ~/ 60,
+                                      minute: _shownMinutes % 60,
+                                    ),
+                                    alwaysUse24HourFormat:
+                                        MediaQuery.alwaysUse24HourFormatOf(
+                                          context,
+                                        ),
+                                  ),
+                              onTap: _pickTime,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_nextPayment case final next?) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          l10n.billNext(
+                            DateFormat.yMMMEd(l10n.localeName).format(next),
+                          ),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
                           ),
                         ),
-                      ),
-                      CycleButton(cycle: _cycle, onChanged: _setCycle),
-                      if (widget.pickPhoto != null && !widget.isAhead) ...[
+                      ],
+                    ],
+                  ),
+                ),
+                if (widget.pickPhoto != null && !widget.isAhead)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.xs,
+                      AppSpacing.md,
+                      0,
+                    ),
+                    child: Wrap(
+                      spacing: AppSpacing.xs,
+                      children: [
                         TextButton.icon(
                           onPressed: _isScanning
                               ? null
                               : () => _addPhoto(scan: true),
-                          icon: const Icon(Icons.document_scanner_outlined),
+                          icon: const Icon(LucideIcons.scan_text),
                           label: Text(l10n.expenseScan),
                         ),
                         if (photoPath == null)
@@ -542,13 +629,12 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
                             onPressed: _isScanning
                                 ? null
                                 : () => _addPhoto(scan: false),
-                            icon: const Icon(Icons.add_a_photo_outlined),
+                            icon: const Icon(LucideIcons.image_plus),
                             label: Text(l10n.expensePhotoAdd),
                           ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
                 const SizedBox(height: AppSpacing.sm),
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -565,7 +651,7 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
                     child: TextButton.icon(
                       onPressed: () =>
                           Navigator.of(context).pop(const DeleteExpense()),
-                      icon: const Icon(Icons.delete_outline_rounded),
+                      icon: const Icon(LucideIcons.trash),
                       label: Text(l10n.delete),
                       style: TextButton.styleFrom(
                         foregroundColor: scheme.error,
@@ -576,6 +662,44 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// The day or the time, as a box that opens what changes it.
+class _WhenTile extends StatelessWidget {
+  const _WhenTile({
+    super.key,
+    required this.icon,
+    required this.text,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Material(
+      color: scheme.surfaceContainerHigh,
+      borderRadius: BorderRadius.circular(AppRadius.tile),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.sm + AppSpacing.xs),
+          child: Row(
+            children: [
+              Icon(icon, size: 20, color: scheme.onSurfaceVariant),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: Text(text, style: theme.textTheme.titleSmall)),
+            ],
+          ),
         ),
       ),
     );
@@ -623,7 +747,7 @@ class _PhotoThumb extends StatelessWidget {
                   fit: BoxFit.cover,
                   cacheWidth: 216,
                   errorBuilder: (_, _, _) => Icon(
-                    Icons.receipt_long_rounded,
+                    LucideIcons.receipt_text,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -656,7 +780,7 @@ class _PhotoThumb extends StatelessWidget {
                           border: Border.all(color: scheme.surface, width: 2),
                         ),
                         child: Icon(
-                          Icons.close_rounded,
+                          LucideIcons.x,
                           size: 14,
                           color: scheme.onInverseSurface,
                         ),

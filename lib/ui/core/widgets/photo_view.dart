@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// One photo on a black screen, to zoom into.
 class PhotoViewScreen extends StatelessWidget {
@@ -24,7 +25,7 @@ class PhotoViewScreen extends StatelessWidget {
           File(path),
           // A photo that did not come along to a new phone.
           errorBuilder: (_, _, _) => const Icon(
-            Icons.broken_image_outlined,
+            LucideIcons.image_off,
             color: Colors.white54,
             size: 48,
           ),

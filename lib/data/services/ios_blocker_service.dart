@@ -124,6 +124,11 @@ class IosBlockerService implements BlockerService {
     ];
   }
 
+  @override
+  Future<Map<String, int>> measuredMinutes() async =>
+      await _channel.invokeMapMethod<String, int>('measuredMinutes') ??
+      const {};
+
   // The system keeps how long each app was used to itself.
   @override
   Future<Map<String, int>?> usage(DateTime from, DateTime to) async => null;

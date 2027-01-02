@@ -6,6 +6,7 @@ import '../../plan/plan_gate.dart';
 import '../../../../data/repositories/journey_repository.dart';
 import '../../../../data/services/reminder_service.dart';
 import '../../../../data/services/surface_service.dart';
+import '../../cutback/views/mission_tile.dart';
 import 'guard_strip.dart';
 import '../../pet/view_models/pet_view_model.dart';
 import '../../pet/views/journey_texts.dart';
@@ -16,6 +17,7 @@ import '../../../core/fx.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/bill_actions.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -401,9 +403,9 @@ class _HomeScreenState extends State<HomeScreen> {
       petLabel: l10n.petOpen(name),
       petNews: journeyText,
       petIcon: switch (journey?.statusAt(now)) {
-        JourneyStatus.away => Icons.hiking_rounded,
-        JourneyStatus.back => Icons.auto_stories_rounded,
-        JourneyStatus.home || null => Icons.cottage_rounded,
+        JourneyStatus.away => LucideIcons.mountain_snow,
+        JourneyStatus.back => LucideIcons.book_open_text,
+        JourneyStatus.home || null => LucideIcons.house,
       },
       eventLine: switch (viewModel.upcoming.firstOrNull) {
         final upcoming? => upcomingLine(l10n, upcoming),
@@ -418,6 +420,17 @@ class _HomeScreenState extends State<HomeScreen> {
         SliverToBoxAdapter(child: _PlanHint(plan: plan)),
       SliverToBoxAdapter(
         child: GuardStrip(onOpen: () => context.push(Routes.apps)),
+      ),
+      SliverToBoxAdapter(
+        child: MissionTile(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            0,
+          ),
+          onOpen: () => context.push(Routes.cutback),
+        ),
       ),
       SliverToBoxAdapter(
         child: Entrance(
@@ -546,15 +559,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   IconButton(
                     tooltip: l10n.addItem,
                     visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.add_rounded),
+                    icon: const Icon(LucideIcons.plus),
                     onPressed: () => _openSheet(context),
-                  ),
-                  IconButton(
-                    key: const ValueKey('home-add-alarm'),
-                    tooltip: l10n.alarmChip,
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.alarm_add_rounded),
-                    onPressed: () => _openSheet(context, asAlarm: true),
                   ),
                 ],
               ),
@@ -573,11 +579,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     IconButton(
                       key: const ValueKey('home-summary'),
                       tooltip: l10n.summaryTitle,
-                      icon: const Icon(Icons.insights_rounded),
+                      icon: const Icon(LucideIcons.chart_line),
                       onPressed: () => context.push(Routes.summary),
                     ),
                     TextButton.icon(
-                      icon: const Icon(Icons.calendar_month_rounded, size: 20),
+                      icon: const Icon(LucideIcons.calendar_days, size: 20),
                       label: Text(l10n.calendarTitle),
                       onPressed: _openCalendar,
                     ),
@@ -714,7 +720,7 @@ class _HomeScreenState extends State<HomeScreen> {
       toast.show(
         l10n.quickAddedSpending,
         tone: ToastTone.good,
-        icon: Icons.payments_rounded,
+        icon: LucideIcons.banknote,
       );
     }
   }
@@ -774,7 +780,7 @@ class _HomeScreenState extends State<HomeScreen> {
         AppToast.of(context).show(
           l10n.chatActionEvent(DateFormat.MMMEd(l10n.localeName).format(due)),
           tone: ToastTone.good,
-          icon: Icons.event_available_rounded,
+          icon: LucideIcons.calendar_check,
         );
       }
       final added = viewModel.items
@@ -870,7 +876,7 @@ class _HomeScreenState extends State<HomeScreen> {
     await viewModel.delete(item);
     toast.show(
       l10n.itemDeleted,
-      icon: Icons.delete_outline_rounded,
+      icon: LucideIcons.trash,
       actionLabel: l10n.undo,
       onAction: () => viewModel.restore(item),
     );
@@ -914,7 +920,7 @@ class _DoneGroup extends StatelessWidget {
                 padding: const EdgeInsets.all(AppSpacing.sm),
                 child: Row(
                   children: [
-                    Icon(Icons.check_circle_rounded, size: 18, color: soft),
+                    Icon(LucideIcons.circle_check, size: 18, color: soft),
                     const SizedBox(width: AppSpacing.sm),
                     Text(
                       title,
@@ -933,7 +939,7 @@ class _DoneGroup extends StatelessWidget {
                       turns: isOpen ? 0.5 : 0,
                       duration: AppMotion.brisk,
                       child: Icon(
-                        Icons.keyboard_arrow_down_rounded,
+                        LucideIcons.chevron_down,
                         size: 22,
                         color: soft,
                       ),
@@ -1163,7 +1169,7 @@ class _FocusButton extends StatelessWidget {
                   child: CustomPaint(
                     painter: _FocusRingPainter(),
                     child: Icon(
-                      Icons.eco_rounded,
+                      LucideIcons.leaf,
                       size: 18,
                       color: Colors.white,
                     ),
@@ -1294,7 +1300,7 @@ class _SpendingRow extends StatelessWidget {
               ),
               IconButton(
                 tooltip: l10n.spendingAdd,
-                icon: const Icon(Icons.add_rounded),
+                icon: const Icon(LucideIcons.plus),
                 onPressed: onAdd,
               ),
             ],
@@ -1347,7 +1353,7 @@ class _ChatMode extends StatelessWidget {
               children: [
                 IconButton(
                   tooltip: l10n.chatBack,
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                  icon: const Icon(LucideIcons.chevron_down),
                   onPressed: onBack,
                 ),
                 SizedBox(
@@ -1390,7 +1396,7 @@ class _ChatMode extends StatelessWidget {
                 ),
                 const CreditPill(),
                 PopupMenuButton<VoidCallback>(
-                  icon: const Icon(Icons.more_vert_rounded),
+                  icon: const Icon(LucideIcons.ellipsis_vertical),
                   tooltip: l10n.chatMenu,
                   onSelected: (open) => open(),
                   itemBuilder: (context) => [
@@ -1545,25 +1551,25 @@ class _ComposerState extends State<_Composer> {
                             children: [
                               for (final (icon, color, label, action) in [
                                 (
-                                  Icons.task_alt_rounded,
+                                  LucideIcons.circle_check_big,
                                   AppColors.green,
                                   l10n.kindTodo,
                                   widget.onAddItem,
                                 ),
                                 (
-                                  Icons.alarm_add_rounded,
+                                  LucideIcons.alarm_clock_plus,
                                   AppColors.sky,
                                   l10n.alarmChip,
                                   widget.onAddAlarm,
                                 ),
                                 (
-                                  Icons.payments_rounded,
+                                  LucideIcons.banknote,
                                   AppColors.amber,
                                   l10n.spendingAdd,
                                   widget.onAddExpense,
                                 ),
                                 (
-                                  Icons.document_scanner_rounded,
+                                  LucideIcons.scan_text,
                                   AppColors.violet,
                                   l10n.expenseScan,
                                   widget.onScanBill,
@@ -1641,7 +1647,7 @@ class _ComposerState extends State<_Composer> {
                           turns: _showsShortcuts ? 0.125 : 0,
                           duration: AppMotion.standard,
                           curve: AppMotion.enter,
-                          child: const Icon(Icons.add_rounded),
+                          child: const Icon(LucideIcons.plus),
                         ),
                       ),
                     const Spacer(),
@@ -1649,7 +1655,7 @@ class _ComposerState extends State<_Composer> {
                       IconButton(
                         tooltip: l10n.voiceStart,
                         onPressed: onTalk,
-                        icon: const Icon(Icons.graphic_eq_rounded),
+                        icon: const Icon(LucideIcons.audio_lines),
                       ),
                     const SizedBox(width: AppSpacing.xs),
                     ListenableBuilder(
@@ -1680,7 +1686,7 @@ class _ComposerState extends State<_Composer> {
                                       shape: BoxShape.circle,
                                     ),
                                     child: Icon(
-                                      Icons.arrow_upward_rounded,
+                                      LucideIcons.arrow_up,
                                       color: canSend
                                           ? Colors.white
                                           : scheme.onSurfaceVariant,
@@ -1813,5 +1819,5 @@ Future<void> _warnIfSilent(BuildContext context) async {
     debugPrint('Asking for notifications failed: $error');
     return;
   }
-  toast.show(message, icon: Icons.notifications_off_rounded);
+  toast.show(message, icon: LucideIcons.bell_off);
 }

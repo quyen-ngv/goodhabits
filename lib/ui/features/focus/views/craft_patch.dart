@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../../domain/models/craft.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -22,26 +23,26 @@ String _part(String parts, int index) {
 
 /// A picture for each kind of thing, in the order of their names.
 const craftIcons = <IconData>[
-  Icons.coffee_rounded,
-  Icons.emoji_food_beverage_rounded,
-  Icons.back_hand_rounded,
-  Icons.dry_cleaning_rounded,
-  Icons.shopping_bag_rounded,
-  Icons.umbrella_rounded,
-  Icons.king_bed_rounded,
-  Icons.weekend_rounded,
-  Icons.light_rounded,
-  Icons.sailing_rounded,
-  Icons.notifications_rounded,
-  Icons.key_rounded,
-  Icons.cake_rounded,
-  Icons.directions_car_rounded,
-  Icons.rocket_launch_rounded,
-  Icons.watch_rounded,
-  Icons.menu_book_rounded,
-  Icons.military_tech_rounded,
-  Icons.cottage_rounded,
-  Icons.smart_toy_rounded,
+  LucideIcons.coffee,
+  LucideIcons.cup_soda,
+  LucideIcons.hand,
+  LucideIcons.shirt,
+  LucideIcons.shopping_bag,
+  LucideIcons.umbrella,
+  LucideIcons.bed_double,
+  LucideIcons.sofa,
+  LucideIcons.lamp,
+  LucideIcons.sailboat,
+  LucideIcons.bell,
+  LucideIcons.key,
+  LucideIcons.cake,
+  LucideIcons.car,
+  LucideIcons.rocket,
+  LucideIcons.watch,
+  LucideIcons.book_open,
+  LucideIcons.medal,
+  LucideIcons.house,
+  LucideIcons.bot,
 ];
 
 /// The wools, each with the darker thread it is sewn with.

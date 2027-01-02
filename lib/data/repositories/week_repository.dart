@@ -5,7 +5,6 @@ import 'package:path/path.dart' as p;
 
 import '../../domain/models/blocking.dart';
 import '../../domain/models/day.dart';
-import '../../domain/models/pet.dart';
 import '../../domain/models/plant.dart';
 import '../../domain/models/week_report.dart';
 import '../services/database_service.dart';

@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../../../core/fx.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../../domain/models/companion_mood.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -62,7 +63,7 @@ class _FocusScreenState extends State<FocusScreen> {
       title: l10n.focusStopQuestion,
       message: l10n.focusStopKeeps(widget.companionName),
       confirmLabel: l10n.focusStop,
-      icon: Icons.hourglass_bottom_rounded,
+      icon: LucideIcons.hourglass,
     );
     if (stops) _viewModel.stop();
   }
@@ -118,7 +119,7 @@ class _FocusScreenState extends State<FocusScreen> {
                             tooltip: MaterialLocalizations.of(
                               context,
                             ).backButtonTooltip,
-                            icon: Icons.arrow_back_rounded,
+                            icon: LucideIcons.arrow_left,
                             onPressed: () => Navigator.of(context).maybePop(),
                           ),
                           if (stage == FocusStage.idle && shelf != null)
@@ -126,7 +127,7 @@ class _FocusScreenState extends State<FocusScreen> {
                               tooltip: l10n.craftShelfTitle(
                                 widget.companionName,
                               ),
-                              icon: Icons.inventory_2_rounded,
+                              icon: LucideIcons.package,
                               onPressed: () {
                                 Fx.next();
                                 showCraftShelf(

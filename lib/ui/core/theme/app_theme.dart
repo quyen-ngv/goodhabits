@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../widgets/paint.dart';
 
@@ -177,7 +178,7 @@ abstract final class AppTheme {
       ),
       // One arrow for every phone, not the thin one of iOS.
       actionIconTheme: ActionIconThemeData(
-        backButtonIconBuilder: (_) => const Icon(Icons.arrow_back_rounded),
+        backButtonIconBuilder: (_) => const Icon(LucideIcons.arrow_left),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(

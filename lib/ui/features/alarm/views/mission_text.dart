@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../../domain/models/alarm_mission.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -6,14 +7,14 @@ import '../../../../l10n/app_localizations.dart';
 /// The picture, the name and the one-line explanation of each mission.
 extension MissionText on AlarmMission {
   IconData get icon => switch (this) {
-    AlarmMission.hold => Icons.touch_app_rounded,
-    AlarmMission.shake => Icons.vibration_rounded,
-    AlarmMission.steps => Icons.directions_walk_rounded,
-    AlarmMission.match => Icons.category_rounded,
+    AlarmMission.hold => LucideIcons.pointer,
+    AlarmMission.shake => LucideIcons.vibrate,
+    AlarmMission.steps => LucideIcons.footprints,
+    AlarmMission.match => LucideIcons.shapes,
     AlarmMission.mathEasy ||
     AlarmMission.mathMedium ||
-    AlarmMission.mathHard => Icons.calculate_rounded,
-    AlarmMission.scan => Icons.qr_code_scanner_rounded,
+    AlarmMission.mathHard => LucideIcons.calculator,
+    AlarmMission.scan => LucideIcons.scan_qr_code,
   };
 
   String label(AppLocalizations l10n) => switch (this) {

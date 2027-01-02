@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import '../../../core/fx.dart';
 
 import '../../../../domain/models/expense.dart';
@@ -219,8 +220,8 @@ class _WalletStack extends StatelessWidget {
                               children: [
                                 Icon(
                                   isPapers
-                                      ? Icons.payments_rounded
-                                      : Icons.badge_rounded,
+                                      ? LucideIcons.banknote
+                                      : LucideIcons.id_card,
                                   size: 18,
                                   color: ink,
                                 ),
@@ -255,8 +256,8 @@ class _WalletStack extends StatelessWidget {
                                 const SizedBox(width: AppSpacing.xs),
                                 Icon(
                                   isPapers
-                                      ? Icons.keyboard_arrow_down_rounded
-                                      : Icons.keyboard_arrow_up_rounded,
+                                      ? LucideIcons.chevron_down
+                                      : LucideIcons.chevron_up,
                                   size: 20,
                                   color: soft,
                                 ),
@@ -395,7 +396,7 @@ class _PapersPocket extends StatelessWidget {
                         ),
                         child: index == 2
                             ? const Icon(
-                                Icons.badge_rounded,
+                                LucideIcons.id_card,
                                 size: 20,
                                 color: Colors.white,
                               )
@@ -556,7 +557,7 @@ class _LockedState extends State<_Locked> with AutomaticKeepAliveClientMixin {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.lock_outline_rounded,
+              LucideIcons.lock,
               size: 40,
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -569,7 +570,7 @@ class _LockedState extends State<_Locked> with AutomaticKeepAliveClientMixin {
             const SizedBox(height: AppSpacing.md),
             FilledButton.tonalIcon(
               onPressed: _ask,
-              icon: const Icon(Icons.fingerprint_rounded),
+              icon: const Icon(LucideIcons.fingerprint_pattern),
               label: Text(l10n.walletUnlock),
             ),
           ],

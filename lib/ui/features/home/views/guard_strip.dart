@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../data/repositories/blocker_repository.dart';
@@ -123,10 +124,10 @@ class _GuardStripState extends State<GuardStrip> with WidgetsBindingObserver {
             children: [
               Icon(
                 until != null
-                    ? Icons.pause_circle_rounded
+                    ? LucideIcons.circle_pause
                     : guard.count == 0
-                    ? Icons.add_circle_rounded
-                    : Icons.shield_rounded,
+                    ? LucideIcons.circle_plus
+                    : LucideIcons.shield,
                 size: 20,
                 color: AppColors.meadow,
               ),
@@ -141,7 +142,7 @@ class _GuardStripState extends State<GuardStrip> with WidgetsBindingObserver {
               ),
               const SizedBox(width: AppSpacing.sm),
               ExcludeSemantics(child: _icons(context, guard)),
-              Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+              Icon(LucideIcons.chevron_right, color: scheme.onSurfaceVariant),
             ],
           ),
         ),
@@ -191,7 +192,7 @@ class _GuardStripState extends State<GuardStrip> with WidgetsBindingObserver {
       child: ListTile(
         key: const ValueKey('guard-warning'),
         onTap: _open,
-        leading: Icon(Icons.shield_outlined, color: scheme.onErrorContainer),
+        leading: Icon(LucideIcons.shield, color: scheme.onErrorContainer),
         title: Text(
           l10n.guardOffTitle,
           style: theme.textTheme.titleSmall?.copyWith(
@@ -205,7 +206,7 @@ class _GuardStripState extends State<GuardStrip> with WidgetsBindingObserver {
           ),
         ),
         trailing: Icon(
-          Icons.chevron_right_rounded,
+          LucideIcons.chevron_right,
           color: scheme.onErrorContainer,
         ),
       ),

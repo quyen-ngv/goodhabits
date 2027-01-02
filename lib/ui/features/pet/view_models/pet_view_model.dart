@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../data/repositories/cutback_repository.dart';
 import '../../../../data/repositories/days_off_repository.dart';
 import '../../../../data/repositories/garden_repository.dart';
 import '../../../../data/repositories/journey_repository.dart';
@@ -9,28 +10,34 @@ import '../../../../domain/models/journey.dart';
 import '../../../../domain/models/pet.dart';
 import '../../../../domain/models/plant.dart';
 
-/// The companion's look, its home, its treats and the missions that earn
-/// things for it.
+/// The companion's look, its home, its treats and the one mission a day that
+/// earns things for it.
 class PetViewModel extends ChangeNotifier {
   PetViewModel({
     required PetRepository petRepository,
     required GardenRepository gardenRepository,
     JourneyRepository? journeyRepository,
     DaysOffRepository? daysOffRepository,
+    CutbackRepository? cutbackRepository,
     DateTime Function() clock = DateTime.now,
   }) : _petRepository = petRepository,
        _gardenRepository = gardenRepository,
        _journeyRepository = journeyRepository,
        _daysOffRepository = daysOffRepository,
+       _cutbackRepository = cutbackRepository,
        _clock = clock,
        _pet = Pet(look: petRepository.look) {
     _journeyRepository?.addListener(_onJourney);
+    _cutbackRepository?.addListener(load);
   }
 
   final PetRepository _petRepository;
   final GardenRepository _gardenRepository;
   final JourneyRepository? _journeyRepository;
   final DaysOffRepository? _daysOffRepository;
+
+  /// A plan begun or ended changes today's mission.
+  final CutbackRepository? _cutbackRepository;
   final DateTime Function() _clock;
 
   Pet _pet;
@@ -61,6 +68,7 @@ class PetViewModel extends ChangeNotifier {
   void dispose() {
     _isDisposed = true;
     _journeyRepository?.removeListener(_onJourney);
+    _cutbackRepository?.removeListener(load);
     super.dispose();
   }
 
@@ -150,9 +158,9 @@ class PetViewModel extends ChangeNotifier {
     return seen != null && chapter.index > seen.index ? chapter : null;
   }
 
-  /// The user has looked at the missions; nothing is new any more.
+  /// The user has seen what was earned; nothing is new any more.
   Future<void> markSeen() async {
-    if (_pet.unseen == 0 && _pet.newWeekly.isEmpty) return;
+    if (_pet.unseen == 0 && _pet.newMission == null) return;
     await _petRepository.markSeen(_pet.finished);
     await load();
   }

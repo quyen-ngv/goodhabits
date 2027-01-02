@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../domain/models/companion_mood.dart';
@@ -17,6 +18,7 @@ import '../../../core/widgets/day_scene.dart';
 import '../../../core/widgets/home_art.dart';
 import '../../../core/widgets/scene_things.dart';
 import '../view_models/pet_view_model.dart';
+import '../../cutback/views/cutback_text.dart';
 import 'garden_section.dart';
 import 'journey_texts.dart';
 import 'pet_texts.dart';
@@ -27,14 +29,14 @@ sealed class _Gift {
   const _Gift();
 }
 
-class _MissionGift extends _Gift {
-  const _MissionGift(this.mission);
-  final Mission mission;
+class _EarnedGift extends _Gift {
+  const _EarnedGift(this.gift);
+  final Gift gift;
 }
 
-class _WeekGift extends _Gift {
-  const _WeekGift(this.goal);
-  final WeeklyGoal goal;
+class _MissionGift extends _Gift {
+  const _MissionGift(this.mission);
+  final DailyMission mission;
 }
 
 class _StageGift extends _Gift {
@@ -54,7 +56,7 @@ const _mostAtOnce = 3;
 bool _isCelebrating = false;
 
 /// Shows, one after another, what was earned since the user last saw: a
-/// finished mission's gift, a weekly goal's treats, the companion growing.
+/// gift reached, the treats of a mission done, the companion growing.
 /// Each comes with what it is for and a button to use it at once.
 ///
 /// [onOpenPet] opens the companion's room, where treats are given; leave it
@@ -71,18 +73,23 @@ Future<void> celebrateRewards(
     final pet = viewModel.pet;
     final stage = await viewModel.takeNewStage();
     final chapter = await viewModel.takeNewChapter();
-    final gifts = <_Gift>[
-      for (final mission in missions)
-        if (pet.isDone(mission) && !pet.seen.contains(mission.id))
-          _MissionGift(mission),
-      for (final goal in pet.newWeekly) _WeekGift(goal),
+    final earned = [
+      for (final gift in gifts)
+        if (pet.isEarned(gift) && !pet.seen.contains(gift.id))
+          _EarnedGift(gift),
+    ];
+    final news = <_Gift>[
+      ...earned,
+      // A gift says already that the mission was done.
+      if (pet.newMission case final mission? when earned.isEmpty)
+        _MissionGift(mission),
       if (chapter != null) _ChapterGift(chapter),
       if (stage != null) _StageGift(stage),
     ];
-    if (gifts.isEmpty) return;
+    if (news.isEmpty) return;
     // First of all, so that nothing is ever announced twice.
     await viewModel.markSeen();
-    for (final gift in gifts.take(_mostAtOnce)) {
+    for (final gift in news.take(_mostAtOnce)) {
       if (!context.mounted) return;
       final wantsIt = await showGeneralDialog<bool>(
         context: context,
@@ -102,11 +109,11 @@ Future<void> celebrateRewards(
       );
       if (wantsIt != true) continue;
       switch (gift) {
-        case _MissionGift(mission: Mission(reward: final AccessoryReward r)):
+        case _EarnedGift(gift: Gift(reward: final AccessoryReward r)):
           await viewModel.wear(r.accessory);
-        case _MissionGift(mission: Mission(reward: final HomeReward r)):
+        case _EarnedGift(gift: Gift(reward: final HomeReward r)):
           await viewModel.moveInto(r.home);
-        case _MissionGift() || _WeekGift():
+        case _EarnedGift() || _MissionGift():
           // Treats are given in the room; the rest can wait there.
           if (onOpenPet != null) {
             onOpenPet();
@@ -277,11 +284,11 @@ class _RewardDialogState extends State<_RewardDialog>
       String? action,
       Widget art,
     ) = switch (gift) {
-      _MissionGift(:final mission) => switch (mission.reward) {
+      _EarnedGift(:final gift) => switch (gift.reward) {
         AccessoryReward(:final accessory) => (
           l10n.rewardNewOutfit,
           accessoryName(l10n, accessory),
-          missionTitle(l10n, mission),
+          l10n.missionDaysDone(gift.missions),
           l10n.rewardOutfitUse(name),
           l10n.rewardWear,
           companion(PetLook(kind: widget.look.kind, accessory: accessory), 170),
@@ -289,7 +296,7 @@ class _RewardDialogState extends State<_RewardDialog>
         HomeReward(:final home) => (
           l10n.rewardNewHome,
           homeName(l10n, home),
-          missionTitle(l10n, mission),
+          l10n.missionDaysDone(gift.missions),
           l10n.rewardHomeUse(name),
           l10n.rewardMoveIn,
           HomeSprite(kind: home, size: 170),
@@ -297,23 +304,19 @@ class _RewardDialogState extends State<_RewardDialog>
         TreatReward(:final count) => (
           l10n.rewardTreatsEarned,
           l10n.rewardTreats(count),
-          missionTitle(l10n, mission),
+          l10n.missionDaysDone(gift.missions),
           l10n.rewardTreatsUse(name),
           l10n.rewardFeed(name),
           _Treats(count: count),
         ),
       },
-      _WeekGift(:final goal) => (
-        l10n.rewardWeekDone,
-        l10n.rewardTreats(goal.treats),
-        switch (goal) {
-          WeeklyGoal.items => l10n.weekItems(goal.target),
-          WeeklyGoal.walkAways => l10n.weekWalks(goal.target),
-          WeeklyGoal.blooms => l10n.weekBlooms(goal.target),
-        },
+      _MissionGift(:final mission) => (
+        l10n.rewardMissionDone,
+        l10n.rewardTreats(DailyMission.treats),
+        missionText(l10n, mission),
         l10n.rewardTreatsUse(name),
         l10n.rewardFeed(name),
-        _Treats(count: goal.treats),
+        const _Treats(count: DailyMission.treats),
       ),
       _ChapterGift(:final chapter) => (
         l10n.storyNew,
@@ -410,7 +413,7 @@ class _RewardDialogState extends State<_RewardDialog>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(
-                              Icons.check_circle_rounded,
+                              LucideIcons.circle_check,
                               size: 18,
                               color: Color(0xFF9CF5C4),
                             ),
@@ -487,7 +490,7 @@ class _Treats extends StatelessWidget {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        const Icon(Icons.cookie_rounded, size: 130, color: Color(0xFFE08A1E)),
+        const Icon(LucideIcons.cookie, size: 130, color: Color(0xFFE08A1E)),
         Align(
           alignment: Alignment.bottomRight,
           child: DecoratedBox(

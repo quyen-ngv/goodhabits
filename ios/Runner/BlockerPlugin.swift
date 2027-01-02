@@ -26,6 +26,7 @@ final class BlockerPlugin: NSObject {
   @objc private func refreshShields() {
     BlockerStore.reconcile()
     BlockerStore.schedulePassEnd()
+    BlockerStore.measureUsage()
   }
 
   private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -77,6 +78,9 @@ final class BlockerPlugin: NSObject {
 
     case "drainEvents":
       result(BlockerStore.drainEvents())
+
+    case "measuredMinutes":
+      result(BlockerStore.measuredMinutes())
 
     case "grantPass":
       guard let key = arguments["key"] as? String, let minutes = arguments["minutes"] as? Int

@@ -6,6 +6,7 @@ import 'package:companion/ui/core/widgets/app_toast.dart';
 import 'package:companion/ui/features/memory/memories_sheet.dart';
 import 'package:companion/ui/features/notices/views/notices_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -56,7 +57,7 @@ void main() {
     await notices.add(NoticeKind.quickReviewed, count: 2);
     await pump(tester, NoticesScreen(notices: notices));
 
-    await tester.tap(find.byIcon(Icons.delete_sweep_outlined));
+    await tester.tap(find.byIcon(LucideIcons.list_x));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(notices.all, isEmpty);

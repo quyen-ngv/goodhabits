@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import '../../../core/fx.dart';
 import '../../../core/widgets/app_toast.dart';
 
@@ -14,6 +15,7 @@ import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/companion_character.dart';
 import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/event_text.dart';
+import '../../cutback/views/cutback_text.dart';
 import '../view_models/intercept_view_model.dart';
 import 'break_section.dart' show waitText;
 
@@ -57,7 +59,7 @@ class InterceptScreen extends StatelessWidget {
       ),
     );
     if (viewModel.returnsByHand) {
-      toast.show(message, icon: Icons.timer_rounded);
+      toast.show(message, icon: LucideIcons.timer);
     }
   }
 
@@ -69,7 +71,7 @@ class InterceptScreen extends StatelessWidget {
     final advice = l10n.interceptEmergencyAdvice.split('|');
     final isSure = await showConfirmDialog(
       context,
-      icon: Icons.warning_rounded,
+      icon: LucideIcons.triangle_exclamation_point,
       iconColor: AppColors.warning,
       title: l10n.interceptEmergencyTitle,
       message: [
@@ -221,6 +223,17 @@ class InterceptScreen extends StatelessWidget {
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
+                if (viewModel.cutbackDay case final day?) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    cutbackStanding(l10n, day),
+                    key: const ValueKey('intercept-cutback'),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
                 // A day to remember that is near is worth more than a feed.
                 for (final upcoming in viewModel.upcoming.take(1)) ...[
                   const SizedBox(height: AppSpacing.sm),
@@ -263,8 +276,15 @@ class InterceptScreen extends StatelessWidget {
                                   child: ListTile(
                                     minTileHeight: 56,
                                     title: Text(item.task.title),
+                                    subtitle:
+                                        switch (item.task.reminderMinutes) {
+                                          null => null,
+                                          final minutes => _DueTime(
+                                            minutes: minutes,
+                                          ),
+                                        },
                                     trailing: const Icon(
-                                      Icons.arrow_forward_rounded,
+                                      LucideIcons.arrow_right,
                                     ),
                                     onTap: () {
                                       Fx.success();
@@ -383,6 +403,31 @@ class InterceptScreen extends StatelessWidget {
   }
 }
 
+/// The time of day something on the list is for.
+class _DueTime extends StatelessWidget {
+  const _DueTime({required this.minutes});
+
+  final int minutes;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Row(
+      children: [
+        Icon(LucideIcons.clock, size: 14, color: color),
+        const SizedBox(width: AppSpacing.xs),
+        Text(
+          MaterialLocalizations.of(context).formatTimeOfDay(
+            TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
+            alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+          ),
+          style: TextStyle(color: color),
+        ),
+      ],
+    );
+  }
+}
+
 /// The way in for what cannot wait, in warning yellow with the passes left
 /// today; grey once they are used up.
 class _EmergencyButton extends StatelessWidget {
@@ -406,7 +451,7 @@ class _EmergencyButton extends StatelessWidget {
         label: Text('$left'),
         backgroundColor: scheme.onSurface,
         textColor: scheme.surface,
-        child: Icon(Icons.warning_rounded, color: color),
+        child: Icon(LucideIcons.triangle_exclamation_point, color: color),
       ),
       onPressed: onPressed,
     );
@@ -443,7 +488,10 @@ class _OutOfPasses extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.warning_rounded, color: AppColors.warning),
+              const Icon(
+                LucideIcons.triangle_exclamation_point,
+                color: AppColors.warning,
+              ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(l10n.emergencyOutTitle, style: text.titleSmall),
@@ -586,7 +634,7 @@ class _EventLine extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.event_available_rounded, size: 18, color: color),
+              Icon(LucideIcons.calendar_check, size: 18, color: color),
               const SizedBox(width: AppSpacing.sm),
               Flexible(
                 child: Text(

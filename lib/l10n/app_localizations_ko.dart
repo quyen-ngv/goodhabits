@@ -216,10 +216,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get gardenRule =>
-      '할 일을 끝내거나 스크롤을 참을 때마다 오늘의 식물이 한 단계 자라요. 네 단계면 꽃이 펴요.';
-
-  @override
   String get flowerDaisy => '데이지';
 
   @override
@@ -498,9 +494,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get petNoTreats => '간식이 없어요. 할 일을 하나 끝내면 하나 생겨요.';
-
-  @override
   String get petSectionCharacter => '캐릭터';
 
   @override
@@ -508,9 +501,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get petSectionHome => '집';
-
-  @override
-  String get petSectionMissions => '미션';
 
   @override
   String get petNone => '없음';
@@ -558,37 +548,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeCabin => '오두막';
 
   @override
-  String missionWalkAways(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '스크롤 $count번 참기',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String missionQuietDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '차단 앱 없이 $count일 보내기',
-      one: '차단 앱 없이 하루 보내기',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String missionBlooms(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '꽃 $count송이 피우기',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String missionItemsDone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -599,19 +558,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String missionStreak(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count일 연속 이어가기',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get missionNeedsBlocker => '먼저 멈출 앱을 골라야 조용한 날이 세어져요.';
-
-  @override
   String rewardTreats(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -620,14 +566,6 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String petLockedBy(String mission) {
-    return '잠금 해제 미션: $mission';
-  }
-
-  @override
-  String get petRewardNew => 'NEW';
 
   @override
   String interceptAttempt(int count) {
@@ -2249,29 +2187,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ask5b => '신나게';
 
   @override
-  String get weekTitle => '이번 주';
-
-  @override
-  String weekItems(int target) {
-    return '$target개 끝내기';
-  }
-
-  @override
-  String weekWalks(int target) {
-    return '앱을 $target번 참기';
-  }
-
-  @override
-  String weekBlooms(int target) {
-    return '꽃 $target송이 피우기';
-  }
-
-  @override
-  String weekReward(int count) {
-    return '간식 +$count';
-  }
-
-  @override
   String get guardOffTitle => '앱 일시 정지가 멈췄어요';
 
   @override
@@ -2323,9 +2238,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get rewardTreatsEarned => '간식을 받았어요';
-
-  @override
-  String get rewardWeekDone => '이번 주 목표 달성';
 
   @override
   String rewardGrew(String name) {
@@ -2839,16 +2751,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeIgloo => '이글루';
 
   @override
-  String missionWakeUps(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '아침 $count번 제시간에 일어나기',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get talesByKind =>
       '바위 옆에서 한 시간 동안 가만히 앉아 있었어. 참새가 바위 말고 나한테 앉더라.|따뜻한 담장을 발견해서 안 누울 수가 없었어. 여행 시간이 거의 다 갔지. 그럴 만했어.|귀를 휘날리며 들판을 끝까지 달렸어. 너무 좋아서 다시 달려서 돌아왔지.|벌집이랑 악수했어. 벌들은 예의 바르더라. 이제는 좀 떨어져 다녀.|계단에서 뛰어내리면서 파닥였어. 짧았지만 분명히 날았어.|나뭇가지를 집까지 내내 들고 왔어. 대문에서 안 들어가더라. 아직 상의 중이야.|발자국을 아주 조용히 한참 따라갔어. 내 거였어.|배를 깔고 언덕을 미끄러져 내려왔어. 다 내려와서는 아주 진지하게 걸어 올라갔지.|물고기한테 인사했더니 뭐라고 대답하더라. 날씨 얘기였던 것 같아.|소풍 자리 위를 둥둥 떠서 그늘을 만들어 줬어. 누가 나무한테 고맙다고 했어.|호박을 놀래 주려고 했어. 꿈쩍도 안 해. 정말 용감한 호박이야.|세상을 거꾸로 보려고 잎사귀에 매달렸어. 똑같더라. 오리들만 놀란 표정이고.';
 
@@ -2900,15 +2802,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String tasteMore(String name) {
     return '여행을 다녀올 때마다 $name에 대해 더 알게 돼요.';
   }
-
-  @override
-  String get dayGoalsTitle => '오늘의 작은 목표';
-
-  @override
-  String get dayWalk => '멈춘 앱을 한 번 그냥 지나치기';
-
-  @override
-  String get dayBloom => '오늘의 식물에 꽃 피우기';
 
   @override
   String get petSectionRoom => '방';
@@ -3228,4 +3121,220 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsAiUseHint => '메시지와 답장에 필요한 내용을 Anthropic의 Claude로 보내요.';
+
+  @override
+  String get billOnce => '한 번';
+
+  @override
+  String billStarts(String date) {
+    return '시작일: $date';
+  }
+
+  @override
+  String billNext(String date) {
+    return '다음 결제: $date';
+  }
+
+  @override
+  String get howBlooms => '하루에 좋은 선택을 네 번 하면 그날의 식물이 꽃을 피워요. 하루에 꽃은 한 송이까지예요.';
+
+  @override
+  String get treatsHowTitle => '간식을 얻는 방법';
+
+  @override
+  String get goodItem => '목록의 할 일 하나 끝내기';
+
+  @override
+  String get goodWalk => '멈춘 앱에서 돌아 나오기';
+
+  @override
+  String get goodFocus => '집중 시간 하나 마치기';
+
+  @override
+  String get growToday => '오늘의 식물';
+
+  @override
+  String growLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '좋은 선택 $count번이면 꽃이 펴요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get growDone => '꽃이 폈어요. 내일은 새 씨앗으로 또 한 송이를 피워요.';
+
+  @override
+  String get growHow => '하나마다 한 단계예요. 하루에 한 송이까지라서, 여러 날 할수록 꽃이 늘어요.';
+
+  @override
+  String get flowerUnknownTitle => '아직 만나지 못한 꽃';
+
+  @override
+  String get flowerUnknownBody =>
+      '매일의 씨앗에는 꽃 한 종류가 숨어 있어요. 꽃을 피우면 무엇인지 알 수 있어요. 더 드문 꽃도 있어요.';
+
+  @override
+  String get obPermTitle => '친구에게 필요한 것';
+
+  @override
+  String get obPermBody => '나중에 휴대폰 설정에서 언제든 바꿀 수 있어요.';
+
+  @override
+  String get permNotifyTitle => '알림과 알람';
+
+  @override
+  String get permNotifyBody => '알림이 없으면 목록의 할 일을 알려 줄 수 없어요. 직접 설정한 것만 보내요.';
+
+  @override
+  String get permNotifyOff => '알림이 꺼져 있어요. 휴대폰 설정에서 켤 수 있어요.';
+
+  @override
+  String get permAllow => '허용';
+
+  @override
+  String get permGranted => '허용됨';
+
+  @override
+  String get cutbackTitle => '매주 조금씩 줄이기';
+
+  @override
+  String get cutbackIntro =>
+      '어디까지 줄이고 싶은지 고르세요. 목표는 매주 한 단계씩 내려가고, 도달한 뒤에도 동반자가 계속 지켜봐요. 습관을 위한 계획이며 의학적 치료가 아니에요.';
+
+  @override
+  String get cutbackStart => '오늘 시작';
+
+  @override
+  String get cutbackNeedApps => '먼저 줄이고 싶은 앱을 고르세요.';
+
+  @override
+  String get cutbackRule => '며칠 힘들었나요? 목표가 기다리거나 한 단계 돌아가요. 처음부터 다시 하지 않아요.';
+
+  @override
+  String get cutbackStop => '계획 끝내기';
+
+  @override
+  String get cutbackStopBody => '이 계획의 진행 상황이 지워져요. 앱 멈춤은 그대로예요.';
+
+  @override
+  String get missionToday => '오늘의 미션';
+
+  @override
+  String missionWithin(String goal) {
+    return '선택한 앱은 최대 $goal';
+  }
+
+  @override
+  String missionLeft(String left) {
+    return '오늘 $left 남음';
+  }
+
+  @override
+  String get missionOver => '오늘 목표를 넘었어요. 그럴 수 있어요. 내일 새 미션이 있어요.';
+
+  @override
+  String get missionDone => '오늘은 완료';
+
+  @override
+  String missionDaysDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '미션 $count개 완료',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get missionHow => '하루에 미션 하나. 몇 주에 걸쳐 조금씩 어려워져요. 연속으로 하지 않아도 돼요.';
+
+  @override
+  String get giftNext => '다음 선물';
+
+  @override
+  String giftAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '미션 $count개 후에 받아요',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rewardMissionDone => '미션 완료';
+
+  @override
+  String cutbackUsual(String time) {
+    return '지난 7일 동안 이 앱들을 하루 평균 약 $time 사용했어요.';
+  }
+
+  @override
+  String get cutbackGuess => '평소 하루에 이 앱들을 얼마나 사용하나요?';
+
+  @override
+  String get cutbackGuessNote => '대략이면 돼요. 너무 낮게 잡았다면 사흘 뒤에 바로잡아요.';
+
+  @override
+  String get cutbackTarget => '도달하고 싶은 시간';
+
+  @override
+  String cutbackPerDay(String time) {
+    return '하루 $time';
+  }
+
+  @override
+  String cutbackWeeks(int count, String goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오늘 목표는 $goal. 도달까지 약 $count주.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cutbackFromTo(String from, String to) {
+    return '하루 $from에서 $to(으)로';
+  }
+
+  @override
+  String cutbackWeek(int week) {
+    return '$week주차';
+  }
+
+  @override
+  String get cutbackThen =>
+      '그다음에는 그대로 유지해요. 다시 늘어나면 목표가 한 단계 물러났다가 함께 다시 내려가요.';
+
+  @override
+  String get cutbackDown => '지난주가 좋았으니 목표를 한 단계 낮췄어요.';
+
+  @override
+  String get cutbackStay => '지난주는 들쭉날쭉해서 목표를 그대로 두었어요.';
+
+  @override
+  String get cutbackUp => '지난주는 힘들었으니 목표를 한 단계 되돌렸어요. 잃은 건 없어요.';
+
+  @override
+  String get cutbackThere => '도달했어요. 이제 유지할 차례예요.';
+
+  @override
+  String cutbackKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count주째 유지 중이에요. 동반자가 계속 함께해요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cutbackChange => '목표 바꾸기';
+
+  @override
+  String get cutbackRough => 'iPhone은 앱 사용 시간을 대략만 알려줘서 여기의 시간은 어림값이에요.';
 }

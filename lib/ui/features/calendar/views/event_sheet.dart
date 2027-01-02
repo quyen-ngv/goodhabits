@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../../domain/models/event.dart';
 import '../../../../domain/models/lunar.dart';
@@ -268,7 +269,7 @@ class _EventSheetState extends State<EventSheet> {
                   child: Row(
                     children: [
                       Icon(
-                        _isLunar ? Icons.nightlight_round : Icons.event_rounded,
+                        _isLunar ? LucideIcons.moon : LucideIcons.calendar,
                         size: 20,
                         color: scheme.onSurfaceVariant,
                       ),
@@ -288,8 +289,8 @@ class _EventSheetState extends State<EventSheet> {
                       ),
                       Icon(
                         _isPickingDate
-                            ? Icons.expand_less_rounded
-                            : Icons.expand_more_rounded,
+                            ? LucideIcons.chevron_up
+                            : LucideIcons.chevron_down,
                         color: scheme.onSurfaceVariant,
                       ),
                     ],
@@ -389,7 +390,7 @@ class _EventSheetState extends State<EventSheet> {
               children: [
                 FilterChip(
                   showCheckmark: false,
-                  avatar: const Icon(Icons.repeat_rounded, size: 18),
+                  avatar: const Icon(LucideIcons.repeat, size: 18),
                   label: Text(l10n.eventYearly),
                   selected: _repeats,
                   onSelected: (value) => setState(() {
@@ -398,19 +399,17 @@ class _EventSheetState extends State<EventSheet> {
                   }),
                 ),
                 InputChip(
-                  avatar: const Icon(
-                    Icons.notifications_active_outlined,
-                    size: 18,
-                  ),
+                  avatar: const Icon(LucideIcons.bell_ring, size: 18),
                   label: Text(_remindText(_remindBefore)),
                   onPressed: _nextRemind,
                 ),
                 InputChip(
-                  avatar: const Icon(Icons.schedule_rounded, size: 18),
+                  avatar: const Icon(LucideIcons.clock, size: 18),
                   label: Text(
                     _minutes == null ? l10n.eventAllDay : _clock(_minutes!),
                   ),
                   onPressed: _pickTime,
+                  deleteIcon: const Icon(LucideIcons.x, size: 18),
                   onDeleted: _minutes == null
                       ? null
                       : () => setState(() => _minutes = null),
@@ -424,7 +423,7 @@ class _EventSheetState extends State<EventSheet> {
                   IconButton.filledTonal(
                     tooltip: material.deleteButtonTooltip,
                     color: scheme.error,
-                    icon: const Icon(Icons.delete_outline_rounded),
+                    icon: const Icon(LucideIcons.trash),
                     onPressed: () =>
                         Navigator.of(context).pop(const DeleteEvent()),
                   ),

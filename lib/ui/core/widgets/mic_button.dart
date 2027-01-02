@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'app_toast.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/services/speech_service.dart';
@@ -92,7 +93,7 @@ class _MicButtonState extends State<MicButton> {
       onProblem: (problem) => toast.show(
         speechProblemText(l10n, problem),
         tone: ToastTone.warning,
-        icon: Icons.mic_off_rounded,
+        icon: LucideIcons.mic_off,
       ),
       onDone: () {
         if (mounted) setState(() => _isListening = false);
@@ -116,7 +117,7 @@ class _MicButtonState extends State<MicButton> {
             ? scheme.onError
             : scheme.onSurfaceVariant,
       ),
-      icon: Icon(_isListening ? Icons.stop_rounded : Icons.mic_rounded),
+      icon: Icon(_isListening ? LucideIcons.square : LucideIcons.mic),
     );
   }
 }

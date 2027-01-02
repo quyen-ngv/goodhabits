@@ -3,11 +3,11 @@
 The app has no accounts. A caller is known by the id RevenueCat gave the
 install, which the app sends as `X-Companion-User`; the server asks
 RevenueCat itself whether that id has paid. A paying id gets the Pro
-allowance. Everyone else shares the free allowance of their address, so
-making up ids wins nothing.
+allowance. Everyone else gets the free allowance of their install, and all
+of those at one address share a larger one, so making up installs wins
+little.
 
-Counts are kept in memory: they start over when the server restarts, and
-are right only with a single worker process.
+Counts are kept in the `Ledger`, so a restart does not give them back.
 """
 
 import logging
@@ -20,6 +20,7 @@ from urllib.parse import quote
 import httpx
 
 from .config import Settings
+from .ledger import Ledger
 
 log = logging.getLogger("companion")
 
@@ -45,40 +46,65 @@ class Access:
         settings: Settings,
         http: httpx.AsyncClient,
         now=time.time,
+        ledger: Ledger | None = None,
     ):
         self._settings = settings
+        self._ledger = ledger or Ledger()
         self._http = http
         self._now = now
         # id -> (is Pro, until when that answer is trusted)
         self._plans: dict[str, tuple[bool, float]] = {}
         self._day = ""
-        self._used: dict[str, int] = {}
         # address -> ids it had looked up today
         self._lookups: dict[str, int] = {}
 
-    async def admit(self, user_id: str, address: str) -> bool:
+    async def admit(self, user_id: str, address: str, install: str = "") -> bool:
         """Counts one request for this caller, unless today's are used up."""
-        return (await self.spend(user_id, address)) is not None
+        return (await self.spend(user_id, address, install)) is not None
 
-    async def spend(self, user_id: str, address: str) -> Allowance | None:
+    async def spend(
+        self, user_id: str, address: str, install: str = ""
+    ) -> Allowance | None:
         """Counts one request and says what is left after it, or None when
         today's are used up."""
-        key, limit = await self._account(user_id, address)
-        used = self._used.get(key, 0)
-        if used >= limit:
-            log.warning("Daily allowance used up: %s", key)
+        limits = await self._limits(user_id, address, install)
+        if not self._ledger.take(self._today(), limits):
+            log.warning("Daily allowance used up")
             return None
-        self._used[key] = used + 1
-        return Allowance(left=limit - used - 1, limit=limit)
+        return self._left(limits)
 
     async def allowance(
-        self, user_id: str, address: str, fresh: bool = False
+        self, user_id: str, address: str, install: str = "", fresh: bool = False
     ) -> Allowance:
         """What is left today, without counting anything. With [fresh] a
         remembered "has not paid" is asked about again: the caller may have
         bought a plan a moment ago."""
-        key, limit = await self._account(user_id, address, fresh)
-        return Allowance(left=max(0, limit - self._used.get(key, 0)), limit=limit)
+        return self._left(await self._limits(user_id, address, install, fresh))
+
+    def may_open_session(self, address: str) -> bool:
+        """Counts one token asked for by [address], unless it had enough."""
+        return self._ledger.take(
+            self._today(),
+            {f"sessions:{address}": self._settings.daily_sessions_per_address},
+        )
+
+    def is_within_budget(self) -> bool:
+        """Whether the model may still be asked today, whoever it is for."""
+        budget = self._settings.daily_budget_usd
+        return budget <= 0 or self._ledger.spent(self._today()) < budget
+
+    def add_cost(self, usd: float) -> None:
+        self._ledger.add_spent(self._today(), usd)
+
+    def _today(self) -> str:
+        return datetime.fromtimestamp(self._now(), timezone.utc).date().isoformat()
+
+    def _left(self, limits: dict[str, int]) -> Allowance:
+        """The tightest of [limits] says what is left; the first one is the
+        caller's own, which is the one to tell about."""
+        day = self._today()
+        left = min(n - self._ledger.used(day, key) for key, n in limits.items())
+        return Allowance(left=max(0, left), limit=next(iter(limits.values())))
 
     def resets_at(self) -> datetime:
         """When the counts start over: the next midnight, UTC."""
@@ -87,21 +113,27 @@ class Access:
             hour=0, minute=0, second=0, microsecond=0
         ) + timedelta(days=1)
 
-    async def _account(
-        self, user_id: str, address: str, fresh: bool = False
-    ) -> tuple[str, int]:
-        """The name this caller's requests are counted under, and how many
-        it may make today."""
+    async def _limits(
+        self, user_id: str, address: str, install: str, fresh: bool = False
+    ) -> dict[str, int]:
+        """The names this caller's requests are counted under, its own first,
+        and how many each may make today."""
         settings = self._settings
-        day = datetime.fromtimestamp(self._now(), timezone.utc).date().isoformat()
+        day = self._today()
         if day != self._day:
-            self._day, self._used, self._lookups = day, {}, {}
+            self._day, self._lookups = day, {}
         if await self._is_pro(user_id, address, fresh):
-            return user_id, settings.pro_daily_requests
-        if settings.revenuecat_secret_key.strip():
-            return f"address:{address}", settings.free_daily_requests
-        # Nobody can be checked, so nobody is held to the free allowance.
-        return f"address:{address}", settings.pro_daily_requests
+            return {user_id: settings.pro_daily_requests}
+        if not settings.revenuecat_secret_key.strip():
+            # Nobody can be checked, so nobody is held to the free allowance.
+            return {f"address:{address}": settings.pro_daily_requests}
+        if not install:
+            # An old build, let in with the shared code.
+            return {f"address:{address}": settings.free_daily_requests}
+        return {
+            f"install:{install}": settings.free_daily_requests,
+            f"address:{address}": settings.free_daily_requests_per_address,
+        }
 
     async def _is_pro(
         self, user_id: str, address: str, fresh: bool = False

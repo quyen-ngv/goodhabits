@@ -2,31 +2,34 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/blocking.dart';
+import '../../domain/models/cutback.dart';
 import '../../domain/models/day.dart';
 import '../../domain/models/garden_story.dart';
 import '../../domain/models/journey.dart';
 import '../../domain/models/pet.dart';
 import '../../domain/models/plant.dart';
-import '../../domain/models/wake.dart';
 import '../services/database_service.dart';
 import 'blocker_repository.dart';
+import 'cutback_repository.dart';
 import 'garden_repository.dart';
 
-/// The companion's look and what was earned for it. Missions are counted
-/// from what is already stored (finished items, choices on the pause
-/// screen); only the look, the treats eaten and what was already earned are
-/// kept here.
+/// The companion's look and what was earned for it. Whether a day's mission
+/// was done follows from what is already stored (finished items, minutes on
+/// the paused apps); only the look, the treats eaten and what was already
+/// earned are kept here.
 class PetRepository {
   PetRepository({
     required SharedPreferences preferences,
     required DatabaseService databaseService,
     required GardenRepository gardenRepository,
     required BlockerRepository blockerRepository,
+    CutbackRepository? cutbackRepository,
     GrowthStage Function()? stage,
   }) : _preferences = preferences,
        _databaseService = databaseService,
        _gardenRepository = gardenRepository,
        _blockerRepository = blockerRepository,
+       _cutbackRepository = cutbackRepository,
        _stage = stage;
 
   static const _kindKey = 'pet_kind';
@@ -36,10 +39,10 @@ class PetRepository {
   static const _finishedKey = 'pet_finished';
   static const _seenKey = 'pet_seen';
   static const _quietSinceKey = 'pet_quiet_since';
-  static const _weekClaimedKey = 'pet_week_claimed';
-  static const _dayClaimedKey = 'pet_day_claimed';
+  static const _missionDaysKey = 'pet_mission_days';
+  static const _missionsBeforeKey = 'pet_missions_before';
+  static const _missionNewKey = 'pet_mission_new';
   static const _bonusKey = 'pet_bonus_treats';
-  static const _weekNewKey = 'pet_week_new';
   static const _stageSeenKey = 'pet_stage_seen';
   static const _seasonsKey = 'pet_seasons';
   static const _chapterSeenKey = 'pet_chapter_seen';
@@ -47,10 +50,15 @@ class PetRepository {
   /// Quiet days are looked for this far back at most.
   static const _maxQuietDays = 366;
 
+  /// Days looked back on for a mission that was done but not counted yet:
+  /// nobody has to come by before midnight.
+  static const _missionDays = 7;
+
   final SharedPreferences _preferences;
   final DatabaseService _databaseService;
   final GardenRepository _gardenRepository;
   final BlockerRepository _blockerRepository;
+  final CutbackRepository? _cutbackRepository;
 
   /// How grown the companion is, for its look.
   final GrowthStage Function()? _stage;
@@ -73,15 +81,18 @@ class PetRepository {
   Future<void> setShowsSeasons(bool value) =>
       _preferences.setBool(_seasonsKey, value);
 
-  /// Everything about the companion, seen from [today]. Missions reached
-  /// since the last call are finished here, for good.
+  /// Everything about the companion, seen from [today]. Missions done
+  /// since the last call are counted here, and gifts reached are given, for
+  /// good.
   Future<Pet> load(DateTime today) async {
     final garden = await _gardenRepository.load(today);
     final stats = await _stats(today, garden);
     final finished = {...?_preferences.getStringList(_finishedKey)};
+    final cutback = await _cutbackRepository?.load();
+    final days = await _countMissions(today, garden, cutback);
     final reached = {
-      for (final mission in missions)
-        if (stats.valueOf(mission.metric) >= mission.target) mission.id,
+      for (final gift in gifts)
+        if (days.total >= gift.missions) gift.id,
     };
     if (!finished.containsAll(reached)) {
       finished.addAll(reached);
@@ -89,29 +100,22 @@ class PetRepository {
     }
     if (!_preferences.containsKey(_homeKey)) {
       // The first home stands on the land at once, without being asked.
-      for (final mission in missions) {
-        if (mission.reward case HomeReward(
+      for (final gift in gifts) {
+        if (gift.reward case HomeReward(
           :final home,
-        ) when finished.contains(mission.id)) {
+        ) when finished.contains(gift.id)) {
           await setHome(home);
           break;
         }
       }
     }
-    final days = await _lastDays(today, garden);
-    final week = _week(today, days);
-    await _claimWeek(today, week);
-    await _claimDays(days);
     return Pet(
       look: look,
-      week: week,
-      today: _goalsOf(days[dayKey(today)]!),
+      mission: days.today,
+      missionsDone: days.total,
+      newMission: days.fresh,
+      cutback: cutback,
       bonusTreats: _preferences.getInt(_bonusKey) ?? 0,
-      newWeekly: [
-        for (final name
-            in _preferences.getStringList(_weekNewKey) ?? const <String>[])
-          ?_byName(WeeklyGoal.values, name),
-      ],
       home: _byName(HomeKind.values, _preferences.getString(_homeKey)),
       fed: _preferences.getInt(_fedKey) ?? 0,
       stats: stats,
@@ -138,11 +142,11 @@ class PetRepository {
   Future<void> feed() =>
       _preferences.setInt(_fedKey, (_preferences.getInt(_fedKey) ?? 0) + 1);
 
-  /// The user has now been shown every mission in [ids], and every weekly
-  /// goal reached so far.
+  /// The user has now been shown every gift in [ids], and that the last
+  /// mission was done.
   Future<void> markSeen(Set<String> ids) async {
     await _preferences.setStringList(_seenKey, ids.toList());
-    await _preferences.remove(_weekNewKey);
+    await _preferences.remove(_missionNewKey);
   }
 
   /// How grown the companion was when the user last saw it grow; null
@@ -161,124 +165,71 @@ class PetRepository {
   Future<void> setSeenChapter(GardenChapter chapter) =>
       _preferences.setString(_chapterSeenKey, chapter.name);
 
-  /// Each of the last seven days, which always reach back to Monday: items
-  /// finished, apps walked away from, and the steps its plant grew in
-  /// [garden], where a focus session is one too.
-  Future<Map<String, _DayCounts>> _lastDays(
+  /// The mission of today, and the days whose mission was done. A day counts
+  /// once, whatever its mission was.
+  Future<({DailyMission today, int total, DailyMission? fresh})> _countMissions(
     DateTime today,
     Garden garden,
+    CutbackPlan? cutback,
   ) async {
-    final keys = [
-      for (var back = 6; back >= 0; back--)
-        dayKey(DateTime(today.year, today.month, today.day - back)),
+    final days = [
+      for (var back = _missionDays - 1; back >= 0; back--)
+        DateTime(today.year, today.month, today.day - back),
     ];
     final db = await _databaseService.database;
-    final done = await db.rawQuery(
+    final rows = await db.rawQuery(
       'SELECT day, COUNT(*) AS n FROM completions WHERE day >= ? GROUP BY day',
-      [keys.first],
+      [dayKey(days.first)],
     );
-    final walked = await db.rawQuery(
-      'SELECT day, COUNT(*) AS n FROM intercept_events '
-      'WHERE day >= ? AND outcome = ? GROUP BY day',
-      [keys.first, InterceptOutcome.resisted.name],
-    );
-    Map<String, int> byDay(List<Map<String, Object?>> rows) => {
+    final doneOn = {
       for (final row in rows) row['day']! as String: row['n']! as int,
     };
-    final doneOn = byDay(done);
-    final walkedOn = byDay(walked);
-    return {
-      for (final key in keys)
-        key: (
-          done: doneOn[key] ?? 0,
-          walked: walkedOn[key] ?? 0,
-          steps: garden.stepsByDay[key] ?? 0,
-        ),
-    };
-  }
 
-  /// How far each weekly goal is in the week of [today].
-  Map<WeeklyGoal, int> _week(DateTime today, Map<String, _DayCounts> days) {
-    final monday = dayKey(weekStart(today));
-    final week = [
-      for (final MapEntry(key: day, value: counts) in days.entries)
-        if (day.compareTo(monday) >= 0) counts,
-    ];
-    return {
-      WeeklyGoal.items: week.fold(0, (sum, day) => sum + day.done),
-      WeeklyGoal.walkAways: week.fold(0, (sum, day) => sum + day.walked),
-      WeeklyGoal.blooms: week
-          .where((day) => day.steps >= plantFullSteps)
-          .length,
-    };
-  }
-
-  /// Gives the treats of every goal reached this week, once.
-  Future<void> _claimWeek(DateTime today, Map<WeeklyGoal, int> week) async {
-    final monday = dayKey(weekStart(today));
-    final fresh = await _claim(
-      _weekClaimedKey,
-      {
-        for (final goal in WeeklyGoal.values)
-          if ((week[goal] ?? 0) >= goal.target)
-            '$monday:${goal.name}': goal.treats,
-      },
-      periods: {monday},
-    );
-    if (fresh.isEmpty) return;
-    // Kept until the user has been told.
-    await _preferences.setStringList(_weekNewKey, [
-      ...?_preferences.getStringList(_weekNewKey),
-      for (final entry in fresh) entry.split(':').last,
-    ]);
-  }
-
-  /// Gives the treat of every small goal reached on [days], once. The days
-  /// before today count too, so nobody has to come by before midnight.
-  Future<void> _claimDays(Map<String, _DayCounts> days) =>
-      _claim(_dayClaimedKey, {
-        for (final MapEntry(key: day, value: counts) in days.entries)
-          for (final MapEntry(key: goal, value: count) in _goalsOf(
-            counts,
-          ).entries)
-            if (count >= goal.target) '$day:${goal.name}': DailyGoal.treats,
-      }, periods: days.keys.toSet());
-
-  /// Adds the treats of the entries in [reached] ('day:goal' to treats)
-  /// that were not claimed before, and returns those entries. Claims from
-  /// outside [periods] are over and need no remembering.
-  Future<List<String>> _claim(
-    String key,
-    Map<String, int> reached, {
-    required Set<String> periods,
-  }) async {
-    final claimed = {
-      for (final entry in _preferences.getStringList(key) ?? const <String>[])
-        if (periods.contains(entry.split(':').first)) entry,
-    };
-    final fresh = [
-      for (final entry in reached.keys)
-        if (claimed.add(entry)) entry,
-    ];
-    if (fresh.isEmpty) return fresh;
+    // From here to the writing nothing waits: another look in between must
+    // not count a day twice.
+    final stored = _preferences.getStringList(_missionDaysKey);
+    final counted = {...?stored};
+    // Who was here before there was one mission a day keeps their good days.
+    final before =
+        _preferences.getInt(_missionsBeforeKey) ??
+        garden.stepsByDay.entries
+            .where(
+              (day) =>
+                  day.value >= plantFullSteps &&
+                  day.key.compareTo(dayKey(days.first)) < 0,
+            )
+            .length;
     var bonus = _preferences.getInt(_bonusKey) ?? 0;
-    for (final entry in fresh) {
-      bonus += reached[entry]!;
+    var news = _preferences.getString(_missionNewKey);
+    final missionOn = <String, DailyMission>{};
+    for (final day in days) {
+      final key = dayKey(day);
+      final earlier = counted.where((other) => other.compareTo(key) < 0).length;
+      final mission = switch (cutback?.dayOn(day)) {
+        final planned? when planned.used != null => WithinMission(planned),
+        _ => ItemsMission.after(before + earlier, done: doneOn[key] ?? 0),
+      };
+      missionOn[key] = mission;
+      if (!mission.isDone || !counted.add(key)) continue;
+      // Days from before the first look gave their treats back then.
+      if (stored == null && key != dayKey(today)) continue;
+      bonus += DailyMission.treats;
+      news = key;
     }
-    // Both at once: another look in between must not claim them again.
-    await Future.wait([
-      _preferences.setStringList(key, claimed.toList()),
-      _preferences.setInt(_bonusKey, bonus),
-    ]);
-    return fresh;
+    if (stored == null || counted.length > stored.length) {
+      await Future.wait([
+        _preferences.setStringList(_missionDaysKey, counted.toList()),
+        _preferences.setInt(_missionsBeforeKey, before),
+        _preferences.setInt(_bonusKey, bonus),
+        if (news != null) _preferences.setString(_missionNewKey, news),
+      ]);
+    }
+    return (
+      today: missionOn[dayKey(today)]!,
+      total: before + counted.length,
+      fresh: news == null ? null : missionOn[news],
+    );
   }
-
-  /// How far the small goals of a day are, from what was done on it.
-  Map<DailyGoal, int> _goalsOf(_DayCounts day) => {
-    DailyGoal.items: day.done,
-    DailyGoal.walkAways: day.walked,
-    DailyGoal.bloom: day.steps >= plantFullSteps ? 1 : 0,
-  };
 
   /// What happened on [day].
   Future<DayRecap> _recap(DateTime day, Garden garden) async {
@@ -332,12 +283,6 @@ class PetRepository {
       }
     }
     final done = await db.rawQuery('SELECT COUNT(*) AS n FROM completions');
-    // A morning with several alarms is still one morning.
-    final wakes = await db.rawQuery(
-      'SELECT COUNT(DISTINCT day) AS n FROM alarm_wakes '
-      'WHERE outcome = ? AND seconds <= ?',
-      ['up', Wake.onTimeSeconds],
-    );
     final since = await _quietSince(today);
     return PetStats(
       walkAways: walkAways,
@@ -346,10 +291,7 @@ class PetRepository {
           .where((steps) => steps >= plantFullSteps)
           .length,
       itemsDone: done.first['n']! as int,
-      streak: garden.streak,
-      wakeUps: wakes.first['n']! as int,
       steps: garden.stepsByDay.values.fold(0, (sum, steps) => sum + steps),
-      countsQuietDays: since != null,
     );
   }
 
@@ -391,6 +333,3 @@ class PetRepository {
     return null;
   }
 }
-
-/// What one day came to.
-typedef _DayCounts = ({int done, int walked, int steps});

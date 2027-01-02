@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../../domain/models/companion_mood.dart';
 import '../../../../domain/models/pet.dart';
@@ -327,19 +328,19 @@ class GuardScene extends StatelessWidget {
   /// from its middle) and when it hits.
   static const _apps = [
     (
-      icon: Icons.play_circle_rounded,
+      icon: LucideIcons.circle_play,
       color: Color(0xFFE11D48),
       from: Offset(0.62, -0.5),
       hit: 0.34,
     ),
     (
-      icon: Icons.chat_bubble_rounded,
+      icon: LucideIcons.message_circle,
       color: PlanPalette.chat,
       from: Offset(-0.62, -0.3),
       hit: 0.48,
     ),
     (
-      icon: Icons.photo_rounded,
+      icon: LucideIcons.image,
       color: PlanPalette.money,
       from: Offset(0.62, 0.1),
       hit: 0.62,

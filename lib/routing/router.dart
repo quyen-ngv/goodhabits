@@ -9,6 +9,7 @@ import '../data/repositories/blocker_repository.dart';
 import '../data/repositories/notice_repository.dart';
 import '../ui/features/notices/views/notices_screen.dart';
 import '../data/repositories/penalty_repository.dart';
+import '../data/repositories/cutback_repository.dart';
 import '../data/repositories/event_repository.dart';
 import '../data/repositories/expense_repository.dart';
 import '../data/repositories/bill_repository.dart';
@@ -27,6 +28,7 @@ import '../domain/models/alarm_mission.dart';
 import '../ui/features/alarm/alarm_trial.dart';
 import '../data/services/device_auth_service.dart';
 import '../data/services/photo_picker_service.dart';
+import '../data/services/reminder_service.dart';
 import '../data/services/surface_service.dart';
 import '../domain/models/pet.dart';
 import '../domain/models/task.dart';
@@ -37,6 +39,8 @@ import '../ui/features/blocking/view_models/blocked_apps_view_model.dart';
 import '../ui/features/alarm/view_models/alarm_view_model.dart';
 import '../ui/features/alarm/views/alarm_screen.dart';
 import '../ui/features/blocking/view_models/intercept_view_model.dart';
+import '../ui/features/cutback/view_models/cutback_view_model.dart';
+import '../ui/features/cutback/views/cutback_screen.dart';
 import '../ui/features/focus/view_models/focus_view_model.dart';
 import '../ui/features/focus/views/focus_screen.dart';
 import '../ui/features/blocking/views/blocked_apps_screen.dart';
@@ -146,6 +150,9 @@ GoRouter createRouter(
               onSkipApps: () => context
                   .read<BlockerRepository>()
                   .setBlockedPackages(const {}),
+              onAskNotifications: context
+                  .read<ReminderService>()
+                  .requestPermission,
               onFinished: () {
                 // The free days start counting here.
                 context.read<PlanViewModel>().refresh();
@@ -274,11 +281,25 @@ GoRouter createRouter(
         ),
       ),
       GoRoute(
+        path: Routes.cutback,
+        builder: (context, state) => _Scoped<CutbackViewModel>(
+          create: (context) => CutbackViewModel(
+            cutbackRepository: context.read<CutbackRepository>(),
+            blockerRepository: context.read<BlockerRepository>(),
+          )..load(),
+          builder: (context, viewModel) => CutbackScreen(
+            viewModel: viewModel,
+            pets: context.read<PetViewModel>(),
+            onChooseApps: () => context.push(Routes.apps),
+          ),
+        ),
+      ),
+      GoRoute(
         path: Routes.pet,
         builder: (context, state) => PetScreen(
           viewModel: context.read<PetViewModel>(),
           companionName: context.read<SettingsViewModel>().companionName,
-          onChooseApps: () => context.push(Routes.apps),
+          onOpenMission: () => context.push(Routes.cutback),
           journeys: context.read<JourneyRepository>(),
           opensAtGarden: state.uri.queryParameters['at'] == 'garden',
         ),
@@ -355,6 +376,7 @@ GoRouter createRouter(
             gardenRepository: context.read<GardenRepository>(),
             surfaceService: context.read<SurfaceService>(),
             eventRepository: context.read<EventRepository>(),
+            cutbackRepository: context.read<CutbackRepository>(),
             strictness: context.read<SettingsViewModel>().strictness,
             penaltyFactor: context.read<PenaltyRepository>().factor,
             window: context.read<BlockerRepository>().activeWindow,
