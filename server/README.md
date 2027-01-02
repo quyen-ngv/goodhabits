@@ -45,6 +45,7 @@ Tests: `.venv/Scripts/pip install -r requirements-dev.txt` then
 | `COMPANION_ACCEPT_SHARED_CODE` | `false` | Let builds from before there were tokens in with the code alone. |
 | `COMPANION_STATE_PATH` | `state.db` | The SQLite file with the day's counts (`/data/state.db` in the container). |
 | `COMPANION_DAILY_BUDGET_USD` | `5` | What the model may cost in a day (UTC), everybody together. `0`: no limit. |
+| `COMPANION_MONTHLY_BUDGET_PER_USER_USD` | `1` | What the model may cost for one person in a month (UTC). `0`: no limit. |
 | `COMPANION_PRICE_INPUT`, `_OUTPUT`, `_CACHE_READ`, `_CACHE_WRITE` | `0.10`, `0.50`, `0.01`, `0.125` | US dollars for a million tokens of the model. Check them against Anthropic's price list, and change them with `COMPANION_MODEL`. |
 | `COMPANION_REVENUECAT_SECRET_KEY` | none | RevenueCat's secret key (`sk_...`), to check who has paid. Empty: nobody is checked and every address gets the Pro allowance, for a developer's machine only. |
 | `COMPANION_REVENUECAT_ENTITLEMENT` | `pro` | The entitlement that means "paid". |
@@ -110,7 +111,10 @@ server a friend for the day and not a free model:
   removed with the first request of the next day. Behind a proxy start uvicorn with `--proxy-headers` and
   `--forwarded-allow-ips` so the address is the caller's and not the
   proxy's.
-- **Cost**: each answer's tokens are priced and added up. Past
+- **Cost**: each answer's tokens are priced and added up. A person who has
+  cost `COMPANION_MONTHLY_BUDGET_PER_USER_USD` this month gets 429 until the
+  next one begins (UTC); the sum is kept like the counts, under a hash, and
+  counted by paying id or by install. Past
   `COMPANION_DAILY_BUDGET_USD` the server answers 503 until midnight UTC and
   logs an error. It is counted after each answer, so a few that run at the
   same moment can go slightly over. Still put a monthly spend limit on the

@@ -358,11 +358,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Bien joué. Touche pour choisir quelque chose d\'aujourd\'hui.';
 
   @override
-  String chatHint(String name) {
-    return 'Demande à $name ou planifie…';
-  }
-
-  @override
   String chatOpen(String name) {
     return 'Discuter avec $name';
   }
@@ -383,7 +378,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatEmptyBody =>
-      'Je garde tes tâches et tes habitudes, je note tes dépenses, je retiens les dates et ce qui te concerne, et on parle de ta journée. Le code, les devoirs et les longs textes, ce n\'est pas pour moi.';
+      'Dis-moi quoi noter. Touche une ligne pour commencer :';
 
   @override
   String get chatStarterPlan => 'Planifie ma journée';
@@ -409,7 +404,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatOfflineReply =>
-      'Je ne peux pas encore discuter librement : l\'IA n\'est pas connectée (Réglages). Je peux quand même l\'ajouter à ta liste.';
+      'Je n’ai pas compris. Tape @ pour voir ce que je peux noter, ou mets-le sur ta liste :';
 
   @override
   String get chatOfferAdd => 'Ajouter comme tâche';
@@ -1444,11 +1439,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Notez vos dépenses. Ne manquez aucun jour important.';
 
   @override
-  String get tourChat => 'Parlez-en';
+  String get tourChat => 'Une ligne suffit';
 
   @override
   String get tourChatBody =>
-      'Demandez, planifiez ou tenez un journal en discutant.';
+      'Écris ou dis « café 3 € » ou « appeler maman 9h », et c’est rangé.';
 
   @override
   String obTrialTitle(int days) {
@@ -1591,10 +1586,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chatQuickNoted => 'Noté.';
 
   @override
-  String get chatQuickOffline =>
-      'Je n\'arrive pas à me connecter, mais c\'est noté.';
-
-  @override
   String get settingsGeneral => 'Général';
 
   @override
@@ -1727,11 +1718,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get planAlso =>
-      'Aussi inclus : tâches, habitudes, dépenses et votre assistant.';
+      'Aussi inclus : tâches, habitudes, dépenses, calendrier et notes.';
 
   @override
   String get chatErrorLimit =>
-      'J\'ai utilisé toutes mes réponses IA pour aujourd\'hui. J\'en aurai d\'autres demain.';
+      'Mes réponses par IA sont épuisées pour l’instant. Les lignes avec @ marchent toujours.';
 
   @override
   String get chatErrorLimitPlans => 'Voir les offres pour en avoir plus';
@@ -3253,7 +3244,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsAiUseHint =>
-      'Envoie vos messages, et ce qu’il faut pour y répondre, à Claude d’Anthropic.';
+      'Désactivé tant que tu ne l’actives pas ; l’app s’en passe très bien. Activé, les messages que je ne sais pas lire vont à Claude d’Anthropic, avec ce qu’il faut pour répondre. Les lignes avec @, jamais.';
 
   @override
   String get billOnce => 'Une fois';
@@ -3493,4 +3484,60 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get cutbackRough =>
       'L’iPhone n’indique qu’à peu près la durée d’utilisation : les minutes sont approximatives.';
+
+  @override
+  String get commandSpendExample => '3 € café';
+
+  @override
+  String get commandTodoExample => 'appeler maman demain 9h';
+
+  @override
+  String get commandHabitExample => 'lire tous les jours à 21h';
+
+  @override
+  String get commandEventExample => 'anniversaire de maman 12 mai';
+
+  @override
+  String get commandNoteExample => 'idée cadeau : écharpe bleue';
+
+  @override
+  String get chatHelpIntro =>
+      'Commence par un signe et je le note tout de suite, sans IA :';
+
+  @override
+  String chatHelpOwn(String words) {
+    return '$words marchent aussi.';
+  }
+
+  @override
+  String chatNeedAmount(String example) {
+    return 'C’était combien ? Comme ceci : $example';
+  }
+
+  @override
+  String chatNeedDay(String example) {
+    return 'C’est quel jour ? Comme ceci : $example';
+  }
+
+  @override
+  String chatNeedWords(String example) {
+    return 'Écris-le après le signe : $example';
+  }
+
+  @override
+  String chatUnread(String text) {
+    return 'Je n’ai pas compris « $text ».';
+  }
+
+  @override
+  String get quickAddedNote => 'Ajouté à tes notes';
+
+  @override
+  String get quickEveryDay => 'chaque jour';
+
+  @override
+  String get chatHintSigns => 'Café 3 €, ou tape @';
+
+  @override
+  String get chatSigns => 'Ce que je peux noter';
 }

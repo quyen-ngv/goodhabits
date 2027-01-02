@@ -308,6 +308,30 @@ void main() {
     expect(chat.freshReply, isNull);
   });
 
+  testWidgets('typing @ in the chat shows the signs, and a tap puts one '
+      'into the message', (tester) async {
+    await pumpHome(tester);
+    await tester.tap(find.byType(TextField).last);
+    await tester.pumpAndSettle();
+    // A new chat shows them all with an example; the box offers none yet.
+    expect(find.textContaining('@spend 4.50'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('chat-signs')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('command-event')), findsNWidgets(2));
+
+    await tester.enterText(find.byType(TextField), 'tea @sp');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('command-event')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('command-spend')).last);
+    await tester.pumpAndSettle();
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, 'tea @spend ');
+    expect(find.byKey(const ValueKey('command-spend')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('writing to the companion opens the chat', (tester) async {
     await pumpHome(tester);
 

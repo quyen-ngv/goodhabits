@@ -16,6 +16,8 @@ import '../../domain/models/plant.dart';
 import '../../domain/models/quote.dart';
 import '../../domain/models/schedule.dart';
 import '../../domain/models/task.dart';
+import '../../domain/models/quick_command.dart';
+import '../../domain/models/quick_entry.dart';
 import '../../l10n/app_localizations.dart';
 import '../services/assistant_service.dart';
 import 'event_repository.dart';
@@ -423,17 +425,30 @@ class ChatRepository {
     }
   }
 
-  /// The companion's answer to the last of [messages], which the user
-  /// wrote. [starter] says which ready-made line that was, if any.
   /// The longest anyone waits for one answer, all its rounds together.
   static const answerTimeout = Duration(seconds: 60);
+
+  /// The companion's answer to the last of [messages], which the user
+  /// wrote. [starter] says which ready-made line that was, if any.
+  ///
+  /// What the phone can read by itself it writes down by itself: a line
+  /// with a sign ("@spend 45k coffee") always, a plain one when all of it is
+  /// clear. Only what is left is for the model, when there is one.
 
   Future<ChatMessage> answer(
     List<ChatMessage> messages, {
     ChatStarter? starter,
   }) async {
+    final text = messages.last.text;
+    final read = starter == null ? _quickEntryRepository?.read(text) : null;
+    if (read != null &&
+        (read.hasCommand || (read.isWhole && !wantsAnswer(text)))) {
+      return _writeDown(read);
+    }
     if (!_assistantService.isAvailable) {
-      return _answerOnDevice(messages.last.text, starter);
+      return read != null && read.entries.isNotEmpty
+          ? _writeDown(read)
+          : _answerOnDevice(text, starter);
     }
     final actions = <ChatAction>[];
     try {
@@ -441,7 +456,7 @@ class ChatRepository {
         for (final message in messages)
           if (!message.isError && message.text.isNotEmpty) message,
       ];
-      final text = await _assistantService
+      final reply = await _assistantService
           .reply(
             companionName: _companionName(),
             context: await _situation(),
@@ -458,32 +473,22 @@ class ChatRepository {
           .timeout(answerTimeout);
       return ChatMessage(
         role: ChatRole.companion,
-        text: text,
+        text: reply,
         actions: actions,
       );
     } on Exception catch (error) {
       debugPrint('ChatRepository: $error');
       final failure = error is AssistantException ? error : null;
-      // No connection: a plain "spend 300k lunch" is still written down.
-      // An answer that came back unusable is not that: reading the line
-      // on the phone then would write down things nobody asked for.
-      if ((failure?.isOffline ?? false) && actions.isEmpty) {
-        final noted = await _quickNote(messages.last.text);
-        if (noted != null) {
-          return ChatMessage(
-            role: ChatRole.companion,
-            text: _l10n().chatQuickOffline,
-            actions: [noted],
-          );
-        }
-        // Kept, and looked at again once there is a connection.
-        if (_quickEntryRepository != null) {
-          return ChatMessage(
-            role: ChatRole.companion,
-            text: _l10n().chatQuickKept,
-            isError: true,
-          );
-        }
+      // No connection: kept, and looked at again once there is one. An
+      // answer that came back unusable is not that.
+      final quick = _quickEntryRepository;
+      if ((failure?.isOffline ?? false) && actions.isEmpty && quick != null) {
+        await quick.keepForReview(text);
+        return ChatMessage(
+          role: ChatRole.companion,
+          text: _l10n().chatQuickKept,
+          isError: true,
+        );
       }
       return ChatMessage(
         role: ChatRole.companion,
@@ -1038,14 +1043,6 @@ class ChatRepository {
           ].join('\n'),
         );
       case null:
-        final noted = await _quickNote(text);
-        if (noted != null) {
-          return ChatMessage(
-            role: ChatRole.companion,
-            text: l10n.chatQuickNoted,
-            actions: [noted],
-          );
-        }
         return ChatMessage(
           role: ChatRole.companion,
           text: l10n.chatOfflineReply,
@@ -1059,9 +1056,8 @@ class ChatRepository {
   /// The most lines looked over in one go.
   static const _reviewBatch = 8;
 
-  /// Has the chat model look over the lines the phone read by itself while
-  /// there was no connection: it corrects what was saved wrongly and saves
-  /// what the phone could not read. Returns how many changes it made.
+  /// Has the chat model look over the lines the phone could not read while
+  /// there was no connection. Returns how many things it saved.
   Future<int> reviewQuickEntries() async {
     final quick = _quickEntryRepository;
     if (quick == null || _isReviewing || !_assistantService.isAvailable) {
@@ -1071,39 +1067,25 @@ class ChatRepository {
     if (lines.isEmpty) return 0;
     _isReviewing = true;
     try {
-      final described = <String>[];
-      for (final line in lines) {
-        final saved = await _savedFor(line);
-        // What the person has deleted since needs no second look.
-        if (saved != null) {
-          described.add('- typed ${_stamp(line.at)}: "${line.text}" -> $saved');
-        }
-      }
       final actions = <ChatAction>[];
-      if (described.isNotEmpty) {
-        await _assistantService.reply(
-          companionName: _companionName(),
-          context: [
-            'AUTOMATIC CHECK. This is not a message from the person, and '
-                'nobody reads your answer: use the tools, then answer "OK".',
-            'While there was no connection the phone read the lines below '
-                'with simple rules. Compare each with what it saved. Where '
-                'the title, day, time, amount, note or category is clearly '
-                'wrong, correct it (update_task, update_expense; when the '
-                'kind itself is wrong, delete it and add the right one). '
-                'Where nothing was saved, add a to-do or an expense only if '
-                'the line clearly is one; a line that is just talk is left '
-                'alone. Keep titles in the words the person used. Change '
-                'nothing that is already right.',
-            ...described,
-            '',
-            await _situation(),
-          ].join('\n'),
-          history: [(isUser: true, text: 'Check the lines typed offline.')],
-          tools: _tools,
-          runTool: (name, input) => _runTool(name, input, actions),
-        );
-      }
+      await _assistantService.reply(
+        companionName: _companionName(),
+        context: [
+          'AUTOMATIC CHECK. This is not a message from the person, and '
+              'nobody reads your answer: use the tools, then answer "OK".',
+          'While there was no connection the person typed the lines below, '
+              'and the phone could not read them. Add a to-do or an expense '
+              'only if a line clearly is one; a line that is just talk is '
+              'left alone. Keep titles in the words the person used.',
+          for (final line in lines)
+            '- typed ${_stamp(line.at)}: "${line.text}"',
+          '',
+          await _situation(),
+        ].join('\n'),
+        history: [(isUser: true, text: 'Check the lines typed offline.')],
+        tools: _tools,
+        runTool: (name, input) => _runTool(name, input, actions),
+      );
       await quick.dropReviewed(lines.length);
       return actions.length;
     } on Exception catch (error) {
@@ -1115,27 +1097,6 @@ class ChatRepository {
     }
   }
 
-  /// What the phone saved for [line], in words for the model; null when it
-  /// saved something that is gone by now.
-  Future<String?> _savedFor(QuickPending line) async {
-    if (line.taskId case final id?) {
-      final task = await _taskRepository.find(id);
-      if (task == null) return null;
-      final minutes = task.reminderMinutes;
-      return 'saved to-do id ${task.id}: title "${task.title}", '
-          'day ${task.dueDate == null ? 'none' : dayKey(task.dueDate!)}, '
-          'time ${minutes == null ? 'none' : _clockText(minutes)}';
-    }
-    if (line.expenseId case final id?) {
-      final expense = await _expenseRepository.find(id);
-      if (expense == null) return null;
-      return 'saved expense id ${expense.id}: amount ${expense.amount}, '
-          'note "${expense.note}", category ${expense.category.name}, '
-          'day ${dayKey(expense.day)}';
-    }
-    return 'nothing saved';
-  }
-
   static String _clockText(int minutes) =>
       '${(minutes ~/ 60).toString().padLeft(2, '0')}:'
       '${(minutes % 60).toString().padLeft(2, '0')}';
@@ -1143,27 +1104,51 @@ class ChatRepository {
   static String _stamp(DateTime at) =>
       '${dayKey(at)} ${_clockText(at.hour * 60 + at.minute)}';
 
-  /// Saves [text] when it reads as an expense or a to-do on its own, and
-  /// returns the chip that says so.
-  Future<ChatAction?> _quickNote(String text) async {
-    try {
-      final saved = await _quickEntryRepository?.save(text);
-      return switch (saved) {
-        null => null,
-        (task: final task?, expense: _) => ChatAction(
-          ChatActionKind.taskAdded,
-          task.title,
-        ),
-        (task: _, expense: final expense?) => ChatAction(
-          ChatActionKind.expenseAdded,
-          _label(expense),
-        ),
-        _ => null,
-      };
-    } on Exception catch (error) {
-      debugPrint('ChatRepository: quick entry failed: $error');
-      return null;
+  /// Saves what was read, and says what that was and what is missing.
+  Future<ChatMessage> _writeDown(QuickRead read) async {
+    final l10n = _l10n();
+    final quick = _quickEntryRepository!;
+    final actions = <ChatAction>[];
+    var hasFailed = false;
+    for (final entry in read.entries) {
+      try {
+        final saved = await quick.write(entry);
+        actions.add(
+          ChatAction(switch (entry) {
+            QuickExpense() => ChatActionKind.expenseAdded,
+            QuickTodo() => ChatActionKind.taskAdded,
+            QuickEvent() => ChatActionKind.eventAdded,
+            QuickNote() => ChatActionKind.noteAdded,
+          }, quick.describe(saved)),
+        );
+      } on Exception catch (error) {
+        debugPrint('ChatRepository: quick entry failed: $error');
+        hasFailed = true;
+      }
     }
+    return ChatMessage(
+      role: ChatRole.companion,
+      text: [
+        if (actions.isNotEmpty) l10n.chatQuickNoted,
+        if (hasFailed) l10n.quickFailed,
+        for (final problem in read.problems)
+          switch (problem.gap) {
+            QuickGap.amount => l10n.chatNeedAmount(
+              quickExample(l10n, problem.command!),
+            ),
+            QuickGap.day => l10n.chatNeedDay(
+              quickExample(l10n, problem.command!),
+            ),
+            QuickGap.words => l10n.chatNeedWords(
+              quickExample(l10n, problem.command!),
+            ),
+            QuickGap.past => l10n.eventPassed,
+            QuickGap.unread => l10n.chatUnread(_short(problem.text)),
+          },
+        if (read.asksHelp) quickHelp(l10n),
+      ].join('\n'),
+      actions: actions,
+    );
   }
 
   static String _short(String text, [int maxLength = _maxTitleLength]) {
@@ -1212,4 +1197,30 @@ class ChatRepository {
     final minutes = int.parse(match.group(2)!);
     return hours < 24 && minutes < 60 ? hours * 60 + minutes : null;
   }
+}
+
+/// A line that shows how [command] is used: "@spend 45k coffee".
+String quickExample(AppLocalizations l10n, QuickCommand command) {
+  final example = switch (command) {
+    QuickCommand.spend => l10n.commandSpendExample,
+    QuickCommand.todo => l10n.commandTodoExample,
+    QuickCommand.habit => l10n.commandHabitExample,
+    QuickCommand.event => l10n.commandEventExample,
+    QuickCommand.note => l10n.commandNoteExample,
+    QuickCommand.help => '',
+  };
+  return '${quickSign(command)} $example'.trim();
+}
+
+/// Everything that can be typed, one line each.
+String quickHelp(AppLocalizations l10n) {
+  final own = quickSignsIn(l10n.localeName);
+  return [
+    l10n.chatHelpIntro,
+    '',
+    for (final command in quickCommands) quickExample(l10n, command),
+    '',
+    l10n.quickNoticeBody,
+    if (own.isNotEmpty) l10n.chatHelpOwn(own.join(', ')),
+  ].join('\n');
 }

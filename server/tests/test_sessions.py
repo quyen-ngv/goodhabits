@@ -92,7 +92,8 @@ def test_each_install_has_its_own_allowance_up_to_that_of_the_address():
     )
 
     def spend(install, address="1.1.1.1"):
-        return asyncio.run(access.spend("", address, install))
+        allowance = asyncio.run(access.spend("", address, install))
+        return allowance and allowance[:2]
 
     assert [spend("one"), spend("one"), spend("one")] == [(1, 2), (0, 2), None]
     assert spend("two") == (0, 2)

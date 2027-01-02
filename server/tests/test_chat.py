@@ -344,6 +344,17 @@ def test_a_caller_past_the_daily_allowance_is_refused():
     assert client.post("/v1/chat", json=body).status_code == 429
 
 
+def test_a_caller_who_cost_enough_this_month_is_refused():
+    messages = FakeMessages([{"type": "text", "text": "Hi"}], "end_turn")
+    client = client_for(messages, monthly_budget_per_user_usd=0.000001)
+    body = {"messages": [{"role": "user", "content": "hello"}]}
+
+    assert client.post("/v1/chat", json=body).status_code == 200
+    refused = client.post("/v1/chat", json=body)
+    assert refused.status_code == 429
+    assert refused.headers["x-credits-left"] == "0"
+
+
 def test_answers_carry_what_is_left_and_asking_for_it_is_free():
     messages = FakeMessages([{"type": "text", "text": "Hi"}], "end_turn")
     client = client_for(messages, pro_daily_requests=1)

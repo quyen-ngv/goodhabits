@@ -102,12 +102,20 @@ class CreditCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final color = _creditColor(context, status.left, status.limit);
     final resetsAt = status.resetsAt?.toLocal();
+    final localizations = MaterialLocalizations.of(context);
     final refill = resetsAt == null
         ? null
-        : MaterialLocalizations.of(context).formatTimeOfDay(
-            TimeOfDay.fromDateTime(resetsAt),
-            alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-          );
+        : [
+            // The credits of a month that has run out are further off.
+            if (resetsAt.difference(DateTime.now()) > const Duration(days: 1))
+              localizations.formatShortMonthDay(resetsAt),
+            localizations.formatTimeOfDay(
+              TimeOfDay.fromDateTime(resetsAt),
+              alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(
+                context,
+              ),
+            ),
+          ].join(', ');
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.lg),
       padding: const EdgeInsets.all(AppSpacing.md),

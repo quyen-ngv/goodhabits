@@ -342,11 +342,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shieldNudgeBody => '做得好！点一下，从今天的事里挑一件。';
 
   @override
-  String chatHint(String name) {
-    return '问问$name，或安排点事…';
-  }
-
-  @override
   String chatOpen(String name) {
     return '和$name聊天';
   }
@@ -366,8 +361,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get chatEmptyBody =>
-      '我帮你管待办和习惯、记花销、记日子和关于你的事，也陪你聊聊今天。写代码、做作业、写长文就不是我的事啦。';
+  String get chatEmptyBody => '告诉我要记什么。点一行开始：';
 
   @override
   String get chatStarterPlan => '帮我安排今天';
@@ -390,7 +384,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatErrorKey => 'AI 服务器拒绝了。请检查设置里的服务器地址。';
 
   @override
-  String get chatOfflineReply => '还不能自由聊天：AI 未连接（见设置）。不过可以帮你加到清单里。';
+  String get chatOfflineReply => '这句我没读懂。输入 @ 看看我能记什么，或者直接加到清单：';
 
   @override
   String get chatOfferAdd => '加为待办';
@@ -1385,10 +1379,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tourMoneyBody => '记下花销，不错过重要日子。';
 
   @override
-  String get tourChat => '聊一聊';
+  String get tourChat => '一行就够';
 
   @override
-  String get tourChatBody => '聊着天就能提问、做计划、写日记。';
+  String get tourChatBody => '打字或说“咖啡 20元”“9点 给妈妈打电话”，就记到对的地方。';
 
   @override
   String obTrialTitle(int days) {
@@ -1524,9 +1518,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatQuickNoted => '已记下。';
 
   @override
-  String get chatQuickOffline => '我现在连不上网，不过已经记下了。';
-
-  @override
   String get settingsGeneral => '通用';
 
   @override
@@ -1653,10 +1644,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get planStatQuiet => '天没有刷';
 
   @override
-  String get planAlso => '还包含：待办、习惯、记账和你的助手。';
+  String get planAlso => '还包含：待办、习惯、记账、日历和笔记。';
 
   @override
-  String get chatErrorLimit => '今天的 AI 回答次数已用完，明天会有新的次数。';
+  String get chatErrorLimit => 'AI 回答暂时用完了。带 @ 的行照常能记。';
 
   @override
   String get chatErrorLimitPlans => '查看套餐，获得更多次数';
@@ -3105,7 +3096,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAiUse => 'AI 回答';
 
   @override
-  String get settingsAiUseHint => '把你的消息和回答所需的内容发送给 Anthropic 的 Claude。';
+  String get settingsAiUseHint =>
+      '默认关闭，不开也能正常使用。开启后，我读不懂的消息会连同回答所需的内容发送给 Anthropic 的 Claude。带 @ 的行永远不会发送。';
 
   @override
   String get billOnce => '一次';
@@ -3319,4 +3311,59 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cutbackRough => 'iPhone 只提供大致的使用时长，这里的分钟数为估算。';
+
+  @override
+  String get commandSpendExample => '20元 咖啡';
+
+  @override
+  String get commandTodoExample => '明天9点 给妈妈打电话';
+
+  @override
+  String get commandHabitExample => '每天21点 看书';
+
+  @override
+  String get commandEventExample => '妈妈生日 5月12日';
+
+  @override
+  String get commandNoteExample => '礼物想法：蓝色围巾';
+
+  @override
+  String get chatHelpIntro => '用符号开头，我马上记下，不用 AI：';
+
+  @override
+  String chatHelpOwn(String words) {
+    return '也可以写 $words。';
+  }
+
+  @override
+  String chatNeedAmount(String example) {
+    return '花了多少？这样写：$example';
+  }
+
+  @override
+  String chatNeedDay(String example) {
+    return '是哪一天？这样写：$example';
+  }
+
+  @override
+  String chatNeedWords(String example) {
+    return '把内容写在符号后面：$example';
+  }
+
+  @override
+  String chatUnread(String text) {
+    return '“$text”没读懂。';
+  }
+
+  @override
+  String get quickAddedNote => '已添加到笔记';
+
+  @override
+  String get quickEveryDay => '每天';
+
+  @override
+  String get chatHintSigns => '咖啡 20元，或输入 @';
+
+  @override
+  String get chatSigns => '我能记的东西';
 }

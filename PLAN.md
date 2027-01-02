@@ -212,11 +212,18 @@ Việc cần làm:
   - Có mục tiêu ngay ngày đầu, không có ngày "chỉ đo". Android lấy mức dùng 7 ngày trước khi cài; iPhone để người dùng ước chừng, đoán thấp quá thì ngày thứ 4 tự chỉnh.
   - Quà mở theo số nhiệm vụ đã xong (1 đến 90), không cần liên tiếp; đồ đã có giữ nguyên.
 - [ ] iOS: đo phút dùng bằng mốc của Screen Time đã viết, chưa build và chưa thử trên máy thật.
-- [ ] Trần chi phí AI cho từng người (đề xuất 1,5 USD mỗi tháng): chờ anh quyết.
+- [x] Trần chi phí AI cho từng người: 1 USD mỗi tháng (anh chốt 02/01), `COMPANION_MONTHLY_BUDGET_PER_USER_USD`.
 - [x] Server AI: mỗi máy một token 6 giờ; bộ đếm lưu SQLite nên khởi động lại không mất; trần chi phí mỗi ngày (mặc định 5 USD). Chi tiết ở `server/README.md`.
 - [ ] Triển khai server mới. Bật `COMPANION_ACCEPT_SHARED_CODE=true` cho tới khi không còn bản app cũ.
 - [ ] Đặt `COMPANION_REVENUECAT_SECRET_KEY` trên server để phân biệt người đã trả tiền.
 - [ ] Xác thực app thật (Play Integrity, App Attest): cần tài khoản Google, Apple, Firebase của anh.
+
+## Giai đoạn 16 — Chat tự ghi bằng ký hiệu, AI chỉ là phần phụ (02/01/2027)
+- [x] Ký hiệu `@spend`, `@todo`, `@habit`, `@event`, `@note` (và tên riêng ở mỗi ngôn ngữ: `@chi`, `@việc`, `@thói quen`, `@lịch`, `@ghi`…): đọc ngay trên máy, không bao giờ gửi cho AI. Thiếu tiền, thiếu ngày thì hỏi lại kèm ví dụ.
+- [x] Câu thường đọc được trọn vẹn ("cà phê 45k", "mai họp 9h") cũng ghi ngay trên máy; một tin nhắn nhiều dòng, nhiều khoản đều được.
+- [x] Phần đọc câu mở rộng ở 13 ngôn ngữ: số tiền (1tr2, 2 triệu rưỡi, 3万5千, 5 mil…), lặp lại (thứ 2, 4, 6; every weekday; 毎週月曜), khoảng giờ, cuối tháng, ngày âm, gõ không dấu. Câu mẫu ở `test/domain/quick_entry_cases.txt` và `quick_command_cases.txt`.
+- [x] Chỉ cho người dùng: chat trống hiện 5 mẫu bấm được, nút @ cạnh ô nhập, gợi ý khi gõ @, gõ `@` hoặc `@help` để xem hướng dẫn.
+- [x] AI tắt sẵn với tất cả mọi người, kể cả người từng bấm Đồng ý; bật trong Cài đặt. Tắt thì ẩn credit. Trang Pro không còn quảng cáo AI.
 
 ## Các quyết định đã chốt (em quyết theo yêu cầu của anh)
 - Phạm vi: làm hết cả 12 giai đoạn, không bỏ mục nào.

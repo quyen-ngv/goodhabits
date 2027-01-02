@@ -11,7 +11,6 @@ import 'guard_strip.dart';
 import '../../pet/view_models/pet_view_model.dart';
 import '../../pet/views/journey_texts.dart';
 import '../../pet/views/reward_celebration.dart';
-import '../../../core/assistant_consent.dart';
 import '../../../core/launch_inbox.dart';
 import '../../../core/fx.dart';
 import '../../../core/widgets/app_toast.dart';
@@ -29,6 +28,7 @@ import '../../../../domain/models/bill.dart';
 import '../../../../domain/models/journey.dart';
 import '../../../../domain/models/expense.dart';
 import '../../../../domain/models/lunar.dart';
+import '../../../../domain/models/quick_command.dart';
 import '../../../../domain/models/task.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../routing/routes.dart';
@@ -47,6 +47,7 @@ import '../../../core/widgets/wide_layout.dart';
 import '../../chat/view_models/chat_view_model.dart';
 import '../../chat/views/chat_history_screen.dart';
 import '../../chat/views/chat_panel.dart';
+import '../../chat/views/command_list.dart';
 import '../../chat/views/voice_screen.dart';
 import '../../memory/memories_sheet.dart';
 import '../../settings/view_models/settings_view_model.dart';
@@ -164,22 +165,25 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _isChat = isChat);
   }
 
-  Future<void> _send() async {
+  void _send() {
     final text = _input.text;
     if (text.trim().isEmpty || widget.chat.isThinking) return;
     if (!mayAdd(context)) return;
-    // Without the user's yes the text stays in the box, unsent.
-    if (!await mayAskAssistant(context) || !mounted) return;
     _input.clear();
     _setChat(true);
     widget.chat.send(text);
+  }
+
+  /// Begins a line with the sign of [command], for the user to finish.
+  void _startCommand(QuickCommand command) {
+    _input.text = '${quickSign(command)} ';
+    _focus.requestFocus();
   }
 
   /// Opens the screen where the companion listens; what is said there is
   /// sent by itself, so coming back lands in the conversation.
   Future<void> _talk() async {
     _focus.unfocus();
-    if (!await mayAskAssistant(context) || !mounted) return;
     final hasSent = await Navigator.of(context).push<bool>(
       PageRouteBuilder(
         opaque: true,
@@ -261,6 +265,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   chat: widget.chat,
                                   companionName: name,
                                   onBack: () => _setChat(false),
+                                  onCommand: _startCommand,
                                 ),
                               ),
                             )
@@ -272,7 +277,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       isChat: _isChat,
                       controller: _input,
                       focusNode: _focus,
-                      hint: AppLocalizations.of(context).chatHint(name),
+                      hint: AppLocalizations.of(context).chatHintSigns,
                       isBusy: widget.chat.isThinking,
                       onSend: _send,
                       onSwipeUp: () => _setChat(true),
@@ -1319,12 +1324,14 @@ class _ChatMode extends StatelessWidget {
     required this.chat,
     required this.companionName,
     required this.onBack,
+    required this.onCommand,
   });
 
   final HomeViewModel viewModel;
   final ChatViewModel chat;
   final String companionName;
   final VoidCallback onBack;
+  final ValueChanged<QuickCommand> onCommand;
 
   @override
   Widget build(BuildContext context) {
@@ -1394,7 +1401,7 @@ class _ChatMode extends StatelessWidget {
                     ],
                   ),
                 ),
-                const CreditPill(),
+                if (chat.hasAssistant) const CreditPill(),
                 PopupMenuButton<VoidCallback>(
                   icon: const Icon(LucideIcons.ellipsis_vertical),
                   tooltip: l10n.chatMenu,
@@ -1427,7 +1434,11 @@ class _ChatMode extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: ChatPanel(viewModel: chat, companionName: companionName),
+          child: ChatPanel(
+            viewModel: chat,
+            companionName: companionName,
+            onCommand: onCommand,
+          ),
         ),
       ],
     );
@@ -1491,6 +1502,36 @@ class _ComposerState extends State<_Composer> {
   void didUpdateWidget(_Composer old) {
     super.didUpdateWidget(old);
     if (!widget.isChat) _showsShortcuts = false;
+  }
+
+  /// The sign being typed where the cursor is: "@sp".
+  static final _typedSign = RegExp(r'(?:^|(?<=\s))[@＠]\S*$');
+
+  RegExpMatch? _signAt(TextEditingValue value) {
+    final cursor = value.selection.isValid
+        ? value.selection.baseOffset
+        : value.text.length;
+    return _typedSign.firstMatch(value.text.substring(0, cursor));
+  }
+
+  /// Puts the sign of [command] where one is being typed.
+  void _complete(QuickCommand command) {
+    final value = controller.value;
+    final typed = _signAt(value);
+    if (typed == null) return;
+    final sign = '${quickSign(command)} ';
+    controller.value = TextEditingValue(
+      text: value.text.replaceRange(typed.start, typed.end, sign),
+      selection: TextSelection.collapsed(offset: typed.start + sign.length),
+    );
+  }
+
+  /// Types the "@" that brings up the list.
+  void _startSign() {
+    final text = controller.text;
+    final needsSpace = text.isNotEmpty && !text.endsWith(' ');
+    controller.text = '$text${needsSpace ? ' ' : ''}@';
+    widget.focusNode.requestFocus();
   }
 
   void _run(VoidCallback action) {
@@ -1593,6 +1634,30 @@ class _ComposerState extends State<_Composer> {
                         )
                       : const SizedBox(width: double.infinity),
                 ),
+                if (widget.isChat)
+                  ListenableBuilder(
+                    listenable: controller,
+                    builder: (context, _) {
+                      final typed = _signAt(controller.value)?.group(0);
+                      final commands = typed == null
+                          ? const <QuickCommand>[]
+                          : quickCommandsFor(typed);
+                      if (commands.isEmpty) return const SizedBox.shrink();
+                      // Room is scarce over an open keyboard.
+                      return ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 200),
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xs,
+                          ),
+                          child: CommandList(
+                            commands: commands,
+                            onPick: _complete,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm + AppSpacing.xs,
@@ -1649,6 +1714,13 @@ class _ComposerState extends State<_Composer> {
                           curve: AppMotion.enter,
                           child: const Icon(LucideIcons.plus),
                         ),
+                      ),
+                    if (widget.isChat)
+                      IconButton(
+                        key: const ValueKey('chat-signs'),
+                        tooltip: l10n.chatSigns,
+                        onPressed: _startSign,
+                        icon: const Icon(LucideIcons.at_sign),
                       ),
                     const Spacer(),
                     if (widget.onTalk case final onTalk?)

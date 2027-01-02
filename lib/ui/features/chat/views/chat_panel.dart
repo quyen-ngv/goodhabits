@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../data/repositories/chat_repository.dart';
 import '../../../../domain/models/chat.dart';
+import '../../../../domain/models/quick_command.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../routing/routes.dart';
 import '../../../core/theme/app_theme.dart';
@@ -15,6 +16,7 @@ import '../../../core/widgets/entrance.dart';
 import '../../plan/view_models/plan_view_model.dart';
 import '../view_models/chat_view_model.dart';
 import 'chat_history_screen.dart';
+import 'command_list.dart';
 
 /// The conversation with the companion, newest message at the bottom.
 class ChatPanel extends StatelessWidget {
@@ -22,10 +24,14 @@ class ChatPanel extends StatelessWidget {
     super.key,
     required this.viewModel,
     required this.companionName,
+    required this.onCommand,
   });
 
   final ChatViewModel viewModel;
   final String companionName;
+
+  /// Puts the sign of a command into the message box.
+  final ValueChanged<QuickCommand> onCommand;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +47,7 @@ class ChatPanel extends StatelessWidget {
                   ? _EmptyChat(
                       companionName: companionName,
                       chats: viewModel.oldChats(),
+                      onCommand: onCommand,
                     )
                   : ListView.builder(
                       // Newest first from the bottom, so the list stays
@@ -141,12 +148,18 @@ class _DayNote extends StatelessWidget {
   }
 }
 
-/// A new chat: a word of welcome, and under it the chats that are over.
+/// A new chat: a word of welcome with what can be written down, and under
+/// it the chats that are over.
 class _EmptyChat extends StatelessWidget {
-  const _EmptyChat({required this.companionName, required this.chats});
+  const _EmptyChat({
+    required this.companionName,
+    required this.chats,
+    required this.onCommand,
+  });
 
   final String companionName;
   final List<OldChat> chats;
+  final ValueChanged<QuickCommand> onCommand;
 
   /// Enough to find the last few; the rest are behind the menu.
   static const _shown = 8;
@@ -156,7 +169,6 @@ class _EmptyChat extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    // Says what it is for, so nobody asks it for what it will not do.
     final greeting = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -176,11 +188,16 @@ class _EmptyChat extends StatelessWidget {
             height: 1.4,
           ),
         ),
+        const SizedBox(height: AppSpacing.sm),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: CommandList(onPick: onCommand),
+        ),
       ],
     );
     if (chats.isEmpty) {
       return Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: greeting,
         ),

@@ -325,7 +325,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   },
                   onTap: () => context.push(Routes.plan),
                 ),
-                if (context.watch<CreditRepository?>()?.status case final now?)
+                if (context.watch<CreditRepository?>()?.status case final now?
+                    when viewModel.allowsAssistant)
                   _Row(
                     icon: LucideIcons.zap,
                     label: l10n.creditsTitle,

@@ -1,4 +1,3 @@
-import 'package:companion/data/repositories/event_repository.dart';
 import 'package:companion/data/repositories/focus_repository.dart';
 import 'package:companion/domain/models/event.dart';
 import 'package:companion/domain/models/expense.dart';
@@ -13,42 +12,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes/fake_services.dart';
 import '../fakes/in_memory_task_repository.dart';
-
-class _InMemoryEvents implements EventRepository {
-  final saved = <LifeEvent>[];
-  var _nextId = 1;
-
-  @override
-  Future<List<LifeEvent>> all() async => [...saved];
-
-  @override
-  Future<List<UpcomingEvent>> upcoming(DateTime from, {int within = 30}) async {
-    final found = [
-      for (final event in saved)
-        if (event.nextOn(from) case final on?)
-          (event: event, on: on, daysLeft: daysBetween(from, on)),
-    ];
-    return found.where((next) => next.daysLeft <= within).toList()
-      ..sort((a, b) => a.on.compareTo(b.on));
-  }
-
-  @override
-  Future<LifeEvent> add(LifeEvent event) async {
-    saved.add(event.withId(_nextId++));
-    return saved.last;
-  }
-
-  @override
-  Future<void> update(LifeEvent event) async =>
-      saved[saved.indexWhere((old) => old.id == event.id)] = event;
-
-  @override
-  Future<void> delete(int eventId) async =>
-      saved.removeWhere((event) => event.id == eventId);
-
-  @override
-  Future<void> syncReminders() async {}
-}
 
 class _FixedFocus implements FocusRepository {
   int minutes = 0;
@@ -73,7 +36,7 @@ void main() {
   final now = DateTime(2026, 3, 10, 9);
   final today = DateTime(2026, 3, 10);
 
-  late _InMemoryEvents events;
+  late InMemoryEventRepository events;
   late _FixedFocus focus;
   late InMemoryTaskRepository tasks;
   late InMemoryExpenseRepository expenses;
@@ -81,7 +44,7 @@ void main() {
   late CalendarViewModel calendar;
 
   setUp(() {
-    events = _InMemoryEvents();
+    events = InMemoryEventRepository();
     focus = _FixedFocus();
     tasks = InMemoryTaskRepository();
     expenses = InMemoryExpenseRepository();

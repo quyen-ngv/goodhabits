@@ -118,10 +118,10 @@ def test_what_is_left_goes_down_with_each_request_and_asking_is_free():
     access = access_for(RevenueCat(), pro_daily_requests=2)
 
     def left():
-        return asyncio.run(access.allowance(PAID, "1.1.1.1"))
+        return asyncio.run(access.allowance(PAID, "1.1.1.1"))[:2]
 
     assert left() == left() == (2, 2)
-    assert asyncio.run(access.spend(PAID, "1.1.1.1")) == (1, 2)
+    assert asyncio.run(access.spend(PAID, "1.1.1.1"))[:2] == (1, 2)
     assert left() == (1, 2)
     assert admit(access, PAID)
     assert asyncio.run(access.spend(PAID, "1.1.1.1")) is None
@@ -141,7 +141,58 @@ def test_a_plan_just_bought_counts_at_once_when_asked_afresh():
     assert limit(True) == 9
 
 
+def resets_at(access: Access, user_id: str = PAID) -> str:
+    return asyncio.run(access.allowance(user_id, "1.1.1.1")).resets_at.isoformat()
+
+
 def test_credits_start_over_at_midnight_utc():
-    assert access_for(RevenueCat()).resets_at().isoformat() == (
-        "2027-01-16T00:00:00+00:00"
-    )
+    assert resets_at(access_for(RevenueCat())) == "2027-01-16T00:00:00+00:00"
+
+
+def ask(access: Access, user_id: str, usd: float, install: str = "") -> bool:
+    """One request that costs [usd], unless it is refused."""
+
+    async def request() -> bool:
+        if not await access.admit(user_id, "1.1.1.1", install):
+            return False
+        access.add_cost(usd)
+        return True
+
+    return asyncio.run(request())
+
+
+def test_one_person_costs_no_more_than_the_budget_of_a_month():
+    now = [NOW]
+    access = access_for(RevenueCat(), clock=lambda: now[0])
+
+    assert ask(access, PAID, 0.6)
+    assert ask(access, PAID, 0.6)
+    assert not ask(access, PAID, 0.6)
+    assert asyncio.run(access.allowance(PAID, "1.1.1.1")).left == 0
+    assert resets_at(access) == "2027-02-01T00:00:00+00:00"
+
+    # Others go on, each with a sum of their own.
+    assert ask(access, UNPAID, 0.9, install="one")
+    assert ask(access, UNPAID, 0.9, install="one")
+    assert not ask(access, UNPAID, 0.9, install="one")
+    assert ask(access, UNPAID, 0.9, install="two")
+
+    # The next day changes nothing, the next month does.
+    now[0] += 86_400
+    assert not ask(access, PAID, 0.6)
+    now[0] += 17 * 86_400
+    assert ask(access, PAID, 0.6)
+
+
+def test_the_last_day_of_a_month_points_at_the_next_morning():
+    last = NOW + 16 * 86_400
+    access = access_for(RevenueCat(), clock=lambda: last)
+
+    assert ask(access, PAID, 1.0)
+    assert resets_at(access) == "2027-02-01T00:00:00+00:00"
+
+
+def test_without_a_monthly_budget_nobody_is_held_to_one():
+    access = access_for(RevenueCat(), monthly_budget_per_user_usd=0)
+
+    assert all(ask(access, PAID, 5.0) for _ in range(3))

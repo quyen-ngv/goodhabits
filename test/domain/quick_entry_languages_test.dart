@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:companion/domain/models/quick_command.dart';
 import 'package:companion/domain/models/quick_entry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,6 +18,21 @@ String _read(String text, DateTime now) {
     isCapture: isCapture,
     isMonthFirst: isMonthFirst,
   );
+  return _describe(entry);
+}
+
+/// The same for `quick_command_cases.txt`, where "\n" in the text is a new
+/// line and several results stand next to each other.
+String _readAll(String text, DateTime now) {
+  final read = readQuickText(text.replaceAll(r'\n', '\n'), now);
+  return [
+    for (final entry in read.entries) _describe(entry),
+    for (final problem in read.problems) 'no ${problem.gap.name}',
+    if (read.asksHelp) 'help',
+  ].join(' ; ');
+}
+
+String _describe(QuickEntry? entry) {
   String two(int number) => number.toString().padLeft(2, '0');
   String day(DateTime? day) =>
       day == null ? '-' : '${day.year}-${two(day.month)}-${two(day.day)}';
@@ -24,9 +40,20 @@ String _read(String text, DateTime now) {
     null => 'nothing',
     QuickExpense(:final draft, day: final spentOn) =>
       'spent ${draft.amount} "${draft.note}" ${day(spentOn)}',
-    QuickTodo(:final title, day: final dueOn, :final minutes) =>
+    QuickTodo(
+      :final title,
+      day: final dueOn,
+      :final minutes,
+      :final weekdays,
+    ) =>
       'todo "$title" ${day(dueOn)} '
-          '${minutes == null ? '-' : '${minutes ~/ 60}:${two(minutes % 60)}'}',
+          '${minutes == null ? '-' : '${minutes ~/ 60}:${two(minutes % 60)}'}'
+          '${weekdays == null ? '' : ' every $weekdays'}',
+    QuickEvent(:final event) =>
+      'event "${event.title}" ${event.isLunar ? 'lunar ' : ''}'
+          '${event.day}/${event.month}/${event.year ?? 'yearly'} '
+          '${event.minutes == null ? '-' : '${event.minutes! ~/ 60}:${two(event.minutes! % 60)}'}',
+    QuickNote(:final body) => 'note "${body.replaceAll('\n', '|')}"',
   };
 }
 
@@ -52,4 +79,16 @@ void main() {
       expect(_read(input.substring(3), now), expected);
     });
   }
+
+  group('signs', () {
+    final lines = File(
+      'test/domain/quick_command_cases.txt',
+    ).readAsLinesSync().where((line) => line.trim().isNotEmpty);
+    for (final line in lines) {
+      final [input, expected] = line.split(' => ');
+      test(input, () {
+        expect(_readAll(input.substring(3), now), expected);
+      });
+    }
+  });
 }

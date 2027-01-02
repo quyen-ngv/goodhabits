@@ -80,6 +80,8 @@ void main() {
     quick = QuickEntryRepository(
       taskRepository: tasks,
       expenseRepository: expenses,
+      eventRepository: InMemoryEventRepository(),
+      noteRepository: InMemoryNoteRepository(),
       surfaceService: surface,
       settingsRepository: SettingsRepository(
         await SharedPreferences.getInstance(),
@@ -91,12 +93,15 @@ void main() {
 
   tearDown(() => databaseService.close());
 
+  Future<QuickSaved?> save(String text) async =>
+      (await quick.save(text)).firstOrNull;
+
   Future<List<String>> titlesOn(DateTime day) async => [
     for (final item in await tasks.itemsFor(day)) item.task.title,
   ];
 
   test('a line with an amount becomes an expense of that day', () async {
-    final saved = await quick.save('spend 300k lunch');
+    final saved = await save('spend 300k lunch');
 
     expect(saved?.expense?.amount, 300000);
     expect(saved?.expense?.note, 'lunch');
@@ -104,7 +109,7 @@ void main() {
   });
 
   test('a to-do for a later day waits out of sight until that day', () async {
-    final saved = await quick.save('todo call mum tomorrow 9am');
+    final saved = await save('todo call mum tomorrow 9am');
 
     expect(saved?.task?.title, 'call mum');
     expect(saved?.task?.reminderMinutes, 9 * 60);
@@ -115,13 +120,13 @@ void main() {
   });
 
   test('a time that has passed today means tomorrow', () async {
-    final saved = await quick.save('todo stretch 9am');
+    final saved = await save('todo stretch 9am');
 
     expect(dayKey(saved!.task!.dueDate!), dayKey(DateTime(2026, 3, 11)));
   });
 
   test('a line that is neither is left alone', () async {
-    expect(await quick.save('how are you today?'), isNull);
+    expect(await save('how are you today?'), isNull);
     expect(await titlesOn(now), isEmpty);
   });
 
@@ -169,6 +174,8 @@ void main() {
     final broken = QuickEntryRepository(
       taskRepository: tasks,
       expenseRepository: _FullDisk(),
+      eventRepository: InMemoryEventRepository(),
+      noteRepository: InMemoryNoteRepository(),
       surfaceService: surface,
       settingsRepository: SettingsRepository(
         await SharedPreferences.getInstance(),

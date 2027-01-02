@@ -92,13 +92,16 @@ class SettingsRepository {
   Future<void> setSendsHeadsUp(bool value) =>
       _preferences.setBool('heads_up', value);
 
-  /// Whether the user agreed that what they write to the companion, and
-  /// what it needs to know to answer, is sent to the model. Null until they
-  /// were asked.
-  bool? get allowsAssistant => _preferences.getBool('allows_assistant');
+  /// Whether the user switched the AI on, and with it agreed that what they
+  /// write to the companion, and what it needs to know to answer, is sent to
+  /// the model. Null, and so off, until they do: the app needs none of it.
+  ///
+  /// An older build kept a yes under `allows_assistant`. There was no
+  /// chatting without it then, so it does not count as having wanted this.
+  bool? get allowsAssistant => _preferences.getBool('uses_assistant');
 
   Future<void> setAllowsAssistant(bool value) =>
-      _preferences.setBool('allows_assistant', value);
+      _preferences.setBool('uses_assistant', value);
 
   /// Whether touches and finished things make a small sound.
   bool get hasSounds => _preferences.getBool('sounds') ?? true;

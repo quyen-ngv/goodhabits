@@ -71,6 +71,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     preferences = await SharedPreferences.getInstance();
+    await SettingsRepository(preferences).setAllowsAssistant(true);
     AppLocalizations l10n() => lookupAppLocalizations(const Locale('vi'));
     tasks = InMemoryTaskRepository();
     expenses = InMemoryExpenseRepository();
@@ -78,6 +79,8 @@ void main() {
     quick = QuickEntryRepository(
       taskRepository: tasks,
       expenseRepository: expenses,
+      eventRepository: InMemoryEventRepository(),
+      noteRepository: InMemoryNoteRepository(),
       surfaceService: NoSurfaceService(),
       settingsRepository: SettingsRepository(preferences),
       l10n: l10n,
@@ -106,94 +109,49 @@ void main() {
   ];
 
   group('the lines kept for a second look', () {
-    test('hold what was saved and what could not be read', () async {
-      final todo = await quick.save('Mai ăn trưa 12h');
-      final spent = await quick.save('cà phê 45k');
-      expect(await quick.save('hôm nay mệt quá'), isNull);
+    test('hold only what could not be read', () async {
+      expect(await quick.save('Mai ăn trưa 12h'), hasLength(1));
+      expect(await quick.save('cà phê 45k'), hasLength(1));
+      expect(await quick.save('hôm nay mệt quá'), isEmpty);
 
-      final pending = quick.pendingReview;
-      expect(pending.map((line) => line.text), [
-        'Mai ăn trưa 12h',
-        'cà phê 45k',
-        'hôm nay mệt quá',
-      ]);
-      expect(pending[0].taskId, todo!.task!.id);
-      expect(pending[1].expenseId, spent!.expense!.id);
-      expect(pending[2].taskId, isNull);
-      expect(pending[2].expenseId, isNull);
-      expect(pending[0].at, now);
+      expect(quick.pendingReview, [(text: 'hôm nay mệt quá', at: now)]);
+    });
+
+    test('are not kept while the AI is off', () async {
+      await SettingsRepository(preferences).setAllowsAssistant(false);
+
+      expect(await quick.save('hôm nay mệt quá'), isEmpty);
+      expect(quick.pendingReview, isEmpty);
     });
 
     test('let the oldest go past thirty, and drop from the front', () async {
       for (var index = 0; index < 33; index++) {
-        await quick.save('todo việc $index', isCapture: true);
+        await quick.save('hôm nay mệt $index');
       }
       expect(quick.pendingReview, hasLength(30));
-      expect(quick.pendingReview.first.text, 'todo việc 3');
+      expect(quick.pendingReview.first.text, 'hôm nay mệt 3');
 
       await quick.dropReviewed(8);
       expect(quick.pendingReview, hasLength(22));
-      expect(quick.pendingReview.first.text, 'todo việc 11');
+      expect(quick.pendingReview.first.text, 'hôm nay mệt 11');
     });
   });
 
   group('the look by the model once there is a connection', () {
-    test('tells it each line and what the phone made of it', () async {
-      await quick.save('Mai ăn trưa 12h');
+    test('tells it the lines and nothing about what was saved', () async {
       await quick.save('cà phê 45k');
       await quick.save('hôm nay mệt quá');
 
       expect(await chat.reviewQuickEntries(), 0);
 
       final context = assistant.contexts.single;
-      expect(context, contains('"Mai ăn trưa 12h" -> saved to-do id'));
-      expect(context, contains('title "ăn trưa", day 2026-03-11, time 12:00'));
-      expect(context, contains('"cà phê 45k" -> saved expense id'));
-      expect(context, contains('amount 45000'));
-      expect(context, contains('"hôm nay mệt quá" -> nothing saved'));
+      expect(context, contains('- typed 2026-03-10 20:00: "hôm nay mệt quá"'));
+      expect(context, isNot(contains('"cà phê 45k"')));
       expect(quick.pendingReview, isEmpty);
-    });
-
-    test('lets it move a to-do to the right day and time', () async {
-      // The phone takes a time already past as tomorrow; the person meant
-      // Friday.
-      final saved = await quick.save('họp với sếp 9h', isCapture: true);
-      final id = saved!.task!.id;
-      assistant.calls = [
-        (
-          'update_task',
-          {'task_id': id, 'date': '2026-03-13', 'reminder_time': '09:30'},
-        ),
-      ];
-
-      expect(await chat.reviewQuickEntries(), 1);
-
-      final task = await tasks.find(id);
-      expect(dayKey(task!.dueDate!), '2026-03-13');
-      expect(task.reminderMinutes, 9 * 60 + 30);
-      expect(task.title, 'họp với sếp');
-      expect(await titlesOn(DateTime(2026, 3, 11)), isEmpty);
-      expect(await titlesOn(DateTime(2026, 3, 13)), ['họp với sếp']);
-      expect(quick.pendingReview, isEmpty);
-    });
-
-    test('lets it take the day off a to-do, or delete a later one', () async {
-      final first = await quick.save('todo gọi mẹ mai');
-      final second = await quick.save('todo nộp báo cáo thứ sáu');
-      assistant.calls = [
-        ('update_task', {'task_id': first!.task!.id, 'date': ''}),
-        ('delete_task', {'task_id': second!.task!.id}),
-      ];
-
-      await chat.reviewQuickEntries();
-
-      expect((await tasks.find(first.task!.id))!.dueDate, isNull);
-      expect(await tasks.find(second.task!.id), isNull);
-      expect(assistant.results, everyElement(isNot(startsWith('Failed'))));
     });
 
     test('lets it save what the phone could not read', () async {
-      expect(await quick.save('sinh nhật Lan cuối tháng nhớ mua quà'), isNull);
+      expect(await quick.save('Lan sắp sinh nhật rồi đấy'), isEmpty);
       assistant.calls = [
         (
           'add_task',
@@ -210,7 +168,7 @@ void main() {
     });
 
     test('keeps the lines when the model cannot be reached', () async {
-      await quick.save('Mai ăn trưa 12h');
+      await quick.save('hôm nay mệt quá');
       assistant.isDown = true;
 
       expect(await chat.reviewQuickEntries(), 0);
@@ -222,18 +180,9 @@ void main() {
       expect(quick.pendingReview, isEmpty);
     });
 
-    test('does not ask about what the person deleted since', () async {
-      final saved = await quick.save('Mai ăn trưa 12h');
-      await tasks.delete(saved!.task!.id);
-
-      expect(await chat.reviewQuickEntries(), 0);
-      expect(assistant.contexts, isEmpty);
-      expect(quick.pendingReview, isEmpty);
-    });
-
     test('goes through a long list eight lines at a time', () async {
       for (var index = 0; index < 10; index++) {
-        await quick.save('todo việc $index', isCapture: true);
+        await quick.save('hôm nay mệt $index');
       }
 
       await chat.reviewQuickEntries();
@@ -250,6 +199,8 @@ void main() {
       QuickEntryRepository inCountry(String country) => QuickEntryRepository(
         taskRepository: tasks,
         expenseRepository: expenses,
+        eventRepository: InMemoryEventRepository(),
+        noteRepository: InMemoryNoteRepository(),
         surfaceService: NoSurfaceService(),
         settingsRepository: SettingsRepository(preferences),
         l10n: () => lookupAppLocalizations(const Locale('en')),
@@ -258,10 +209,10 @@ void main() {
       );
 
       final american = await inCountry('US').save('todo dentist 4/5');
-      expect(dayKey(american!.task!.dueDate!), '2026-04-05');
+      expect(dayKey(american.single.task!.dueDate!), '2026-04-05');
 
       final british = await inCountry('GB').save('todo dentist 4/5');
-      expect(dayKey(british!.task!.dueDate!), '2026-05-04');
+      expect(dayKey(british.single.task!.dueDate!), '2026-05-04');
     },
   );
 }

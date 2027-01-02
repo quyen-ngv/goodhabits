@@ -163,27 +163,11 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
     create: (_) => CraftRepository(preferences: preferences),
   ),
   Provider<EventRepository>(
-    create: (context) {
-      final settings = context.read<SettingsRepository>();
-      return EventRepository(
-        databaseService: context.read<DatabaseService>(),
-        reminderService: context.read<ReminderService>(),
-        texts: () {
-          final l10n = _l10n(settings.localeCode);
-          return (
-            today: l10n.eventToday,
-            inDays: (days) => eventWhenText(l10n, days),
-            date: (event) => eventDateText(l10n, event),
-          );
-        },
-        headsUp: (event) => _headsUp(
-          settings,
-          title: event.title,
-          minutes: event.minutes,
-          turn: event.id,
-        ),
-      );
-    },
+    create: (context) => _events(
+      context.read<SettingsRepository>(),
+      context.read<DatabaseService>(),
+      context.read<ReminderService>(),
+    ),
   ),
   Provider<UserDataRepository>(
     create: (context) => UserDataRepository(
@@ -425,6 +409,8 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
       return QuickEntryRepository(
         taskRepository: context.read<TaskRepository>(),
         expenseRepository: context.read<ExpenseRepository>(),
+        eventRepository: context.read<EventRepository>(),
+        noteRepository: context.read<NoteRepository>(),
         surfaceService: context.read<SurfaceService>(),
         settingsRepository: settings,
         l10n: () => _l10n(settings.localeCode),
@@ -579,6 +565,32 @@ HeadsUp? _headsUp(
   );
 }
 
+/// The calendar's events, with their reminders in the language of the app.
+EventRepository _events(
+  SettingsRepository settings,
+  DatabaseService database,
+  ReminderService reminders,
+) {
+  return EventRepository(
+    databaseService: database,
+    reminderService: reminders,
+    texts: () {
+      final l10n = _l10n(settings.localeCode);
+      return (
+        today: l10n.eventToday,
+        inDays: (days) => eventWhenText(l10n, days),
+        date: (event) => eventDateText(l10n, event),
+      );
+    },
+    headsUp: (event) => _headsUp(
+      settings,
+      title: event.title,
+      minutes: event.minutes,
+      turn: event.id,
+    ),
+  );
+}
+
 /// Saves the lines typed into the pinned notification while the app is not
 /// running: only what that needs, and no screen. The database stays open,
 /// because the app may be starting next to this in the same process.
@@ -590,15 +602,18 @@ Future<void> saveTypedInBackground(SharedPreferences preferences) async {
     // The names of months, which a screen would have loaded.
     await GlobalMaterialLocalizations.delegate.load(Locale(l10n.localeName));
     final database = DatabaseService();
+    final reminders = LocalNotificationReminderService(
+      texts: () => _reminderTexts(settings.localeCode),
+    );
     final count = await QuickEntryRepository(
       taskRepository: SqliteTaskRepository(
         databaseService: database,
-        reminderService: LocalNotificationReminderService(
-          texts: () => _reminderTexts(settings.localeCode),
-        ),
+        reminderService: reminders,
         headsUp: (task) => _taskHeadsUp(settings, task),
       ),
       expenseRepository: SqliteExpenseRepository(databaseService: database),
+      eventRepository: _events(settings, database, reminders),
+      noteRepository: SqliteNoteRepository(databaseService: database),
       surfaceService: surfaces,
       settingsRepository: settings,
       l10n: () => l10n,

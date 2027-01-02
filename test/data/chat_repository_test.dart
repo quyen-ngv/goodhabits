@@ -11,6 +11,7 @@ import 'package:companion/domain/models/task.dart';
 import 'package:companion/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fakes/fake_services.dart';
@@ -23,7 +24,7 @@ class ScriptedAssistantService implements AssistantService {
   final List<(String, Map<String, Object?>)> calls;
   final results = <String>[];
   late String context;
-  late List<String> tools;
+  List<String> tools = const [];
 
   @override
   bool get isAvailable => true;
@@ -84,6 +85,9 @@ void main() {
   late InMemoryNoteRepository notes;
   late InMemoryExpenseRepository expenses;
   late InMemoryMemoryRepository memories;
+  late InMemoryEventRepository events;
+
+  setUpAll(() => initializeDateFormatting('en'));
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -91,6 +95,7 @@ void main() {
     notes = InMemoryNoteRepository();
     expenses = InMemoryExpenseRepository();
     memories = InMemoryMemoryRepository();
+    events = InMemoryEventRepository();
   });
 
   Future<(ChatMessage, ScriptedAssistantService)> ask(
@@ -212,70 +217,168 @@ void main() {
     },
   );
 
-  group('when the model fails', () {
-    Future<ChatMessage> failing(AssistantException failure) async {
-      final assistant = ScriptedAssistantService(const [])..failure = failure;
-      final preferences = await SharedPreferences.getInstance();
-      final repository = ChatRepository(
-        preferences: preferences,
-        assistantService: assistant,
-        taskRepository: tasks,
-        noteRepository: notes,
-        gardenRepository: FakeGardenRepository(tasks: tasks),
-        expenseRepository: expenses,
-        memoryRepository: memories,
-        quickEntryRepository: QuickEntryRepository(
-          taskRepository: tasks,
-          expenseRepository: expenses,
-          surfaceService: NoSurfaceService(),
-          settingsRepository: SettingsRepository(preferences),
-          l10n: () => lookupAppLocalizations(const Locale('en')),
-          clock: () => now,
-          country: () => 'VN',
-        ),
-        l10n: () => lookupAppLocalizations(const Locale('en')),
-        companionName: () => 'Momo',
-        clock: () => now,
+  final l10n = lookupAppLocalizations(const Locale('en'));
+
+  /// The answer to [text] in an app that reads lines by itself. [assistant]
+  /// is the model behind it; without one the AI is off.
+  Future<(ChatMessage, QuickEntryRepository)> type(
+    String text, {
+    ScriptedAssistantService? assistant,
+  }) async {
+    final preferences = await SharedPreferences.getInstance();
+    final settings = SettingsRepository(preferences);
+    await settings.setAllowsAssistant(assistant != null);
+    final quick = QuickEntryRepository(
+      taskRepository: tasks,
+      expenseRepository: expenses,
+      eventRepository: events,
+      noteRepository: notes,
+      surfaceService: NoSurfaceService(),
+      settingsRepository: settings,
+      l10n: () => l10n,
+      clock: () => now,
+      country: () => 'VN',
+    );
+    final repository = ChatRepository(
+      preferences: preferences,
+      assistantService: assistant ?? NoAssistantService(),
+      taskRepository: tasks,
+      noteRepository: notes,
+      gardenRepository: FakeGardenRepository(tasks: tasks),
+      expenseRepository: expenses,
+      memoryRepository: memories,
+      quickEntryRepository: quick,
+      l10n: () => l10n,
+      companionName: () => 'Momo',
+      clock: () => now,
+    );
+    final answer = await repository.answer([
+      ChatMessage(role: ChatRole.user, text: text),
+    ]);
+    return (answer, quick);
+  }
+
+  group('lines the phone reads by itself', () {
+    test('each sign writes down its own kind of thing', () async {
+      final (reply, _) = await type(
+        '@spend 45k coffee\n'
+        '@todo call mum tomorrow 9am\n'
+        '@habit read at 9pm\n'
+        "@event mum's birthday 12/5\n"
+        '@note a blue scarf',
       );
-      return repository.answer([
-        const ChatMessage(role: ChatRole.user, text: 'lunch 300k'),
+
+      expect(reply.text, l10n.chatQuickNoted);
+      expect(reply.isError, isFalse);
+      expect(reply.actions.map((action) => action.kind), [
+        ChatActionKind.expenseAdded,
+        ChatActionKind.taskAdded,
+        ChatActionKind.taskAdded,
+        ChatActionKind.eventAdded,
+        ChatActionKind.noteAdded,
       ]);
-    }
+      expect(reply.actions.map((action) => action.label), [
+        '45000.0 · coffee',
+        'call mum · Mar 11 · 9:00\u202fAM',
+        'read · every day · 9:00\u202fPM',
+        "mum's birthday · May 12",
+        'a blue scarf',
+      ]);
+      expect((await expenses.between(now, now)).single.note, 'coffee');
+      expect((await tasks.itemsFor(now)).single.task.kind, TaskKind.habit);
+      expect((await events.all()).single.year, isNull);
+      expect((await notes.all()).single.body, 'a blue scarf');
+    });
 
-    final l10n = lookupAppLocalizations(const Locale('en'));
+    test('a sign never reaches the model, even when the line is '
+        'unclear', () async {
+      for (final text in ['@spend coffee', '@event dentist', '@todo', '@']) {
+        final assistant = ScriptedAssistantService(const []);
+        final (reply, _) = await type(text, assistant: assistant);
+        expect(assistant.tools, isEmpty, reason: text);
+        expect(reply.actions, isEmpty);
+      }
+    });
 
-    test('without a connection the line is still written down', () async {
-      final reply = await failing(
+    test('what is missing is asked for with an example', () async {
+      expect(
+        (await type('@spend coffee')).$1.text,
+        'How much was it? Like this: @spend 4.50 coffee',
+      );
+      expect((await type('@event dentist')).$1.text, contains('Which day'));
+      expect((await type('@todo')).$1.text, contains('behind the sign'));
+      expect((await type('@')).$1.text, contains('@habit read every day 9pm'));
+    });
+
+    test('a clear line needs no model, a question does', () async {
+      final quiet = ScriptedAssistantService(const []);
+      await type('coffee 45k', assistant: quiet);
+      expect(quiet.tools, isEmpty);
+      expect(await expenses.between(now, now), hasLength(1));
+
+      for (final text in [
+        'how much was the coffee for 45k?',
+        'change coffee to 40k',
+        'I feel tired',
+      ]) {
+        final asked = ScriptedAssistantService(const []);
+        await type(text, assistant: asked);
+        expect(asked.tools, isNotEmpty, reason: text);
+      }
+      expect(await expenses.between(now, now), hasLength(1));
+    });
+
+    test('with the AI off, what was not understood is said', () async {
+      final (reply, _) = await type('coffee 45k\nI feel tired');
+      expect(reply.text, contains(l10n.chatUnread('I feel tired')));
+      expect(reply.actions, hasLength(1));
+
+      final (lost, quick) = await type('I feel tired');
+      expect(lost.text, l10n.chatOfflineReply);
+      expect(quick.pendingReview, isEmpty);
+    });
+  });
+
+  group('when the model fails', () {
+    Future<(ChatMessage, QuickEntryRepository)> failing(
+      AssistantException failure,
+    ) => type(
+      'I had lunch for 300k, was that much?',
+      assistant: ScriptedAssistantService(const [])..failure = failure,
+    );
+
+    test('without a connection the line is kept for later', () async {
+      final (reply, quick) = await failing(
         const AssistantException('Network', isOffline: true),
       );
 
-      expect(reply.text, l10n.chatQuickOffline);
-      expect(
-        await expenses.between(DateTime(2026), DateTime(2027)),
-        hasLength(1),
-      );
-    });
-
-    test('an empty answer writes nothing down', () async {
-      final reply = await failing(const AssistantException('Empty answer'));
-
-      expect(reply.isError, isTrue);
-      expect(reply.text, l10n.chatErrorEmpty);
+      expect(reply.text, l10n.chatQuickKept);
+      expect(quick.pendingReview, hasLength(1));
       expect(await expenses.between(DateTime(2026), DateTime(2027)), isEmpty);
     });
 
-    test('the daily limit is said as such, with a way to more', () async {
-      final reply = await failing(
-        const AssistantException('Daily limit reached', statusCode: 429),
+    test('an empty answer writes nothing down', () async {
+      final (reply, quick) = await failing(
+        const AssistantException('Empty answer'),
+      );
+
+      expect(reply.isError, isTrue);
+      expect(reply.text, l10n.chatErrorEmpty);
+      expect(quick.pendingReview, isEmpty);
+      expect(await expenses.between(DateTime(2026), DateTime(2027)), isEmpty);
+    });
+
+    test('the limit is said as such, with a way to more', () async {
+      final (reply, _) = await failing(
+        const AssistantException('Limit reached', statusCode: 429),
       );
 
       expect(reply.text, l10n.chatErrorLimit);
       expect(reply.isLimit, isTrue);
-      expect(await expenses.between(DateTime(2026), DateTime(2027)), isEmpty);
     });
 
     test('a refused access code points at the settings', () async {
-      final reply = await failing(
+      final (reply, _) = await failing(
         const AssistantException('No', statusCode: 401),
       );
 

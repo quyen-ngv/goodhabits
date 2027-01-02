@@ -690,12 +690,6 @@ abstract class AppLocalizations {
   /// **'Nice one. Tap to pick something from today.'**
   String get shieldNudgeBody;
 
-  /// Hint in the message box at the bottom of Home
-  ///
-  /// In en, this message translates to:
-  /// **'Ask {name} or plan something…'**
-  String chatHint(String name);
-
   /// Label of the action that opens the chat
   ///
   /// In en, this message translates to:
@@ -729,7 +723,7 @@ abstract class AppLocalizations {
   /// Text under the heading of the empty chat
   ///
   /// In en, this message translates to:
-  /// **'I keep your to-dos and habits, note what you spend, remember dates and things about you, and chat about your day. Code, homework and long writing are not my thing.'**
+  /// **'Tell me what to write down. Tap one to start:'**
   String get chatEmptyBody;
 
   /// Ready-made message: ask for a plan of the day
@@ -771,7 +765,7 @@ abstract class AppLocalizations {
   /// Companion's answer to free text when no AI is connected
   ///
   /// In en, this message translates to:
-  /// **'I can\'t chat freely yet: AI isn\'t connected (Settings). I can put this on your list, though.'**
+  /// **'I did not get that one. Type @ to see what I can write down, or put it on your list:'**
   String get chatOfflineReply;
 
   /// Button under a chat message that adds the text as a to-do
@@ -2421,13 +2415,13 @@ abstract class AppLocalizations {
   /// Plans and free trial text
   ///
   /// In en, this message translates to:
-  /// **'Talk it over'**
+  /// **'One line is enough'**
   String get tourChat;
 
   /// Plans and free trial text
   ///
   /// In en, this message translates to:
-  /// **'Ask, plan or keep a diary by chatting.'**
+  /// **'Type or say “coffee 4.50” or “call mum 9am” and it is in place.'**
   String get tourChatBody;
 
   /// Title of the walk-through page about the free trial
@@ -2649,12 +2643,6 @@ abstract class AppLocalizations {
   /// Quick note and settings text
   ///
   /// In en, this message translates to:
-  /// **'I can\'t get online right now, but I noted it.'**
-  String get chatQuickOffline;
-
-  /// Quick note and settings text
-  ///
-  /// In en, this message translates to:
   /// **'General'**
   String get settingsGeneral;
 
@@ -2859,13 +2847,13 @@ abstract class AppLocalizations {
   /// Plans screen: what the app is for, cutting down on social media
   ///
   /// In en, this message translates to:
-  /// **'Also inside: to-dos, habits, spending and your assistant.'**
+  /// **'Also inside: to-dos, habits, spending, calendar and notes.'**
   String get planAlso;
 
   /// Chat: the day's allowance of AI answers is used up
   ///
   /// In en, this message translates to:
-  /// **'That\'s all my AI answers for today. I\'ll have more tomorrow.'**
+  /// **'My AI answers are used up for now. Lines with @ still work.'**
   String get chatErrorLimit;
 
   /// Chat: button under the message that the day's AI answers are used up, for someone without a plan
@@ -5079,7 +5067,7 @@ abstract class AppLocalizations {
   /// Notices, messages before something is due, and the use of AI
   ///
   /// In en, this message translates to:
-  /// **'Sends your messages, and what is needed to answer them, to Claude by Anthropic.'**
+  /// **'Off unless you turn it on; the app works without it. On, messages I cannot read myself go to Claude by Anthropic, with what is needed to answer. Lines with @ never do.'**
   String get settingsAiUseHint;
 
   /// No description provided for @billOnce.
@@ -5405,6 +5393,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'iPhone only tells roughly how long apps were used, so the minutes here are approximate.'**
   String get cutbackRough;
+
+  /// No description provided for @commandSpendExample.
+  ///
+  /// In en, this message translates to:
+  /// **'4.50 coffee'**
+  String get commandSpendExample;
+
+  /// No description provided for @commandTodoExample.
+  ///
+  /// In en, this message translates to:
+  /// **'call mum tomorrow 9am'**
+  String get commandTodoExample;
+
+  /// No description provided for @commandHabitExample.
+  ///
+  /// In en, this message translates to:
+  /// **'read every day 9pm'**
+  String get commandHabitExample;
+
+  /// No description provided for @commandEventExample.
+  ///
+  /// In en, this message translates to:
+  /// **'mum’s birthday May 12'**
+  String get commandEventExample;
+
+  /// No description provided for @commandNoteExample.
+  ///
+  /// In en, this message translates to:
+  /// **'gift idea: a blue scarf'**
+  String get commandNoteExample;
+
+  /// No description provided for @chatHelpIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with a sign and I write it down right away, without AI:'**
+  String get chatHelpIntro;
+
+  /// The same signs in the language of the app
+  ///
+  /// In en, this message translates to:
+  /// **'{words} work too.'**
+  String chatHelpOwn(String words);
+
+  /// Spending without an amount
+  ///
+  /// In en, this message translates to:
+  /// **'How much was it? Like this: {example}'**
+  String chatNeedAmount(String example);
+
+  /// An event without a day
+  ///
+  /// In en, this message translates to:
+  /// **'Which day is it? Like this: {example}'**
+  String chatNeedDay(String example);
+
+  /// A sign with nothing behind it
+  ///
+  /// In en, this message translates to:
+  /// **'Write it behind the sign: {example}'**
+  String chatNeedWords(String example);
+
+  /// A line that is none of the things that can be noted
+  ///
+  /// In en, this message translates to:
+  /// **'I could not read “{text}”.'**
+  String chatUnread(String text);
+
+  /// No description provided for @quickAddedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your notes'**
+  String get quickAddedNote;
+
+  /// No description provided for @quickEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'every day'**
+  String get quickEveryDay;
+
+  /// No description provided for @chatHintSigns.
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee 4.50, or type @'**
+  String get chatHintSigns;
+
+  /// No description provided for @chatSigns.
+  ///
+  /// In en, this message translates to:
+  /// **'What I can write down'**
+  String get chatSigns;
 }
 
 class _AppLocalizationsDelegate

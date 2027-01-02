@@ -351,11 +351,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get shieldNudgeBody => 'Tuyệt lắm. Chạm để chọn một việc của hôm nay.';
 
   @override
-  String chatHint(String name) {
-    return 'Hỏi $name hoặc lên kế hoạch…';
-  }
-
-  @override
   String chatOpen(String name) {
     return 'Trò chuyện với $name';
   }
@@ -376,7 +371,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get chatEmptyBody =>
-      'Mình giữ việc cần làm và thói quen, ghi chi tiêu, nhớ ngày quan trọng và những điều về bạn, và trò chuyện về ngày của bạn. Code, bài tập hay viết dài thì mình không làm.';
+      'Nói mình biết cần ghi gì nhé. Chạm một dòng để bắt đầu:';
 
   @override
   String get chatStarterPlan => 'Lên kế hoạch hôm nay';
@@ -402,7 +397,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get chatOfflineReply =>
-      'Mình chưa trò chuyện tự do được vì AI chưa được kết nối (Cài đặt). Nhưng mình có thể thêm việc này vào danh sách.';
+      'Mình chưa hiểu câu này. Gõ @ để xem mình ghi được gì, hoặc thêm luôn vào danh sách:';
 
   @override
   String get chatOfferAdd => 'Thêm thành việc cần làm';
@@ -1399,11 +1394,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tourMoneyBody => 'Ghi lại khoản chi. Không lỡ ngày quan trọng.';
 
   @override
-  String get tourChat => 'Trò chuyện';
+  String get tourChat => 'Gõ một dòng là xong';
 
   @override
   String get tourChatBody =>
-      'Hỏi, lên kế hoạch hoặc viết nhật ký bằng cách chat.';
+      'Gõ hoặc nói “cà phê 45k”, “gọi mẹ 9h” là vào đúng chỗ.';
 
   @override
   String obTrialTitle(int days) {
@@ -1543,10 +1538,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chatQuickNoted => 'Đã ghi.';
 
   @override
-  String get chatQuickOffline =>
-      'Mình chưa lên mạng được, nhưng đã ghi lại rồi.';
-
-  @override
   String get settingsGeneral => 'Chung';
 
   @override
@@ -1679,11 +1670,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get planAlso =>
-      'Kèm theo: việc cần làm, thói quen, chi tiêu và trợ lý.';
+      'Kèm theo: việc cần làm, thói quen, chi tiêu, lịch và ghi chú.';
 
   @override
   String get chatErrorLimit =>
-      'Hôm nay mình đã dùng hết lượt trả lời bằng AI. Mai mình lại có lượt mới nhé.';
+      'Mình dùng hết lượt trả lời bằng AI rồi. Dòng có @ vẫn ghi bình thường nhé.';
 
   @override
   String get chatErrorLimitPlans => 'Xem gói để có thêm lượt';
@@ -3168,7 +3159,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsAiUseHint =>
-      'Gửi tin nhắn của bạn và những gì cần để trả lời tới Claude của Anthropic.';
+      'Mặc định tắt, không có AI app vẫn dùng đủ. Khi bật, câu nào máy không tự đọc được sẽ gửi cho Claude của Anthropic, kèm những gì cần để trả lời. Dòng có @ thì không bao giờ gửi.';
 
   @override
   String get billOnce => 'Một lần';
@@ -3400,4 +3391,60 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get cutbackRough =>
       'iPhone chỉ cho biết gần đúng thời gian dùng app, nên số phút ở đây là ước chừng.';
+
+  @override
+  String get commandSpendExample => '45k cà phê';
+
+  @override
+  String get commandTodoExample => 'gọi mẹ mai 9h';
+
+  @override
+  String get commandHabitExample => 'đọc sách mỗi ngày 21h';
+
+  @override
+  String get commandEventExample => 'sinh nhật mẹ 12/5';
+
+  @override
+  String get commandNoteExample => 'ý tưởng quà: khăn màu xanh';
+
+  @override
+  String get chatHelpIntro =>
+      'Bắt đầu bằng một ký hiệu, mình ghi lại ngay, không cần AI:';
+
+  @override
+  String chatHelpOwn(String words) {
+    return 'Viết $words cũng được.';
+  }
+
+  @override
+  String chatNeedAmount(String example) {
+    return 'Hết bao nhiêu tiền vậy? Viết như này nhé: $example';
+  }
+
+  @override
+  String chatNeedDay(String example) {
+    return 'Vào ngày nào vậy? Viết như này nhé: $example';
+  }
+
+  @override
+  String chatNeedWords(String example) {
+    return 'Viết nội dung ngay sau ký hiệu nhé: $example';
+  }
+
+  @override
+  String chatUnread(String text) {
+    return 'Mình chưa đọc được “$text”.';
+  }
+
+  @override
+  String get quickAddedNote => 'Đã thêm vào ghi chú';
+
+  @override
+  String get quickEveryDay => 'mỗi ngày';
+
+  @override
+  String get chatHintSigns => 'Cà phê 45k, hoặc gõ @';
+
+  @override
+  String get chatSigns => 'Những gì mình ghi được';
 }

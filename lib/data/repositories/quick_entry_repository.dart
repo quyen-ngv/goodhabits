@@ -4,34 +4,41 @@ import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 
 import '../../domain/models/day.dart';
+import '../../domain/models/event.dart';
 import '../../domain/models/expense.dart';
+import '../../domain/models/note.dart';
+import '../../domain/models/quick_command.dart';
 import '../../domain/models/quick_entry.dart';
+import '../../domain/models/schedule.dart';
 import '../../domain/models/task.dart';
 import '../../l10n/app_localizations.dart';
 import '../services/surface_service.dart';
+import 'event_repository.dart';
 import 'expense_repository.dart';
+import 'note_repository.dart';
 import 'settings_repository.dart';
 import 'task_repository.dart';
 
-/// What one typed line became: a to-do or an expense.
-typedef QuickSaved = ({Task? task, Expense? expense});
-
-/// A line read on the phone and what was saved for it, kept until the chat
-/// model can look it over. Both ids are null when nothing was saved.
-typedef QuickPending = ({
-  String text,
-  DateTime at,
-  int? taskId,
-  int? expenseId,
+/// What one typed line became; the others are null.
+typedef QuickSaved = ({
+  Task? task,
+  Expense? expense,
+  LifeEvent? event,
+  Note? note,
 });
 
-/// Turns short typed lines into to-dos and expenses on the phone itself,
-/// with no server: lines from the chat when there is no connection, and
-/// lines typed into the pinned notification while the app was closed.
+/// A line the phone could not read, kept until the chat model can.
+typedef QuickPending = ({String text, DateTime at});
+
+/// Turns short typed lines into to-dos, expenses, events and notes on the
+/// phone itself, with no server: lines from the chat, and lines typed into
+/// the pinned notification while the app was closed.
 class QuickEntryRepository {
   QuickEntryRepository({
     required TaskRepository taskRepository,
     required ExpenseRepository expenseRepository,
+    required EventRepository eventRepository,
+    required NoteRepository noteRepository,
     required SurfaceService surfaceService,
     required SettingsRepository settingsRepository,
     required AppLocalizations Function() l10n,
@@ -40,6 +47,8 @@ class QuickEntryRepository {
     String Function(double amount)? money,
   }) : _taskRepository = taskRepository,
        _expenseRepository = expenseRepository,
+       _eventRepository = eventRepository,
+       _noteRepository = noteRepository,
        _surfaceService = surfaceService,
        _settingsRepository = settingsRepository,
        _l10n = l10n,
@@ -54,6 +63,8 @@ class QuickEntryRepository {
 
   final TaskRepository _taskRepository;
   final ExpenseRepository _expenseRepository;
+  final EventRepository _eventRepository;
+  final NoteRepository _noteRepository;
   final SurfaceService _surfaceService;
   final SettingsRepository _settingsRepository;
   final AppLocalizations Function() _l10n;
@@ -66,35 +77,33 @@ class QuickEntryRepository {
   static String? _deviceCountry() =>
       PlatformDispatcher.instance.locale.countryCode;
 
-  /// Saves [text] as what it reads as, or returns null when it is neither
-  /// an expense nor a to-do. [at] is when it was typed, when that was not
-  /// just now. With [isCapture] every line counts as an entry.
-  Future<QuickSaved?> save(
+  /// What [text] says, with nothing saved yet. [at] is when it was typed,
+  /// when that was not just now. With [isCapture] every line counts as an
+  /// entry.
+  QuickRead read(String text, {DateTime? at, bool isCapture = false}) =>
+      readQuickText(
+        text,
+        at ?? _clock(),
+        isCapture: isCapture,
+        isMonthFirst: _isMonthFirst,
+      );
+
+  /// Saves everything [text] says, and returns what it became: nothing when
+  /// it could not be read.
+  Future<List<QuickSaved>> save(
     String text, {
     DateTime? at,
     bool isCapture = false,
   }) async {
-    final now = at ?? _clock();
-    final saved = await _save(text, now, isCapture);
-    await _keepForReview((
-      text: text.trim().split('\n').first,
-      at: now,
-      taskId: saved?.task?.id,
-      expenseId: saved?.expense?.id,
-    ));
-    return saved;
+    final entries = read(text, at: at, isCapture: isCapture).entries;
+    if (entries.isEmpty) await keepForReview(text, at: at);
+    return [for (final entry in entries) await write(entry, at: at)];
   }
 
-  Future<QuickSaved?> _save(String text, DateTime now, bool isCapture) async {
-    final entry = parseQuickEntry(
-      text,
-      now,
-      isCapture: isCapture,
-      isMonthFirst: _isMonthFirst,
-    );
+  /// Saves one thing that was read.
+  Future<QuickSaved> write(QuickEntry entry, {DateTime? at}) async {
+    final now = at ?? _clock();
     switch (entry) {
-      case null:
-        return null;
       case QuickExpense(:final draft, :final day):
         final expense = await _expenseRepository.add(
           amount: draft.amount,
@@ -102,7 +111,15 @@ class QuickEntryRepository {
           category: draft.category,
           day: day ?? now,
         );
-        return (task: null, expense: expense);
+        return (task: null, expense: expense, event: null, note: null);
+      case QuickTodo(:final title, :final minutes, :final weekdays?):
+        final task = await _taskRepository.add(
+          title: _short(title),
+          kind: TaskKind.habit,
+          reminderMinutes: minutes,
+          schedule: Schedule(weekdays: weekdays),
+        );
+        return (task: task, expense: null, event: null, note: null);
       case QuickTodo(:final title, :final day, :final minutes):
         // "9am" with no day, said at ten, means tomorrow morning.
         final isPast =
@@ -115,8 +132,58 @@ class QuickEntryRepository {
           reminderMinutes: minutes,
           dueDate: isPast ? DateTime(now.year, now.month, now.day + 1) : day,
         );
-        return (task: task, expense: null);
+        return (task: task, expense: null, event: null, note: null);
+      case QuickEvent(:final event):
+        final saved = await _eventRepository.add(event);
+        return (task: null, expense: null, event: saved, note: null);
+      case QuickNote(:final body):
+        final note = await _noteRepository.add(body);
+        return (task: null, expense: null, event: null, note: note);
     }
+  }
+
+  /// [saved] in a few words, with the day and the time it was put on, so a
+  /// line read wrongly shows at a glance.
+  String describe(QuickSaved saved) {
+    final language = _l10n().localeName;
+    final date = DateFormat.MMMd(language);
+    String clock(int minutes) => DateFormat.jm(
+      language,
+    ).format(DateTime(2000, 1, 1, minutes ~/ 60, minutes % 60));
+    final parts = switch (saved) {
+      (:final expense?, task: _, event: _, note: _) => [
+        _money(expense.amount),
+        expense.note,
+        if (dayKey(expense.day) != dayKey(_clock())) date.format(expense.day),
+      ],
+      (:final task?, expense: _, event: _, note: _) => [
+        task.title,
+        if (task.dueDate case final day?) date.format(day),
+        if (task.kind == TaskKind.habit) _repeatText(task.schedule),
+        if (task.reminderMinutes case final minutes?) clock(minutes),
+      ],
+      (:final event?, task: _, expense: _, note: _) => [
+        event.title,
+        if (event.nextOn(_clock()) case final day?) date.format(day),
+        if (event.minutes case final minutes?) clock(minutes),
+      ],
+      (:final note?, task: _, expense: _, event: _) => [
+        _short(note.body.split('\n').first),
+      ],
+      _ => const <String>[],
+    };
+    return parts.where((part) => part.isNotEmpty).join(' · ');
+  }
+
+  String _repeatText(Schedule schedule) {
+    if (schedule.isEveryDay) return _l10n().quickEveryDay;
+    final names = DateFormat.E(_l10n().localeName);
+    return [
+      for (var weekday = 1; weekday <= 7; weekday++)
+        // The 1st of January 2024 was a Monday.
+        if (schedule.hasWeekday(weekday))
+          names.format(DateTime(2024, 1, weekday)),
+    ].join(', ');
   }
 
   /// Whether "1/3" is January the 3rd here: in the United States, and in
@@ -131,12 +198,7 @@ class QuickEntryRepository {
       return [
         for (final line in jsonDecode(_settingsRepository.quickReview) as List)
           if (line case {'text': final String text, 'at': final int at})
-            (
-              text: text,
-              at: DateTime.fromMillisecondsSinceEpoch(at),
-              taskId: line['task'] as int?,
-              expenseId: line['expense'] as int?,
-            ),
+            (text: text, at: DateTime.fromMillisecondsSinceEpoch(at)),
       ];
     } on Object catch (error) {
       debugPrint('Quick notes to review could not be read: $error');
@@ -148,8 +210,14 @@ class QuickEntryRepository {
   Future<void> dropReviewed(int count) =>
       _storePending(pendingReview.skip(count).toList());
 
-  Future<void> _keepForReview(QuickPending line) {
-    final lines = [...pendingReview, line];
+  /// Keeps a line nobody could read for the chat model. Nothing is kept
+  /// for it while the user has it switched off.
+  Future<void> keepForReview(String text, {DateTime? at}) async {
+    if (!(_settingsRepository.allowsAssistant ?? false)) return;
+    final lines = [
+      ...pendingReview,
+      (text: text.trim().split('\n').first, at: at ?? _clock()),
+    ];
     return _storePending(
       lines.length > _maxPending
           ? lines.sublist(lines.length - _maxPending)
@@ -161,12 +229,7 @@ class QuickEntryRepository {
       _settingsRepository.setQuickReview(
         jsonEncode([
           for (final line in lines)
-            {
-              'text': line.text,
-              'at': line.at.millisecondsSinceEpoch,
-              'task': line.taskId,
-              'expense': line.expenseId,
-            },
+            {'text': line.text, 'at': line.at.millisecondsSinceEpoch},
         ]),
       );
 
@@ -177,14 +240,14 @@ class QuickEntryRepository {
     var count = 0;
     try {
       for (final line in await _surfaceService.takeQuickEntries()) {
-        QuickSaved? saved;
+        var saved = const <QuickSaved>[];
         try {
           saved = await save(line.text, at: line.at, isCapture: true);
         } on Exception catch (error) {
           // The other lines still have their turn.
           debugPrint('Saving a quick note failed: $error');
         }
-        if (saved != null) count++;
+        if (saved.isNotEmpty) count++;
         if (!tells) continue;
         try {
           await _tell(line.text, saved);
@@ -207,35 +270,21 @@ class QuickEntryRepository {
     return count;
   }
 
-  Future<void> _tell(String line, QuickSaved? saved) {
+  Future<void> _tell(String line, List<QuickSaved> saved) {
     final l10n = _l10n();
-    final date = DateFormat.MMMd(l10n.localeName);
-    final (title, parts) = switch (saved) {
-      (:final expense?, task: _) => (
-        l10n.quickAddedSpending,
-        [
-          _money(expense.amount),
-          expense.note,
-          if (dayKey(expense.day) != dayKey(_clock())) date.format(expense.day),
-        ],
-      ),
-      (:final task?, expense: _) => (
-        l10n.quickAddedTodo,
-        [
-          task.title,
-          if (task.dueDate case final day?) date.format(day),
-          if (task.reminderMinutes case final minutes?)
-            DateFormat.jm(
-              l10n.localeName,
-            ).format(DateTime(2000, 1, 1, minutes ~/ 60, minutes % 60)),
-        ],
-      ),
-      _ => (l10n.quickFailed, [l10n.quickFailedBody(_short(line))]),
-    };
     return _surfaceService.showQuickResult(
-      title: title,
-      body: parts.where((part) => part.isNotEmpty).join(' · '),
-      isAdded: saved != null,
+      title: switch (saved.firstOrNull) {
+        null => l10n.quickFailed,
+        (expense: _?, task: _, event: _, note: _) => l10n.quickAddedSpending,
+        (event: final event?, task: _, expense: _, note: _) =>
+          l10n.chatActionEvent(event.title),
+        (note: _?, task: _, expense: _, event: _) => l10n.quickAddedNote,
+        _ => l10n.quickAddedTodo,
+      },
+      body: saved.isEmpty
+          ? l10n.quickFailedBody(_short(line))
+          : saved.map(describe).join('\n'),
+      isAdded: saved.isNotEmpty,
     );
   }
 

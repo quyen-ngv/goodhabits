@@ -1,4 +1,4 @@
-"""How much one caller may still ask for today.
+"""How much one caller may still ask for today, and cost this month.
 
 The app has no accounts. A caller is known by the id RevenueCat gave the
 install, which the app sends as `X-Companion-User`; the server asks
@@ -13,6 +13,7 @@ Counts are kept in the `Ledger`, so a restart does not give them back.
 import logging
 import re
 import time
+from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 from typing import NamedTuple
 from urllib.parse import quote
@@ -32,12 +33,18 @@ _REVENUECAT = "https://api.revenuecat.com/v1/subscribers/"
 _MAX_LOOKUPS_PER_ADDRESS = 20
 _MAX_REMEMBERED = 10_000
 
+# Who the running request is counted under, for `Access.add_cost`. Requests
+# run side by side; each has its own.
+_payer: ContextVar[str | None] = ContextVar("payer", default=None)
+
 
 class Allowance(NamedTuple):
     """What a caller may ask for today, and how much of it is left."""
 
     left: int
     limit: int
+    # When there is more again.
+    resets_at: datetime
 
 
 class Access:
@@ -66,11 +73,16 @@ class Access:
         self, user_id: str, address: str, install: str = ""
     ) -> Allowance | None:
         """Counts one request and says what is left after it, or None when
-        today's are used up."""
+        today's are used up or the month has cost enough."""
         limits = await self._limits(user_id, address, install)
+        payer = next(iter(limits))
+        if self._is_month_over(payer):
+            log.warning("Monthly budget of one caller used up")
+            return None
         if not self._ledger.take(self._today(), limits):
             log.warning("Daily allowance used up")
             return None
+        _payer.set(payer)
         return self._left(limits)
 
     async def allowance(
@@ -94,7 +106,17 @@ class Access:
         return budget <= 0 or self._ledger.spent(self._today()) < budget
 
     def add_cost(self, usd: float) -> None:
-        self._ledger.add_spent(self._today(), usd)
+        """Counts what an answer cost, for everybody together and for the
+        caller [spend] let in."""
+        day = self._today()
+        self._ledger.add_spent(day, usd)
+        payer = _payer.get()
+        if payer is not None:
+            self._ledger.add_spent_by(day[:7], payer, usd)
+
+    def _is_month_over(self, payer: str) -> bool:
+        budget = self._settings.monthly_budget_per_user_usd
+        return budget > 0 and self._ledger.spent_by(self._today()[:7], payer) >= budget
 
     def _today(self) -> str:
         return datetime.fromtimestamp(self._now(), timezone.utc).date().isoformat()
@@ -103,11 +125,19 @@ class Access:
         """The tightest of [limits] says what is left; the first one is the
         caller's own, which is the one to tell about."""
         day = self._today()
+        payer, limit = next(iter(limits.items()))
+        midnight = self._next_midnight()
+        if self._is_month_over(payer):
+            # The 28th plus four days is in the next month, however long this
+            # one is.
+            later = midnight.replace(day=28) + timedelta(days=4)
+            first = midnight if midnight.day == 1 else later.replace(day=1)
+            return Allowance(left=0, limit=limit, resets_at=first)
         left = min(n - self._ledger.used(day, key) for key, n in limits.items())
-        return Allowance(left=max(0, left), limit=next(iter(limits.values())))
+        return Allowance(left=max(0, left), limit=limit, resets_at=midnight)
 
-    def resets_at(self) -> datetime:
-        """When the counts start over: the next midnight, UTC."""
+    def _next_midnight(self) -> datetime:
+        """When the day's counts start over, UTC."""
         today = datetime.fromtimestamp(self._now(), timezone.utc)
         return today.replace(
             hour=0, minute=0, second=0, microsecond=0

@@ -181,8 +181,7 @@ class ServerAssistantService implements AssistantService, CreditSource {
 
   @override
   Future<CreditStatus?> loadCredits({bool fresh = false}) async {
-    // Counting what is left sends nothing the user wrote.
-    if (!_hasServer) return null;
+    if (!isAvailable) return null;
     try {
       final answer = await _send(
         fresh ? '/v1/allowance?fresh=true' : '/v1/allowance',

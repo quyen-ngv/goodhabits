@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:companion/data/repositories/event_repository.dart';
 import 'package:companion/data/repositories/chat_repository.dart';
 import 'package:companion/data/repositories/bill_repository.dart';
 import 'package:companion/data/repositories/expense_repository.dart';
@@ -13,6 +14,7 @@ import 'package:companion/data/services/assistant_service.dart';
 import 'package:companion/data/services/blocker_service.dart';
 import 'package:companion/data/services/photo_picker_service.dart';
 import 'package:companion/data/services/reminder_service.dart';
+import 'package:companion/domain/models/event.dart';
 import 'package:companion/domain/models/block_window.dart';
 import 'package:companion/domain/models/blocking.dart';
 import 'package:companion/domain/models/day.dart';
@@ -497,3 +499,40 @@ Future<ChatViewModel> offlineChatViewModel({
   taskRepository: taskRepository,
   onListChanged: onListChanged ?? () async {},
 );
+
+/// The days to remember, kept in a list.
+class InMemoryEventRepository implements EventRepository {
+  final saved = <LifeEvent>[];
+  var _nextId = 1;
+
+  @override
+  Future<List<LifeEvent>> all() async => [...saved];
+
+  @override
+  Future<List<UpcomingEvent>> upcoming(DateTime from, {int within = 30}) async {
+    final found = [
+      for (final event in saved)
+        if (event.nextOn(from) case final on?)
+          (event: event, on: on, daysLeft: daysBetween(from, on)),
+    ];
+    return found.where((next) => next.daysLeft <= within).toList()
+      ..sort((a, b) => a.on.compareTo(b.on));
+  }
+
+  @override
+  Future<LifeEvent> add(LifeEvent event) async {
+    saved.add(event.withId(_nextId++));
+    return saved.last;
+  }
+
+  @override
+  Future<void> update(LifeEvent event) async =>
+      saved[saved.indexWhere((old) => old.id == event.id)] = event;
+
+  @override
+  Future<void> delete(int eventId) async =>
+      saved.removeWhere((event) => event.id == eventId);
+
+  @override
+  Future<void> syncReminders() async {}
+}

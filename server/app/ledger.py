@@ -1,8 +1,9 @@
-"""What has to outlive a restart: today's counts, today's spending and the
-secret that signs sessions. One small SQLite file.
+"""What has to outlive a restart: today's counts, today's spending, what each
+caller cost this month and the secret that signs sessions. One small SQLite
+file.
 
-Nobody is named in it: callers are written down under a keyed hash, and a
-day's rows are removed once the day is over.
+Nobody is named in it: callers are written down under a keyed hash, and the
+rows of a day or a month are removed once it is over.
 """
 
 import hashlib
@@ -25,6 +26,10 @@ class Ledger:
         )
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS spent (day TEXT PRIMARY KEY, usd REAL NOT NULL)"
+        )
+        self._db.execute(
+            "CREATE TABLE IF NOT EXISTS spent_by "
+            "(month TEXT, caller TEXT, usd REAL NOT NULL, PRIMARY KEY (month, caller))"
         )
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS kept (name TEXT PRIMARY KEY, value TEXT NOT NULL)"
@@ -57,6 +62,7 @@ class Ledger:
                 # Only the running day is ever asked about.
                 cursor.execute("DELETE FROM used WHERE day < ?", (day,))
                 cursor.execute("DELETE FROM spent WHERE day < ?", (day,))
+                cursor.execute("DELETE FROM spent_by WHERE month < ?", (day[:7],))
                 if any(self.used(day, key) >= limit for key, limit in limits.items()):
                     cursor.execute("COMMIT")
                     return False
@@ -81,4 +87,18 @@ class Ledger:
             "INSERT INTO spent VALUES (?, ?) "
             "ON CONFLICT (day) DO UPDATE SET usd = usd + excluded.usd",
             (day, usd),
+        )
+
+    def spent_by(self, month: str, caller: str) -> float:
+        row = self._db.execute(
+            "SELECT usd FROM spent_by WHERE month = ? AND caller = ?",
+            (month, self._hash(caller)),
+        ).fetchone()
+        return row[0] if row else 0.0
+
+    def add_spent_by(self, month: str, caller: str, usd: float) -> None:
+        self._db.execute(
+            "INSERT INTO spent_by VALUES (?, ?, ?) "
+            "ON CONFLICT (month, caller) DO UPDATE SET usd = usd + excluded.usd",
+            (month, self._hash(caller), usd),
         )

@@ -214,13 +214,14 @@ class ExpenseDraft {
       'k' || 'nghìn' || 'ngàn' => 1000,
       _ => 1000000,
     };
-    var amount = _number(match.group(1)!);
+    var amount = number(match.group(1)!);
     final tail = match.group(3);
     if (tail != null) {
       // "1tr2" is 1.2 million.
       amount += int.parse(tail) / _pow10(tail.length);
     }
-    amount *= unit;
+    // To the cent: 1.005 thousand is 1005, not a hair under it.
+    amount = (amount * unit * 100).round() / 100;
     if (amount <= 0) return null;
     final note = (text.substring(0, match.start) + text.substring(match.end))
         .replaceAll(RegExp(r'\s+'), ' ')
@@ -237,7 +238,7 @@ class ExpenseDraft {
   ///
   /// With both marks, as in "1,234.56" and "1.234,56", the one that comes
   /// last is the decimal point and the other groups thousands.
-  static double _number(String digits) {
+  static double number(String digits) {
     final lastDot = digits.lastIndexOf('.');
     final lastComma = digits.lastIndexOf(',');
     if (lastDot >= 0 && lastComma >= 0) {

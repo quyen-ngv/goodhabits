@@ -168,7 +168,8 @@ async def require_allowance(
     install: str = Depends(require_session),
     access: Access = Depends(get_access),
 ) -> None:
-    """Counts the call against what this caller may ask for in a day."""
+    """Counts the call against what this caller may ask for in a day, and
+    refuses it once the caller's month has cost enough."""
     if not access.is_within_budget():
         log.error("The day's budget is used up: nobody is answered")
         raise HTTPException(status_code=503, detail="The assistant rests for today")
@@ -177,7 +178,7 @@ async def require_allowance(
     if allowance is None:
         raise HTTPException(
             status_code=429,
-            detail="Daily limit reached",
+            detail="Limit reached",
             headers=_credit_headers(await access.allowance(*caller)),
         )
     response.headers.update(_credit_headers(allowance))
@@ -224,7 +225,7 @@ async def read_allowance(
         left=allowance.left,
         limit=allowance.limit,
         pro_limit=settings.pro_daily_requests,
-        resets_at=access.resets_at(),
+        resets_at=allowance.resets_at,
     )
 
 

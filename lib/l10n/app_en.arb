@@ -434,16 +434,6 @@
   "@shieldNudgeBody": {
     "description": "Text of the notification sent after the user skipped a paused app (iOS)"
   },
-  "chatHint": "Ask {name} or plan something…",
-  "@chatHint": {
-    "description": "Hint in the message box at the bottom of Home",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Momo"
-      }
-    }
-  },
   "chatOpen": "Chat with {name}",
   "@chatOpen": {
     "description": "Label of the action that opens the chat",
@@ -476,7 +466,7 @@
       }
     }
   },
-  "chatEmptyBody": "I keep your to-dos and habits, note what you spend, remember dates and things about you, and chat about your day. Code, homework and long writing are not my thing.",
+  "chatEmptyBody": "Tell me what to write down. Tap one to start:",
   "@chatEmptyBody": {
     "description": "Text under the heading of the empty chat"
   },
@@ -510,7 +500,7 @@
   "@chatErrorKey": {
     "description": "Chat message when the AI key was refused"
   },
-  "chatOfflineReply": "I can't chat freely yet: AI isn't connected (Settings). I can put this on your list, though.",
+  "chatOfflineReply": "I did not get that one. Type @ to see what I can write down, or put it on your list:",
   "@chatOfflineReply": {
     "description": "Companion's answer to free text when no AI is connected"
   },
@@ -1485,11 +1475,11 @@
   "@tourMoneyBody": {
     "description": "Plans and free trial text"
   },
-  "tourChat": "Talk it over",
+  "tourChat": "One line is enough",
   "@tourChat": {
     "description": "Plans and free trial text"
   },
-  "tourChatBody": "Ask, plan or keep a diary by chatting.",
+  "tourChatBody": "Type or say “coffee 4.50” or “call mum 9am” and it is in place.",
   "@tourChatBody": {
     "description": "Plans and free trial text"
   },
@@ -1680,10 +1670,6 @@
   },
   "chatQuickNoted": "Noted.",
   "@chatQuickNoted": {
-    "description": "Quick note and settings text"
-  },
-  "chatQuickOffline": "I can't get online right now, but I noted it.",
-  "@chatQuickOffline": {
     "description": "Quick note and settings text"
   },
   "settingsGeneral": "General",
@@ -1885,11 +1871,11 @@
   "@planStatQuiet": {
     "description": "Plans screen: what the app is for, cutting down on social media"
   },
-  "planAlso": "Also inside: to-dos, habits, spending and your assistant.",
+  "planAlso": "Also inside: to-dos, habits, spending, calendar and notes.",
   "@planAlso": {
     "description": "Plans screen: what the app is for, cutting down on social media"
   },
-  "chatErrorLimit": "That's all my AI answers for today. I'll have more tomorrow.",
+  "chatErrorLimit": "My AI answers are used up for now. Lines with @ still work.",
   "@chatErrorLimit": {
     "description": "Chat: the day's allowance of AI answers is used up"
   },
@@ -3505,7 +3491,7 @@
   "@settingsAiUse": {
     "description": "Notices, messages before something is due, and the use of AI"
   },
-  "settingsAiUseHint": "Sends your messages, and what is needed to answer them, to Claude by Anthropic.",
+  "settingsAiUseHint": "Off unless you turn it on; the app works without it. On, messages I cannot read myself go to Claude by Anthropic, with what is needed to answer. Lines with @ never do.",
   "@settingsAiUseHint": {
     "description": "Notices, messages before something is due, and the use of AI"
   },
@@ -3575,5 +3561,25 @@
   "cutbackKept": "{count, plural, =1{Kept for 1 week. Your companion goes on watching with you.} other{Kept for {count} weeks. Your companion goes on watching with you.}}",
   "@cutbackKept": {"placeholders": {"count": {"type": "int"}}},
   "cutbackChange": "Change the target",
-  "cutbackRough": "iPhone only tells roughly how long apps were used, so the minutes here are approximate."
+  "cutbackRough": "iPhone only tells roughly how long apps were used, so the minutes here are approximate.",
+  "commandSpendExample": "4.50 coffee",
+  "commandTodoExample": "call mum tomorrow 9am",
+  "commandHabitExample": "read every day 9pm",
+  "commandEventExample": "mum’s birthday May 12",
+  "commandNoteExample": "gift idea: a blue scarf",
+  "chatHelpIntro": "Start with a sign and I write it down right away, without AI:",
+  "chatHelpOwn": "{words} work too.",
+  "@chatHelpOwn": {"description": "The same signs in the language of the app", "placeholders": {"words": {"type": "String"}}},
+  "chatNeedAmount": "How much was it? Like this: {example}",
+  "@chatNeedAmount": {"description": "Spending without an amount", "placeholders": {"example": {"type": "String"}}},
+  "chatNeedDay": "Which day is it? Like this: {example}",
+  "@chatNeedDay": {"description": "An event without a day", "placeholders": {"example": {"type": "String"}}},
+  "chatNeedWords": "Write it behind the sign: {example}",
+  "@chatNeedWords": {"description": "A sign with nothing behind it", "placeholders": {"example": {"type": "String"}}},
+  "chatUnread": "I could not read “{text}”.",
+  "@chatUnread": {"description": "A line that is none of the things that can be noted", "placeholders": {"text": {"type": "String"}}},
+  "quickAddedNote": "Added to your notes",
+  "quickEveryDay": "every day",
+  "chatHintSigns": "Coffee 4.50, or type @",
+  "chatSigns": "What I can write down"
 }

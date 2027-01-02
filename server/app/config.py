@@ -47,6 +47,9 @@ class Settings(BaseSettings):
     # What the model may cost in one day, in US dollars, everybody together.
     # Once it is reached nobody is answered until midnight UTC. 0: no limit.
     daily_budget_usd: float = 5.0
+    # What the model may cost for one person in one month (UTC), in US
+    # dollars. 0: no limit.
+    monthly_budget_per_user_usd: float = 1.0
     # US dollars for a million tokens of `model`. Change them with it.
     price_input: float = 0.10
     price_output: float = 0.50

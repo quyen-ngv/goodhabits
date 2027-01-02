@@ -348,11 +348,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shieldNudgeBody => 'えらい！タップして今日のことをひとつ選ぼう。';
 
   @override
-  String chatHint(String name) {
-    return '$nameに相談や計画…';
-  }
-
-  @override
   String chatOpen(String name) {
     return '$nameと話す';
   }
@@ -372,8 +367,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get chatEmptyBody =>
-      'ToDoや習慣の管理、出費のメモ、大事な日やきみのことを覚えたり、一日の話を聞いたりするよ。コード、宿題、長い文章は苦手。';
+  String get chatEmptyBody => '何をメモする？タップして始めてね：';
 
   @override
   String get chatStarterPlan => '今日の計画を立てて';
@@ -396,7 +390,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chatErrorKey => 'AIサーバーに拒否されたよ。設定でサーバーアドレスを確認してね。';
 
   @override
-  String get chatOfflineReply => 'AIが未接続（設定）だから、まだ自由に話せないんだ。でもリストに入れることはできるよ。';
+  String get chatOfflineReply =>
+      'うまく読み取れなかったよ。@ と入力するとメモできることが見られるよ。リストに入れることもできるよ：';
 
   @override
   String get chatOfferAdd => 'ToDoに追加';
@@ -1406,10 +1401,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tourMoneyBody => '出費をメモ。大事な日も逃さない。';
 
   @override
-  String get tourChat => 'おしゃべり';
+  String get tourChat => '一行でOK';
 
   @override
-  String get tourChatBody => '相談も計画も日記も、チャットで。';
+  String get tourChatBody => '「コーヒー 500円」「9時 母に電話」と書くか話すだけ。';
 
   @override
   String obTrialTitle(int days) {
@@ -1545,9 +1540,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chatQuickNoted => 'メモしました。';
 
   @override
-  String get chatQuickOffline => '今はオンラインになれませんが、メモしておきました。';
-
-  @override
   String get settingsGeneral => '一般';
 
   @override
@@ -1674,10 +1666,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planStatQuiet => '日スクロールなし';
 
   @override
-  String get planAlso => 'ほかにも：やること、習慣、支出、アシスタント。';
+  String get planAlso => 'ほかにも：やること、習慣、支出、カレンダー、メモ。';
 
   @override
-  String get chatErrorLimit => '今日のAIの返事はここまでです。明日また使えます。';
+  String get chatErrorLimit => 'AIの返事は今のところ使い切ったよ。@ の行はいつでも使えるよ。';
 
   @override
   String get chatErrorLimitPlans => 'プランを見る';
@@ -3130,7 +3122,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsAiUse => 'AIの返事';
 
   @override
-  String get settingsAiUseHint => 'メッセージと返事に必要な情報をAnthropicのClaudeに送ります。';
+  String get settingsAiUseHint =>
+      'オンにするまでオフです。なくてもアプリは使えます。オンにすると、自分で読み取れないメッセージと返事に必要な情報をAnthropicのClaudeに送ります。@ の行は送りません。';
 
   @override
   String get billOnce => '1回だけ';
@@ -3345,4 +3338,59 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cutbackRough => 'iPhoneはアプリの使用時間をおおまかにしか教えないため、ここの分数は目安です。';
+
+  @override
+  String get commandSpendExample => '500円 コーヒー';
+
+  @override
+  String get commandTodoExample => '明日9時 母に電話';
+
+  @override
+  String get commandHabitExample => '毎日21時 読書';
+
+  @override
+  String get commandEventExample => '母の誕生日 5月12日';
+
+  @override
+  String get commandNoteExample => 'プレゼント案：青いマフラー';
+
+  @override
+  String get chatHelpIntro => '記号で始めると、AIなしですぐにメモするよ：';
+
+  @override
+  String chatHelpOwn(String words) {
+    return '$words でもOK。';
+  }
+
+  @override
+  String chatNeedAmount(String example) {
+    return 'いくらだった？こんなふうに：$example';
+  }
+
+  @override
+  String chatNeedDay(String example) {
+    return '何日？こんなふうに：$example';
+  }
+
+  @override
+  String chatNeedWords(String example) {
+    return '記号のあとに書いてね：$example';
+  }
+
+  @override
+  String chatUnread(String text) {
+    return '「$text」は読み取れなかったよ。';
+  }
+
+  @override
+  String get quickAddedNote => 'メモに追加しました';
+
+  @override
+  String get quickEveryDay => '毎日';
+
+  @override
+  String get chatHintSigns => 'コーヒー 500円、または @';
+
+  @override
+  String get chatSigns => 'メモできること';
 }

@@ -359,11 +359,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shieldNudgeBody => 'Отлично. Нажми и выбери дело на сегодня.';
 
   @override
-  String chatHint(String name) {
-    return 'Спроси $name или спланируй…';
-  }
-
-  @override
   String chatOpen(String name) {
     return 'Чат с $name';
   }
@@ -384,7 +379,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chatEmptyBody =>
-      'Слежу за делами и привычками, записываю траты, помню даты и то, что важно о тебе, и болтаю о твоём дне. Код, домашка и длинные тексты — не моё.';
+      'Скажи, что записать. Нажми на строку, чтобы начать:';
 
   @override
   String get chatStarterPlan => 'Спланируй мой день';
@@ -410,7 +405,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chatOfflineReply =>
-      'Пока не могу болтать свободно: ИИ не подключён (настройки). Но могу добавить это в список.';
+      'Не получилось понять. Введи @, чтобы увидеть, что я могу записать, или добавь это в список:';
 
   @override
   String get chatOfferAdd => 'Добавить в дела';
@@ -1456,10 +1451,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tourMoneyBody => 'Записывай траты. Не пропускай важные дни.';
 
   @override
-  String get tourChat => 'Поговорим';
+  String get tourChat => 'Хватит одной строки';
 
   @override
-  String get tourChatBody => 'Спрашивай, планируй или веди дневник в чате.';
+  String get tourChatBody =>
+      'Напишите или скажите «кофе 300 руб» или «позвонить маме в 9», и всё на месте.';
 
   @override
   String obTrialTitle(int days) {
@@ -1601,10 +1597,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get chatQuickNoted => 'Записано.';
 
   @override
-  String get chatQuickOffline =>
-      'Сейчас не получается выйти в сеть, но я всё записал.';
-
-  @override
   String get settingsGeneral => 'Общее';
 
   @override
@@ -1736,11 +1728,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get planAlso =>
-      'Также внутри: дела, привычки, расходы и ваш ассистент.';
+      'Также внутри: дела, привычки, расходы, календарь и заметки.';
 
   @override
   String get chatErrorLimit =>
-      'На сегодня мои ответы ИИ закончились. Завтра будут новые.';
+      'Ответы ИИ пока закончились. Строки с @ работают по-прежнему.';
 
   @override
   String get chatErrorLimitPlans => 'Тарифы с большим лимитом';
@@ -3297,7 +3289,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsAiUseHint =>
-      'Отправляет ваши сообщения и всё нужное для ответа в Claude от Anthropic.';
+      'Выключено, пока вы не включите: приложение работает и без этого. Если включить, непонятные сообщения отправляются в Claude от Anthropic вместе с нужным для ответа. Строки с @ — никогда.';
 
   @override
   String get billOnce => 'Один раз';
@@ -3543,4 +3535,59 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get cutbackRough =>
       'iPhone сообщает время использования лишь примерно, поэтому минуты здесь приблизительные.';
+
+  @override
+  String get commandSpendExample => '300 руб кофе';
+
+  @override
+  String get commandTodoExample => 'позвонить маме завтра в 9';
+
+  @override
+  String get commandHabitExample => 'читать каждый день в 21:00';
+
+  @override
+  String get commandEventExample => 'день рождения мамы 12 мая';
+
+  @override
+  String get commandNoteExample => 'идея подарка: синий шарф';
+
+  @override
+  String get chatHelpIntro => 'Начни со знака, и я сразу запишу, без ИИ:';
+
+  @override
+  String chatHelpOwn(String words) {
+    return 'Можно и так: $words.';
+  }
+
+  @override
+  String chatNeedAmount(String example) {
+    return 'Сколько это стоило? Вот так: $example';
+  }
+
+  @override
+  String chatNeedDay(String example) {
+    return 'В какой день? Вот так: $example';
+  }
+
+  @override
+  String chatNeedWords(String example) {
+    return 'Напиши это после знака: $example';
+  }
+
+  @override
+  String chatUnread(String text) {
+    return 'Не получилось прочитать «$text».';
+  }
+
+  @override
+  String get quickAddedNote => 'Добавлено в заметки';
+
+  @override
+  String get quickEveryDay => 'каждый день';
+
+  @override
+  String get chatHintSigns => 'Кофе 300 руб или введи @';
+
+  @override
+  String get chatSigns => 'Что я могу записать';
 }
