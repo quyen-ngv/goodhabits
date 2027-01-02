@@ -286,8 +286,7 @@
   "lockTitle": "Écran verrouillé",
   "lockShow": "Afficher sur l’écran verrouillé",
   "lockShowHint": "Elle remplace votre image de verrouillage, et toute personne qui voit le téléphone peut la lire. Si vous la désactivez, l’image de l’écran d’accueil y est utilisée.",
-  "lockApps": "Bloquées",
-  "lockAppsCount": "{count, plural, =1{1 app bloquée} other{{count} apps bloquées}}",
+  "lockShowHintIos": "Toute personne qui voit le téléphone peut le lire. Si tu le désactives, choisis un autre fond d’écran dans les réglages de l’iPhone.",
   "lockNothing": "Plus rien à faire",
   "lockFailed": "Ce téléphone n’a pas permis de changer l’image.",
   "lockIosIntro": "Sur iPhone, seule l’app Raccourcis peut changer l’image. À régler une seule fois :",
@@ -307,7 +306,7 @@
   "alarmWrong": "Pas celui-là. Réessaie.",
   "repeatEveryDay": "Tous les jours",
   "repeatRestDays": "Touche une date pour faire une pause",
-  "focusTitle": "Concentration",
+  "focusTitle": "Focus",
   "focusStart": "Commencer",
   "focusStop": "Arrêter",
   "focusStopQuestion": "Arrêter cette session ?",
@@ -847,6 +846,5 @@
   "quickGuideIslandOpen": "Maintiens la Dynamic Island, ou regarde l’écran verrouillé.",
   "quickGuideTap": "Touche « {action} ».",
   "quickGuideSend": "Écris une ligne et envoie-la. Tu sais tout de suite si c’est ajouté.",
-  "islandGuide": "Touche {action}, puis tape « {example} »",
   "calendarAddEvent": "Jour à retenir"
 }

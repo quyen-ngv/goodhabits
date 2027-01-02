@@ -1053,18 +1053,8 @@ class AppLocalizationsNl extends AppLocalizations {
       'Dit vervangt je afbeelding op het toegangsscherm, en iedereen die de telefoon ziet kan het lezen. Zet je het uit, dan zie je daar de afbeelding van je beginscherm.';
 
   @override
-  String get lockApps => 'Geblokkeerd';
-
-  @override
-  String lockAppsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count apps geblokkeerd',
-      one: '1 app geblokkeerd',
-    );
-    return '$_temp0';
-  }
+  String get lockShowHintIos =>
+      'Iedereen die de telefoon ziet, kan het lezen. Zet je het uit, kies dan een andere achtergrond in de iPhone-instellingen.';
 
   @override
   String get lockNothing => 'Niets meer te doen';
@@ -3339,11 +3329,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get quickGuideSend =>
       'Typ één regel en verstuur die. Je ziet meteen of het gelukt is.';
-
-  @override
-  String islandGuide(String action, String example) {
-    return 'Tik op $action en typ “$example”';
-  }
 
   @override
   String get calendarAddEvent => 'Dag om te onthouden';

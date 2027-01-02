@@ -16,7 +16,6 @@ struct CompanionWidgets: WidgetBundle {
     if #available(iOS 18.0, *) {
       ExpenseControl()
       TodoControl()
-      NoteControl()
     }
   }
 }
@@ -217,13 +216,33 @@ struct Sky: View {
 
 // MARK: Pieces
 
+extension UIImage {
+  /// This picture with no more pixels than [points] need on any screen. The
+  /// system may not start a Live Activity whose pictures are larger than
+  /// the place they are shown in.
+  func fitting(_ points: CGFloat) -> UIImage {
+    let pixels = CGSize(width: size.width * scale, height: size.height * scale)
+    let longest = max(pixels.width, pixels.height)
+    let most = points * 3
+    guard most >= 1, longest > most else { return self }
+    let fitted = CGSize(
+      width: max(1, (pixels.width * most / longest).rounded()),
+      height: max(1, (pixels.height * most / longest).rounded()))
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    return UIGraphicsImageRenderer(size: fitted, format: format).image { _ in
+      draw(in: CGRect(origin: .zero, size: fitted))
+    }
+  }
+}
+
 struct CompanionPicture: View {
   let image: UIImage?
   let size: CGFloat
 
   var body: some View {
     if let image {
-      Image(uiImage: image)
+      Image(uiImage: image.fitting(size))
         .resizable()
         .interpolation(.high)
         .scaledToFit()
@@ -240,9 +259,12 @@ struct CompanionPicture: View {
 // MARK: The numbers
 
 /// What the widget is about, the same as on Android: what the pause won
-/// back today. Only the time on social media itself is missing: iOS does not
-/// tell an app, so the time saved stands in its place.
+/// back today and, above it, the time on social media. iOS tells that time
+/// only in steps of a few minutes, and not before Screen Time was allowed;
+/// until then the time saved stands in its place.
 struct GuardNumbers {
+  /// Nil while the system has never told any.
+  var spentMinutes: Int?
   var savedMinutes = 0
   var waitedMinutes = 0
   var walks = 0
@@ -251,6 +273,7 @@ struct GuardNumbers {
   var spent = ""
 
   init(at date: Date) {
+    spentMinutes = SurfaceStore.usedMinutes(on: date)
     guard let content = SurfaceStore.load() else { return }
     let snapshot = content.snapshot(at: date)
     if snapshot.isNext {
@@ -275,6 +298,16 @@ struct GuardNumbers {
   }
 
   var waited: String { Self.span(waitedMinutes) }
+
+  /// The big number and its word: the time on social media where it is
+  /// known, as on Android.
+  var headline: (value: String, label: String) {
+    guard let spentMinutes else { return (saved, SurfaceStore.label("saved", "saved")) }
+    return (
+      spentMinutes > 0 ? "≈" + Self.span(spentMinutes) : Self.span(0),
+      SurfaceStore.label("spent", "spent")
+    )
+  }
 
   /// The one small line about everything else.
   var minor: String {
@@ -345,11 +378,11 @@ struct GuardHeadline: View {
 
   var body: some View {
     VStack(alignment: alignment, spacing: 0) {
-      Text(SurfaceStore.label("saved", "saved"))
+      Text(numbers.headline.label)
         .font(.system(size: 12))
         .foregroundStyle(.white.opacity(0.95))
         .lineLimit(1)
-      Text(numbers.saved)
+      Text(numbers.headline.value)
         .font(.system(size: size, weight: .bold))
         .foregroundStyle(.white)
         .lineLimit(1)
@@ -388,12 +421,19 @@ struct SmallView: View {
       }
       GuardHeadline(numbers: numbers, size: 34, alignment: .center)
       HStack(spacing: 4) {
+        if numbers.spentMinutes != nil {
+          GuardStat(
+            value: numbers.saved, label: SurfaceStore.label("saved", "saved"),
+            alignment: .center)
+        }
         GuardStat(
           value: numbers.waited, label: SurfaceStore.label("waited", "waited"),
           alignment: .center)
-        GuardStat(
-          value: "\(numbers.walks)", label: SurfaceStore.label("walks", "walked away"),
-          alignment: .center)
+        if numbers.spentMinutes == nil {
+          GuardStat(
+            value: "\(numbers.walks)", label: SurfaceStore.label("walks", "walked away"),
+            alignment: .center)
+        }
       }
     }
     .padding(12)
@@ -415,10 +455,15 @@ struct MediumView: View {
         VStack(alignment: .leading, spacing: 4) {
           GuardHeadline(numbers: numbers, size: 44)
           HStack(spacing: 4) {
+            if numbers.spentMinutes != nil {
+              GuardStat(value: numbers.saved, label: SurfaceStore.label("saved", "saved"))
+            }
             GuardStat(value: numbers.waited, label: SurfaceStore.label("waited", "waited"))
             GuardStat(
               value: "\(numbers.walks)", label: SurfaceStore.label("walks", "walked away"))
-            GuardStat(value: "\(numbers.opens)", label: SurfaceStore.label("opens", "opened"))
+            if numbers.spentMinutes == nil {
+              GuardStat(value: "\(numbers.opens)", label: SurfaceStore.label("opens", "opened"))
+            }
           }
           GuardMinor(numbers: numbers)
         }

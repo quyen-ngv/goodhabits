@@ -1836,17 +1836,11 @@ abstract class AppLocalizations {
   /// **'It replaces your lock screen picture, and anyone who sees the phone can read it. Turn it off and your home screen picture is used there.'**
   String get lockShowHint;
 
-  /// No description provided for @lockApps.
+  /// No description provided for @lockShowHintIos.
   ///
   /// In en, this message translates to:
-  /// **'Blocked'**
-  String get lockApps;
-
-  /// No description provided for @lockAppsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 app blocked} other{{count} apps blocked}}'**
-  String lockAppsCount(int count);
+  /// **'Anyone who sees the phone can read it. If you turn it off, pick another wallpaper in the iPhone settings.'**
+  String get lockShowHintIos;
 
   /// No description provided for @lockNothing.
   ///
@@ -5201,12 +5195,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type one line and send it. You are told at once whether it was added.'**
   String get quickGuideSend;
-
-  /// No description provided for @islandGuide.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap {action}, then type “{example}”'**
-  String islandGuide(String action, String example);
 
   /// No description provided for @calendarAddEvent.
   ///

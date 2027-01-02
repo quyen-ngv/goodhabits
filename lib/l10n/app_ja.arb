@@ -286,8 +286,7 @@
   "lockTitle": "ロック画面",
   "lockShow": "ロック画面に表示",
   "lockShowHint": "今のロック画面の画像と入れ替わり、スマホを見た人は誰でも読めます。オフにすると、ホーム画面の画像が使われます。",
-  "lockApps": "ブロック中",
-  "lockAppsCount": "{count, plural, other{{count}個のアプリをブロック中}}",
+  "lockShowHintIos": "スマホを見た人は誰でも読めます。オフにしたら、iPhoneの設定で別の壁紙を選んでください。",
   "lockNothing": "やることはもうありません",
   "lockFailed": "この端末では画像を変更できませんでした。",
   "lockIosIntro": "iPhoneでは「ショートカット」アプリだけが画像を変えられます。設定は一度だけです。",
@@ -847,6 +846,5 @@
   "quickGuideIslandOpen": "Dynamic Islandを長押しするか、ロック画面を見ます。",
   "quickGuideTap": "「{action}」をタップします。",
   "quickGuideSend": "1行書いて送信。追加できたかすぐにわかります。",
-  "islandGuide": "{action}をタップして「{example}」",
   "calendarAddEvent": "覚えておきたい日"
 }

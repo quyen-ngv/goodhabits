@@ -1031,17 +1031,8 @@ class AppLocalizationsJa extends AppLocalizations {
       '今のロック画面の画像と入れ替わり、スマホを見た人は誰でも読めます。オフにすると、ホーム画面の画像が使われます。';
 
   @override
-  String get lockApps => 'ブロック中';
-
-  @override
-  String lockAppsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count個のアプリをブロック中',
-    );
-    return '$_temp0';
-  }
+  String get lockShowHintIos =>
+      'スマホを見た人は誰でも読めます。オフにしたら、iPhoneの設定で別の壁紙を選んでください。';
 
   @override
   String get lockNothing => 'やることはもうありません';
@@ -3216,11 +3207,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get quickGuideSend => '1行書いて送信。追加できたかすぐにわかります。';
-
-  @override
-  String islandGuide(String action, String example) {
-    return '$actionをタップして「$example」';
-  }
 
   @override
   String get calendarAddEvent => '覚えておきたい日';

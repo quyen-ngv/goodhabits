@@ -1056,18 +1056,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ela substitui sua imagem de bloqueio, e quem vir o celular pode ler. Se você desativar, a imagem da tela inicial será usada ali.';
 
   @override
-  String get lockApps => 'Bloqueados';
-
-  @override
-  String lockAppsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count apps bloqueados',
-      one: '1 app bloqueado',
-    );
-    return '$_temp0';
-  }
+  String get lockShowHintIos =>
+      'Quem vir o telefone pode ler. Se desativar, escolha outro papel de parede nos ajustes do iPhone.';
 
   @override
   String get lockNothing => 'Nada mais a fazer';
@@ -3336,11 +3326,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get quickGuideSend =>
       'Escreva uma linha e envie. Você sabe na hora se foi adicionado.';
-
-  @override
-  String islandGuide(String action, String example) {
-    return 'Toque em $action e digite “$example”';
-  }
 
   @override
   String get calendarAddEvent => 'Dia para lembrar';

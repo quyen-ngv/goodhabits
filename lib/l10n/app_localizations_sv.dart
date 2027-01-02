@@ -1055,18 +1055,8 @@ class AppLocalizationsSv extends AppLocalizations {
       'Den ersätter din låsskärmsbild, och alla som ser telefonen kan läsa den. Stänger du av den används hemskärmens bild där.';
 
   @override
-  String get lockApps => 'Blockerade';
-
-  @override
-  String lockAppsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count appar blockerade',
-      one: '1 app blockerad',
-    );
-    return '$_temp0';
-  }
+  String get lockShowHintIos =>
+      'Alla som ser telefonen kan läsa det. Stänger du av det väljer du en annan bakgrund i iPhone-inställningarna.';
 
   @override
   String get lockNothing => 'Inget kvar att göra';
@@ -3333,11 +3323,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get quickGuideSend =>
       'Skriv en rad och skicka. Du får veta direkt om den lades till.';
-
-  @override
-  String islandGuide(String action, String example) {
-    return 'Tryck på $action, skriv ”$example”';
-  }
 
   @override
   String get calendarAddEvent => 'Dag att minnas';

@@ -88,15 +88,14 @@ Target audience: 13+. Category: Productivity.
 
 | Item | Where |
 |---|---|
-| Name, subtitle, description, keywords, promotional text, release notes in English, Vietnamese, Japanese, Korean | `ios/fastlane/metadata/` |
+| Name, subtitle, description, keywords, promotional text, release notes in English, Vietnamese, Japanese, Korean, German, Spanish | `ios/fastlane/metadata/` |
 | Notes for the reviewer | `ios/fastlane/metadata/review_information/notes.txt` |
-| Screenshots, English and Vietnamese: iPhone 6.9" (1320×2868), iPad 13" (2064×2752) | `ios/fastlane/screenshots/`, made by `tool/store_shots/` |
+| Screenshots in the same six languages: iPhone 6.9" (1320×2868), iPad 13" on its side (2752×2064) | `ios/fastlane/screenshots/`, made by `py tool/store_shots/take.py` |
 | Build script, which also checks the SDK and the public pages | `tool/ios_release.sh` |
 | Icons without transparency, privacy manifests, permission texts in 13 languages, encryption answer | `ios/` |
 
 The iOS code has never been compiled: it was written on Windows. Expect to
-fix things at the first build. Japanese and Korean have no screenshots of
-their own; App Store Connect shows those of the main language.
+fix things at the first build.
 
 ### What the owner does, in this order **(owner)**
 
@@ -135,7 +134,7 @@ Start 1 to 4 on the same day; each can take days or weeks at Apple.
    Send the package with Transporter. For a second upload raise the number
    after `+` in `pubspec.yaml`.
 9. **TestFlight, on a real iPhone:** the pause screen, the widgets, the live
-   activity, a purchase and Restore in the sandbox, and an alarm with the
+   activity (small, opened and after midnight in the Dynamic Island), a purchase and Restore in the sandbox, and an alarm with the
    phone locked and silent on iOS 26 and on an older iOS (there it is a
    notification with a sound, shown three times). Also once on an iPad.
 10. **Fill in the version** from `ios/fastlane/metadata`, add the screenshots,

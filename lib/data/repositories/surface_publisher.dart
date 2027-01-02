@@ -127,11 +127,6 @@ class SurfacePublisher {
             'spendMonth': l10n.widgetSpendMonth,
             'expense': l10n.widgetQuickExpense,
             'todo': l10n.widgetQuickTodo,
-            'note': l10n.quickNoticeAction,
-            'guide': l10n.islandGuide(
-              l10n.quickNoticeAction,
-              l10n.commandSpendExample,
-            ),
             'social': l10n.widgetGuardTitle,
             'spent': l10n.widgetGuardSpent,
             'saved': l10n.widgetGuardSaved,

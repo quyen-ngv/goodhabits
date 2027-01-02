@@ -214,24 +214,12 @@ struct QuickButton: View {
   }
 }
 
-/// Expense, to-do and a line to write side by side: three choices, no more.
-/// Under them, how to write that line.
+/// Expense and to-do side by side, as under the "+" in the app.
 struct QuickRow: View {
   var body: some View {
-    VStack(spacing: 4) {
-      HStack(spacing: 6) {
-        QuickButton(action: "expense", symbol: "creditcard", fallback: "Expense")
-        QuickButton(action: "todo", symbol: "plus.circle", fallback: "To-do")
-        QuickButton(action: "note", symbol: "square.and.pencil", fallback: "Write")
-      }
-      // Without the buttons there is nothing to explain.
-      if #available(iOS 17.0, *) {
-        Text(SurfaceStore.label("guide", "Tap Write, then type “4.50 coffee”"))
-          .font(.system(.caption2, design: .rounded))
-          .foregroundStyle(.white.opacity(0.7))
-          .lineLimit(1)
-          .minimumScaleFactor(0.7)
-      }
+    HStack(spacing: 6) {
+      QuickButton(action: "expense", symbol: "creditcard", fallback: "Expense")
+      QuickButton(action: "todo", symbol: "plus.circle", fallback: "To-do")
     }
   }
 }
@@ -282,42 +270,53 @@ struct DayNextRow: View {
 /// What is left of today, in sight without opening anything. It changes
 /// only when the user does something; it never asks for attention.
 struct DayLiveActivity: Widget {
+  /// What to show. The day is over once the system marks it stale, and
+  /// nothing runs to say so: the new day's start is read from what the app
+  /// last published.
+  private static func state(
+    _ context: ActivityViewContext<DayAttributes>
+  ) -> DayAttributes.ContentState {
+    guard context.isStale, let content = SurfaceStore.load() else { return context.state }
+    return DayActivity.state(of: content, at: Date())
+  }
+
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: DayAttributes.self) { context in
-      DayLockScreenView(state: context.state)
+      DayLockScreenView(state: Self.state(context), isNext: context.isStale)
         .activityBackgroundTint(IslandColors.night.opacity(0.92))
         .activitySystemActionForegroundColor(.white)
     } dynamicIsland: { context in
-      DynamicIsland {
+      let state = Self.state(context)
+      return DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
-          CompanionPicture(image: SurfaceStore.image(next: false), size: 48)
+          CompanionPicture(image: SurfaceStore.image(next: context.isStale), size: 48)
             .padding(.leading, 4)
         }
         DynamicIslandExpandedRegion(.trailing) {
-          DayRing(done: context.state.done, total: context.state.total)
+          DayRing(done: state.done, total: state.total)
             .padding(.trailing, 4)
         }
         DynamicIslandExpandedRegion(.center) {
-          Text(context.state.title)
+          Text(state.title)
             .font(.system(.subheadline, design: .rounded).weight(.semibold))
             .lineLimit(1)
             .contentTransition(.opacity)
         }
         DynamicIslandExpandedRegion(.bottom) {
           VStack(spacing: 6) {
-            DayNextRow(state: context.state)
+            DayNextRow(state: state)
             QuickRow()
           }
           .padding(.horizontal, 6)
-          .animation(.spring(response: 0.45, dampingFraction: 0.8), value: context.state)
+          .animation(.spring(response: 0.45, dampingFraction: 0.8), value: state)
         }
       } compactLeading: {
-        CompanionPicture(image: SurfaceStore.image(next: false), size: 22)
+        CompanionPicture(image: SurfaceStore.image(next: context.isStale), size: 22)
       } compactTrailing: {
-        DayCount(done: context.state.done, total: context.state.total)
+        DayCount(done: state.done, total: state.total)
       } minimal: {
         DayRing(
-          done: context.state.done, total: context.state.total, size: 20, line: 3,
+          done: state.done, total: state.total, size: 20, line: 3,
           showsCount: false)
       }
       .keylineTint(IslandColors.leaf)
@@ -327,11 +326,12 @@ struct DayLiveActivity: Widget {
 
 struct DayLockScreenView: View {
   let state: DayAttributes.ContentState
+  var isNext = false
 
   var body: some View {
     VStack(spacing: 8) {
       HStack(spacing: 12) {
-        CompanionPicture(image: SurfaceStore.image(next: false), size: 52)
+        CompanionPicture(image: SurfaceStore.image(next: isNext), size: 52)
         VStack(alignment: .leading, spacing: 4) {
           Text(state.title)
             .font(.system(.headline, design: .rounded))
@@ -422,7 +422,8 @@ struct FocusClock: View {
     if context.isStale || context.state.isDone || context.state.endsAt <= now {
       Image(systemName: "checkmark.circle.fill").foregroundStyle(IslandColors.leaf)
     } else {
-      Text(timerInterval: now...context.state.endsAt, countsDown: true)
+      // "60:00" fits the Dynamic Island, "1:00:00" does not.
+      Text(timerInterval: now...context.state.endsAt, countsDown: true, showsHours: false)
         .monospacedDigit()
         .multilineTextAlignment(.trailing)
     }
@@ -543,17 +544,5 @@ struct TodoControl: ControlWidget {
       }
     }
     .displayName("Socius: \(SurfaceStore.label("todo", "To-do"))")
-  }
-}
-
-@available(iOS 18.0, *)
-struct NoteControl: ControlWidget {
-  var body: some ControlWidgetConfiguration {
-    StaticControlConfiguration(kind: "com.luxofons.socius.control.note") {
-      ControlWidgetButton(action: OpenSociusIntent("note")) {
-        Label(SurfaceStore.label("note", "Write"), systemImage: "square.and.pencil")
-      }
-    }
-    .displayName("Socius: \(SurfaceStore.label("note", "Write"))")
   }
 }

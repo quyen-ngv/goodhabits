@@ -1054,18 +1054,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sustituye tu imagen de bloqueo, y quien vea el teléfono podrá leerla. Si lo desactivas, allí se usa la imagen de tu pantalla de inicio.';
 
   @override
-  String get lockApps => 'Bloqueadas';
-
-  @override
-  String lockAppsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count apps bloqueadas',
-      one: '1 app bloqueada',
-    );
-    return '$_temp0';
-  }
+  String get lockShowHintIos =>
+      'Cualquiera que vea el móvil puede leerlo. Si lo desactivas, elige otro fondo en los ajustes del iPhone.';
 
   @override
   String get lockNothing => 'No queda nada por hacer';
@@ -1142,7 +1132,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get repeatRestDays => 'Toca una fecha para descansar';
 
   @override
-  String get focusTitle => 'Concentración';
+  String get focusTitle => 'Enfoque';
 
   @override
   String get focusStart => 'Empezar';
@@ -3334,11 +3324,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get quickGuideSend =>
       'Escribe una línea y envíala. Sabrás al momento si se añadió.';
-
-  @override
-  String islandGuide(String action, String example) {
-    return 'Toca $action y pon «$example»';
-  }
 
   @override
   String get calendarAddEvent => 'Día para recordar';

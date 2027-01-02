@@ -286,8 +286,7 @@
   "lockTitle": "Sperrbildschirm",
   "lockShow": "Auf dem Sperrbildschirm zeigen",
   "lockShowHint": "Es ersetzt dein Sperrbild, und jeder, der das Handy sieht, kann es lesen. Schaltest du es aus, erscheint dort das Bild deines Startbildschirms.",
-  "lockApps": "Blockiert",
-  "lockAppsCount": "{count, plural, =1{1 App blockiert} other{{count} Apps blockiert}}",
+  "lockShowHintIos": "Wer dein iPhone sieht, kann es lesen. Wenn du es ausschaltest, wähle in den iPhone-Einstellungen ein anderes Hintergrundbild.",
   "lockNothing": "Nichts mehr zu tun",
   "lockFailed": "Dieses Handy hat das Ändern des Bildes nicht erlaubt.",
   "lockIosIntro": "Auf dem iPhone kann nur die App Kurzbefehle das Bild ändern. Richte es einmal ein:",
@@ -847,6 +846,5 @@
   "quickGuideIslandOpen": "Halte die Dynamic Island gedrückt oder schau auf den Sperrbildschirm.",
   "quickGuideTap": "Tippe auf „{action}“.",
   "quickGuideSend": "Schreib eine Zeile und sende sie. Du erfährst sofort, ob es geklappt hat.",
-  "islandGuide": "Tippe auf {action}, dann „{example}“",
   "calendarAddEvent": "Tag zum Merken"
 }

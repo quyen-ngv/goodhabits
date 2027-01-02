@@ -286,8 +286,7 @@
   "lockTitle": "锁定屏幕",
   "lockShow": "显示在锁定屏幕上",
   "lockShowHint": "它会替换你现在的锁屏图片，看到手机的人都能读到。关闭后，锁屏会使用主屏幕的图片。",
-  "lockApps": "已屏蔽",
-  "lockAppsCount": "{count, plural, other{已屏蔽 {count} 个应用}}",
+  "lockShowHintIos": "看到手机的人都能读到。关闭后，请在 iPhone 设置里另选一张壁纸。",
   "lockNothing": "没有待办了",
   "lockFailed": "这部手机不允许更换图片。",
   "lockIosIntro": "在 iPhone 上，只有“快捷指令”能更换图片。设置一次即可：",
@@ -847,6 +846,5 @@
   "quickGuideIslandOpen": "长按灵动岛，或看锁定屏幕。",
   "quickGuideTap": "点“{action}”。",
   "quickGuideSend": "写一行并发送，马上就知道有没有加上。",
-  "islandGuide": "点{action}，输入“{example}”",
   "calendarAddEvent": "要记住的日子"
 }

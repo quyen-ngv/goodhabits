@@ -286,8 +286,7 @@
   "lockTitle": "잠금 화면",
   "lockShow": "잠금 화면에 표시",
   "lockShowHint": "지금 잠금 화면 사진을 대신하며, 휴대폰을 보는 누구나 읽을 수 있어요. 끄면 홈 화면 사진이 사용돼요.",
-  "lockApps": "차단 중",
-  "lockAppsCount": "{count, plural, other{앱 {count}개 차단 중}}",
+  "lockShowHintIos": "휴대폰을 보는 사람은 누구나 읽을 수 있어요. 끄면 iPhone 설정에서 다른 배경화면을 골라 주세요.",
   "lockNothing": "남은 할 일이 없어요",
   "lockFailed": "이 휴대폰에서는 사진을 바꿀 수 없었어요.",
   "lockIosIntro": "iPhone에서는 단축어 앱만 사진을 바꿀 수 있어요. 한 번만 설정하세요.",
@@ -847,6 +846,5 @@
   "quickGuideIslandOpen": "Dynamic Island를 길게 누르거나 잠금 화면을 보세요.",
   "quickGuideTap": "“{action}”를 누르세요.",
   "quickGuideSend": "한 줄 쓰고 보내세요. 추가됐는지 바로 알려 드려요.",
-  "islandGuide": "{action}를 누르고 “{example}”",
   "calendarAddEvent": "기억할 날"
 }

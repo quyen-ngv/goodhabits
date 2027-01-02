@@ -286,8 +286,7 @@
   "lockTitle": "Tela de bloqueio",
   "lockShow": "Mostrar na tela de bloqueio",
   "lockShowHint": "Ela substitui sua imagem de bloqueio, e quem vir o celular pode ler. Se você desativar, a imagem da tela inicial será usada ali.",
-  "lockApps": "Bloqueados",
-  "lockAppsCount": "{count, plural, =1{1 app bloqueado} other{{count} apps bloqueados}}",
+  "lockShowHintIos": "Quem vir o telefone pode ler. Se desativar, escolha outro papel de parede nos ajustes do iPhone.",
   "lockNothing": "Nada mais a fazer",
   "lockFailed": "Este celular não permitiu trocar a imagem.",
   "lockIosIntro": "No iPhone, só o app Atalhos pode trocar a imagem. Configure uma vez:",
@@ -847,6 +846,5 @@
   "quickGuideIslandOpen": "Toque e segure a Dynamic Island ou veja a Tela Bloqueada.",
   "quickGuideTap": "Toque em “{action}”.",
   "quickGuideSend": "Escreva uma linha e envie. Você sabe na hora se foi adicionado.",
-  "islandGuide": "Toque em {action} e digite “{example}”",
   "calendarAddEvent": "Dia para lembrar"
 }

@@ -1068,20 +1068,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Картинка заменит вашу на экране блокировки, и её прочтёт любой, кто увидит телефон. Если выключить, там будет картинка главного экрана.';
 
   @override
-  String get lockApps => 'Заблокированы';
-
-  @override
-  String lockAppsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Заблокировано $count приложения',
-      many: 'Заблокировано $count приложений',
-      few: 'Заблокировано $count приложения',
-      one: 'Заблокировано $count приложение',
-    );
-    return '$_temp0';
-  }
+  String get lockShowHintIos =>
+      'Это прочитает любой, кто увидит телефон. Если выключишь, выбери другие обои в настройках iPhone.';
 
   @override
   String get lockNothing => 'Дел больше нет';
@@ -3400,11 +3388,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get quickGuideSend =>
       'Напиши одну строку и отправь. Сразу видно, добавилось ли.';
-
-  @override
-  String islandGuide(String action, String example) {
-    return 'Нажми «$action» и введи «$example»';
-  }
 
   @override
   String get calendarAddEvent => 'Памятный день';

@@ -17,21 +17,22 @@ class QuickGuide extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final write = l10n.quickNoticeAction;
     final (where, steps) = theme.platform == TargetPlatform.iOS
         ? (
             l10n.quickGuideIsland,
             [
               l10n.quickGuideIslandOpen,
-              l10n.quickGuideTap(write),
-              l10n.quickGuideSend,
+              // The two buttons there.
+              l10n.quickGuideTap(
+                '${l10n.widgetQuickExpense} / ${l10n.widgetQuickTodo}',
+              ),
             ],
           )
         : (
             l10n.quickGuideNotice,
             [
               l10n.quickGuideNoticeOpen(l10n.quickNoticeTitle),
-              l10n.quickGuideTap(write),
+              l10n.quickGuideTap(l10n.quickNoticeAction),
               l10n.quickGuideSend,
             ],
           );

@@ -1058,18 +1058,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Elle remplace votre image de verrouillage, et toute personne qui voit le téléphone peut la lire. Si vous la désactivez, l’image de l’écran d’accueil y est utilisée.';
 
   @override
-  String get lockApps => 'Bloquées';
-
-  @override
-  String lockAppsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count apps bloquées',
-      one: '1 app bloquée',
-    );
-    return '$_temp0';
-  }
+  String get lockShowHintIos =>
+      'Toute personne qui voit le téléphone peut le lire. Si tu le désactives, choisis un autre fond d’écran dans les réglages de l’iPhone.';
 
   @override
   String get lockNothing => 'Plus rien à faire';
@@ -1147,7 +1137,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get repeatRestDays => 'Touche une date pour faire une pause';
 
   @override
-  String get focusTitle => 'Concentration';
+  String get focusTitle => 'Focus';
 
   @override
   String get focusStart => 'Commencer';
@@ -3351,11 +3341,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get quickGuideSend =>
       'Écris une ligne et envoie-la. Tu sais tout de suite si c’est ajouté.';
-
-  @override
-  String islandGuide(String action, String example) {
-    return 'Touche $action, puis tape « $example »';
-  }
 
   @override
   String get calendarAddEvent => 'Jour à retenir';

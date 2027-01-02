@@ -8,7 +8,6 @@ import '../../domain/models/pet.dart';
 import '../../domain/models/scene.dart';
 import '../../domain/models/task.dart';
 import '../services/lock_screen_service.dart';
-import 'blocker_repository.dart';
 import 'event_repository.dart';
 import 'pet_repository.dart';
 import 'task_repository.dart';
@@ -38,15 +37,14 @@ typedef LockPreview = ({
   int height,
 });
 
-/// Keeps the picture on the lock screen up to date: what is left to do, the
-/// week, and the apps kept shut, in front of the companion's scenery.
+/// Keeps the picture on the lock screen up to date: what is left to do and
+/// the week, in front of the companion's scenery.
 class LockScreenRepository {
   LockScreenRepository({
     required LockScreenService service,
     required SharedPreferences preferences,
     required TaskRepository taskRepository,
     required EventRepository eventRepository,
-    required BlockerRepository blockerRepository,
     required PetRepository petRepository,
     required LockPainter painter,
     required SceneKind Function() scene,
@@ -57,7 +55,6 @@ class LockScreenRepository {
        _preferences = preferences,
        _tasks = taskRepository,
        _events = eventRepository,
-       _blocker = blockerRepository,
        _pet = petRepository,
        _painter = painter,
        _scene = scene,
@@ -70,7 +67,7 @@ class LockScreenRepository {
   static const _wordsKey = 'lock_picture_words';
 
   /// Goes up when the drawing itself changes, so old pictures are redrawn.
-  static const _version = 1;
+  static const _version = 2;
 
   /// How many days are drawn ahead, for when the app is not opened.
   static const _days = 4;
@@ -79,7 +76,6 @@ class LockScreenRepository {
   final SharedPreferences _preferences;
   final TaskRepository _tasks;
   final EventRepository _events;
-  final BlockerRepository _blocker;
   final PetRepository _pet;
   final LockPainter _painter;
   final SceneKind Function() _scene;
@@ -205,7 +201,6 @@ class LockScreenRepository {
     ], (item) => item.task);
     final events = await _events.all();
     final monday = DateTime(day.year, day.month, day.day - day.weekday + 1);
-    final (apps, hidden) = await _apps();
     return LockContent(
       day: day,
       todos: [
@@ -221,8 +216,6 @@ class LockScreenRepository {
             events,
           ),
       ],
-      apps: apps,
-      hiddenApps: hidden,
     );
   }
 
@@ -272,34 +265,5 @@ class LockScreenRepository {
       return byTime != 0 ? byTime : a.$1.compareTo(b.$1);
     });
     return LockDay(day: day, chips: [for (final line in picked) line.$2.chip]);
-  }
-
-  Future<(List<LockApp>, int)> _apps() async {
-    try {
-      if (_blocker.isSuspended || !await _blocker.isEnabled()) {
-        return (const <LockApp>[], 0);
-      }
-      if (_blocker.usesSystemShield) {
-        return (const <LockApp>[], (await _blocker.selection()).total);
-      }
-      final named = [
-        for (final package in await _blocker.blockedPackages())
-          (package: package, name: await _blocker.labelFor(package)),
-      ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-      // The last place says how many more there are.
-      final room = named.length > LockContent.maxApps
-          ? LockContent.maxApps - 1
-          : named.length;
-      return (
-        [
-          for (final app in named.take(room))
-            LockApp(name: app.name, icon: await _blocker.iconFor(app.package)),
-        ],
-        named.length - room,
-      );
-    } on Exception catch (error) {
-      debugPrint('Paused apps unknown for the lock screen: $error');
-      return (const <LockApp>[], 0);
-    }
   }
 }

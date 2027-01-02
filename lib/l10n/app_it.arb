@@ -286,8 +286,7 @@
   "lockTitle": "Schermata di blocco",
   "lockShow": "Mostra nella schermata di blocco",
   "lockShowHint": "Sostituisce la tua immagine di blocco e chi vede il telefono può leggerla. Se la disattivi, lì viene usata l’immagine della schermata Home.",
-  "lockApps": "Bloccate",
-  "lockAppsCount": "{count, plural, =1{1 app bloccata} other{{count} app bloccate}}",
+  "lockShowHintIos": "Chi vede il telefono può leggerlo. Se lo disattivi, scegli un altro sfondo nelle impostazioni dell’iPhone.",
   "lockNothing": "Non resta nulla da fare",
   "lockFailed": "Questo telefono non ha permesso di cambiare l’immagine.",
   "lockIosIntro": "Su iPhone solo l’app Comandi Rapidi può cambiare l’immagine. Configurala una volta:",
@@ -847,6 +846,5 @@
   "quickGuideIslandOpen": "Tieni premuta la Dynamic Island o guarda la schermata di blocco.",
   "quickGuideTap": "Tocca «{action}».",
   "quickGuideSend": "Scrivi una riga e inviala. Sai subito se è stata aggiunta.",
-  "islandGuide": "Tocca {action}, poi scrivi «{example}»",
   "calendarAddEvent": "Giorno da ricordare"
 }

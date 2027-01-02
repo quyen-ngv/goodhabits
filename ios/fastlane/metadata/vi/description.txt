@@ -1,31 +1,32 @@
-Socius đứng giữa bạn và những lần lướt không hồi kết. Chọn những ứng dụng hay ngốn thời gian, người bạn nhỏ sẽ bước ra trước khi chúng mở: chờ một chút, nghĩ lại rồi hãy quyết định. Phần lớn những lần đó, bạn sẽ thấy mình không thật sự muốn vào.
+Mở điện thoại xem thời tiết. Hai mươi phút sau vẫn đang lướt.
 
-BỚT LƯỚT MẠNG
-• Một khoảng dừng trước mỗi lần mở ứng dụng bạn đã chọn
-• Giới hạn số lần mở mỗi ngày, lần chờ sau dài hơn lần trước
-• Bốn mức nghiêm khắc, từ nhẹ đến khoá chặt
-• Giờ yên tĩnh cho buổi sáng, giờ làm và giờ ngủ
-• Kế hoạch giảm dần mỗi tuần
-• Phiên tập trung giữ ứng dụng đóng cho tới khi bạn xong việc
+Socius chặn những app bạn chọn. Mỗi lần mở, bạn phải chờ vài giây, và trong lúc chờ bạn thấy danh sách việc của chính mình. Vẫn vào được. Nhưng thường thì bạn sẽ thôi.
 
-LÀM ĐƯỢC NHIỀU HƠN
-• Việc cần làm và thói quen trên một trang gọn gàng
-• Báo thức phải làm một việc nhỏ mới tắt, để bạn dậy thật
-• Lịch cho những ngày sắp tới
-• Ghi chi tiêu bằng một dòng, như "cà phê 45k"
-• Ví giấy tờ mở bằng Face ID
+CHẶN APP
+• Mở càng nhiều lần trong ngày thì chờ càng lâu
+• Tự đặt số lần được mở mỗi ngày
+• Khoá hẳn lúc làm việc, lúc học, lúc ngủ
+• Bật phiên tập trung 15 đến 60 phút, hết giờ mới mở được
+• Cần nghỉ? Tắt chặn 15 phút hoặc đến tối
 
-NGƯỜI BẠN LỚN LÊN CÙNG BẠN
-Mỗi ngày một nhiệm vụ nhỏ. Mỗi nhiệm vụ xong giúp bạn đồng hành lớn thêm, và mỗi lần bạn bỏ qua mạng xã hội, khu vườn lại có thêm mầm xanh. Tự chọn nhân vật, trang phục và nơi ở.
+VIỆC, TIỀN, NGÀY THÁNG
+• Việc cần làm và thói quen hằng ngày trong một danh sách
+• Chi tiêu: gõ số tiền và mua gì. Xem cả tháng theo từng nhóm
+• Lịch có sinh nhật, lịch hẹn, hoá đơn, nhắc trước vài ngày, có cả âm lịch
+• Báo thức phải lắc máy, đi bộ hoặc giải đố mới tắt, dành cho người hay ngủ lại
+• Ví giữ ảnh thẻ và giấy tờ, mở bằng Face ID
 
-LUÔN TRONG TẦM MẮT
-Tiện ích, Hoạt động trực tiếp và ảnh màn hình khoá cho bạn thấy ngày của mình mà không cần mở ứng dụng.
+MOMO
+Trong app có một bé nhỏ màu tím. Mỗi lần bạn không lướt, vườn của bé mọc thêm một chút. Bạn đổi tên, thay đồ cho bé, hoặc đổi sang nuôi mèo cũng được.
 
-DỮ LIỆU Ở LẠI TRÊN MÁY
-Không tài khoản, không quảng cáo, không theo dõi. Những gì bạn viết, chụp và lưu đều nằm trên máy của bạn.
+TRÊN IPHONE
+Có widget, Live Activities và hình màn hình khoá ghi sẵn việc hôm nay.
 
-SOCIUS PRO
-3 ngày đầu miễn phí, không cần thông tin thanh toán. Sau đó Socius Pro là gói đăng ký tự gia hạn theo tháng hoặc theo năm. Tiền được trừ vào Tài khoản Apple khi bạn xác nhận. Gói tự gia hạn nếu bạn không huỷ ít nhất 24 giờ trước khi hết kỳ. Quản lý hoặc huỷ trong phần cài đặt tài khoản App Store. Khi không có gói, bạn vẫn xem được mọi thứ đã lưu.
+RIÊNG TƯ
+Không cần tài khoản, không quảng cáo. Danh sách, chi tiêu và ảnh nằm trên máy bạn. Apple không cho tụi mình biết bạn chặn app nào, chỉ cho biết bao nhiêu app.
 
-Điều khoản sử dụng: https://onestudy.id.vn/companion/terms
-Chính sách quyền riêng tư: https://onestudy.id.vn/companion/privacy
+GIÁ
+Miễn phí 3 ngày, không cần nhập thẻ. Sau đó cần gói Socius Pro, trả theo tháng hoặc theo năm. Gói tự gia hạn cho tới khi bạn huỷ, tiền trừ qua Tài khoản Apple. Muốn huỷ thì vào cài đặt App Store trước khi hết kỳ ít nhất 24 giờ. Ngừng trả tiền bạn vẫn đọc được mọi thứ đã ghi.
+
+Điều khoản: https://onestudy.id.vn/companion/terms
+Quyền riêng tư: https://onestudy.id.vn/companion/privacy

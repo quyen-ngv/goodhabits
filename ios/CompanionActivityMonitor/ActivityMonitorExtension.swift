@@ -1,4 +1,5 @@
 import DeviceActivity
+import WidgetKit
 
 /// Woken by the system when a pass runs out, to put the shield back while
 /// the app is still open. Every callback but the one about use does the same
@@ -23,7 +24,10 @@ final class ActivityMonitorExtension: DeviceActivityMonitor {
     _ event: DeviceActivityEvent.Name, activity: DeviceActivityName
   ) {
     super.eventDidReachThreshold(event, activity: activity)
-    if activity == BlockerConfig.usage { BlockerStore.noteUsage(event: event.rawValue) }
+    guard activity == BlockerConfig.usage else { return }
+    BlockerStore.noteUsage(event: event.rawValue)
+    // The widget shows these minutes.
+    WidgetCenter.shared.reloadAllTimelines()
   }
 
   private func refresh() {

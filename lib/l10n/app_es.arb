@@ -286,8 +286,7 @@
   "lockTitle": "Pantalla de bloqueo",
   "lockShow": "Mostrar en la pantalla de bloqueo",
   "lockShowHint": "Sustituye tu imagen de bloqueo, y quien vea el teléfono podrá leerla. Si lo desactivas, allí se usa la imagen de tu pantalla de inicio.",
-  "lockApps": "Bloqueadas",
-  "lockAppsCount": "{count, plural, =1{1 app bloqueada} other{{count} apps bloqueadas}}",
+  "lockShowHintIos": "Cualquiera que vea el móvil puede leerlo. Si lo desactivas, elige otro fondo en los ajustes del iPhone.",
   "lockNothing": "No queda nada por hacer",
   "lockFailed": "Este teléfono no permitió cambiar la imagen.",
   "lockIosIntro": "En iPhone solo la app Atajos puede cambiar la imagen. Configúralo una vez:",
@@ -307,7 +306,7 @@
   "alarmWrong": "Ese no. Prueba otra vez.",
   "repeatEveryDay": "Cada día",
   "repeatRestDays": "Toca una fecha para descansar",
-  "focusTitle": "Concentración",
+  "focusTitle": "Enfoque",
   "focusStart": "Empezar",
   "focusStop": "Parar",
   "focusStopQuestion": "¿Parar esta sesión?",
@@ -847,6 +846,5 @@
   "quickGuideIslandOpen": "Mantén pulsada la Dynamic Island o mira la pantalla bloqueada.",
   "quickGuideTap": "Toca «{action}».",
   "quickGuideSend": "Escribe una línea y envíala. Sabrás al momento si se añadió.",
-  "islandGuide": "Toca {action} y pon «{example}»",
   "calendarAddEvent": "Día para recordar"
 }

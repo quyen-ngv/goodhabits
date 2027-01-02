@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../data/repositories/lock_screen_repository.dart';
@@ -75,34 +74,14 @@ class LockPicturePainter implements LockPainter {
   @override
   Future<Uint8List> words(LockContent content) async {
     final (:width, :height) = size;
-    final icons = <ui.Image?>[
-      for (final app in content.apps) await _decoded(app.icon),
-    ];
     final recorder = ui.PictureRecorder();
     paintLockWords(
       Canvas(recorder),
       Size(width.toDouble(), height.toDouble()),
       content,
       l10n: l10n(),
-      icons: icons,
     );
-    for (final icon in icons) {
-      icon?.dispose();
-    }
     return _png(recorder, width, height);
-  }
-
-  static Future<ui.Image?> _decoded(Uint8List? bytes) async {
-    if (bytes == null || bytes.isEmpty) return null;
-    try {
-      final codec = await ui.instantiateImageCodec(bytes, targetWidth: 128);
-      final image = (await codec.getNextFrame()).image;
-      codec.dispose();
-      return image;
-    } on Exception catch (error) {
-      debugPrint('An app icon could not be read: $error');
-      return null;
-    }
   }
 }
 
@@ -147,14 +126,12 @@ Future<Uint8List> renderLockBack(
   return _png(recorder, width, height);
 }
 
-/// Writes [content] on a clear picture: the to-dos, the week and the apps
-/// kept shut. [icons] belong to the apps of [content].
+/// Writes [content] on a clear picture: the to-dos and the week.
 void paintLockWords(
   Canvas canvas,
   Size size,
   LockContent content, {
   required AppLocalizations l10n,
-  List<ui.Image?> icons = const [],
 }) {
   // On a wide screen the words stay a column in the middle.
   final wide = math.min(size.width, size.height * 0.52);
@@ -220,14 +197,11 @@ void paintLockWords(
     y += 15 * u;
   }
 
-  y = _paintWeek(pen, content, l10n.localeName, left, right, y + 10 * u);
-  if (content.apps.isNotEmpty || content.hiddenApps > 0) {
-    _paintApps(pen, content, l10n, icons, left, right, y + 10 * u);
-  }
+  _paintWeek(pen, content, l10n.localeName, left, right, y + 10 * u);
 }
 
-/// The week as seven columns; today's is lifted out. Returns where it ends.
-double _paintWeek(
+/// The week as seven columns; today's is lifted out.
+void _paintWeek(
   _Pen pen,
   LockContent content,
   String language,
@@ -244,7 +218,6 @@ double _paintWeek(
   final chipTall = 23 * u;
   final headTall = 36 * u;
   final weekday = DateFormat.E(language);
-  var bottom = top + headTall;
   for (final (index, day) in content.week.indexed) {
     final x = left + column * index;
     final box = Rect.fromLTWH(x, top, column - gap, headTall);
@@ -326,112 +299,6 @@ double _paintWeek(
           maxLines: 2,
         );
       }
-      bottom = math.max(bottom, rect.bottom);
-    }
-  }
-  return bottom;
-}
-
-/// The apps kept shut, each with its icon and name under a small lock.
-void _paintApps(
-  _Pen pen,
-  LockContent content,
-  AppLocalizations l10n,
-  List<ui.Image?> icons,
-  double left,
-  double right,
-  double top,
-) {
-  final u = pen.u;
-  final canvas = pen.canvas;
-  // A busy land is right behind them.
-  canvas.drawRRect(
-    RRect.fromRectAndRadius(
-      Rect.fromLTRB(
-        left - 8 * u,
-        top - 5 * u,
-        right + 8 * u,
-        top + (content.apps.isEmpty ? 19 : 61) * u,
-      ),
-      Radius.circular(12 * u),
-    ),
-    Paint()..color = const Color(0x5914264A),
-  );
-  // Where the system hides which apps they are, there is a number only.
-  final head = content.apps.isEmpty
-      ? l10n.lockAppsCount(content.hiddenApps)
-      : l10n.lockApps;
-  final lock = TextPainter(
-    text: TextSpan(
-      text: String.fromCharCode(LucideIcons.lock.codePoint),
-      style: TextStyle(
-        fontFamily: LucideIcons.lock.fontFamily,
-        package: LucideIcons.lock.fontPackage,
-        fontSize: 11 * u,
-        color: Colors.white,
-        shadows: pen.shadows,
-      ),
-    ),
-    textDirection: TextDirection.ltr,
-  )..layout();
-  lock.paint(canvas, Offset(left, top + 1.5 * u));
-  lock.dispose();
-  pen.write(
-    head,
-    Rect.fromLTRB(left + 16 * u, top, right, top + 14 * u),
-    fontSize: 11.5,
-    weight: FontWeight.w700,
-  );
-  if (content.apps.isEmpty) return;
-  final places = content.apps.length + (content.hiddenApps > 0 ? 1 : 0);
-  final column = (right - left) / LockContent.maxApps;
-  final side = 26 * u;
-  for (var place = 0; place < places; place++) {
-    final x = left + column * place;
-    final box = Rect.fromLTWH(
-      x + (column - side) / 2,
-      top + 18 * u,
-      side,
-      side,
-    );
-    final shape = RRect.fromRectAndRadius(box, Radius.circular(7 * u));
-    final isRest = place >= content.apps.length;
-    final icon = isRest || place >= icons.length ? null : icons[place];
-    if (icon == null) {
-      canvas.drawRRect(shape, Paint()..color = const Color(0x59FFFFFF));
-      final name = isRest ? '' : content.apps[place].name;
-      pen.write(
-        isRest
-            ? '+${content.hiddenApps}'
-            : name.isEmpty
-            ? ''
-            : name.characters.first.toUpperCase(),
-        box,
-        fontSize: 12,
-        weight: FontWeight.w800,
-        align: TextAlign.center,
-      );
-    } else {
-      canvas
-        ..save()
-        ..clipRRect(shape);
-      paintImage(
-        canvas: canvas,
-        rect: box,
-        image: icon,
-        fit: BoxFit.cover,
-        filterQuality: FilterQuality.medium,
-      );
-      canvas.restore();
-    }
-    if (!isRest) {
-      pen.write(
-        content.apps[place].name,
-        Rect.fromLTWH(x + 2 * u, box.bottom + 1 * u, column - 4 * u, 12 * u),
-        fontSize: 8.5,
-        weight: FontWeight.w700,
-        align: TextAlign.center,
-      );
     }
   }
 }

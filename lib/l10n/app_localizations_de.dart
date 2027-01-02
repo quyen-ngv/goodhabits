@@ -1058,18 +1058,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Es ersetzt dein Sperrbild, und jeder, der das Handy sieht, kann es lesen. Schaltest du es aus, erscheint dort das Bild deines Startbildschirms.';
 
   @override
-  String get lockApps => 'Blockiert';
-
-  @override
-  String lockAppsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Apps blockiert',
-      one: '1 App blockiert',
-    );
-    return '$_temp0';
-  }
+  String get lockShowHintIos =>
+      'Wer dein iPhone sieht, kann es lesen. Wenn du es ausschaltest, wähle in den iPhone-Einstellungen ein anderes Hintergrundbild.';
 
   @override
   String get lockNothing => 'Nichts mehr zu tun';
@@ -3342,11 +3332,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get quickGuideSend =>
       'Schreib eine Zeile und sende sie. Du erfährst sofort, ob es geklappt hat.';
-
-  @override
-  String islandGuide(String action, String example) {
-    return 'Tippe auf $action, dann „$example“';
-  }
 
   @override
   String get calendarAddEvent => 'Tag zum Merken';

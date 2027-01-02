@@ -213,8 +213,13 @@ struct OpenAlarmIntent: LiveActivityIntent {
         let schedule: Alarm.Schedule
         if let millis = (arguments["onDay"] as? NSNumber)?.doubleValue {
           let day = Calendar.current.startOfDay(for: Date(timeIntervalSince1970: millis / 1000))
-          let date = day.addingTimeInterval(Double(minutes) * 60)
-          guard date > Date() else { return false }
+          // By the clock: on the day it changes, minutes since midnight are
+          // an hour off.
+          guard
+            let date = Calendar.current.date(
+              bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: day),
+            date > Date()
+          else { return false }
           schedule = .fixed(date)
         } else {
           let days = (arguments["weekdays"] as? [NSNumber])?.map(\.intValue) ?? []

@@ -1044,17 +1044,8 @@ class AppLocalizationsVi extends AppLocalizations {
       'Ảnh này thay cho ảnh khóa hiện tại, và ai nhìn vào máy cũng đọc được. Tắt đi thì màn hình khóa dùng ảnh của màn hình chính.';
 
   @override
-  String get lockApps => 'Đang chặn';
-
-  @override
-  String lockAppsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Đang chặn $count app',
-    );
-    return '$_temp0';
-  }
+  String get lockShowHintIos =>
+      'Ai nhìn thấy điện thoại cũng đọc được. Nếu tắt, hãy chọn hình nền khác trong Cài đặt của iPhone.';
 
   @override
   String get lockNothing => 'Không còn việc gì';
@@ -3262,11 +3253,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get quickGuideSend =>
       'Gõ một dòng rồi gửi. App báo ngay đã thêm được hay chưa.';
-
-  @override
-  String islandGuide(String action, String example) {
-    return 'Bấm $action rồi gõ “$example”';
-  }
 
   @override
   String get calendarAddEvent => 'Ngày cần nhớ';

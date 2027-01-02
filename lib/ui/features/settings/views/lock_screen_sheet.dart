@@ -84,7 +84,12 @@ class _LockScreenSheetState extends State<LockScreenSheet> {
             value: _isOn,
             onChanged: _isBusy ? null : _switch,
           ),
-          Text(l10n.lockShowHint, style: muted),
+          Text(
+            theme.platform == TargetPlatform.iOS
+                ? l10n.lockShowHintIos
+                : l10n.lockShowHint,
+            style: muted,
+          ),
           if (theme.platform == TargetPlatform.iOS && _isOn) ...[
             const SizedBox(height: AppSpacing.md),
             Text(l10n.lockIosIntro, style: theme.textTheme.titleSmall),

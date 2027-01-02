@@ -286,8 +286,7 @@
   "lockTitle": "Màn hình khóa",
   "lockShow": "Hiện trên màn hình khóa",
   "lockShowHint": "Ảnh này thay cho ảnh khóa hiện tại, và ai nhìn vào máy cũng đọc được. Tắt đi thì màn hình khóa dùng ảnh của màn hình chính.",
-  "lockApps": "Đang chặn",
-  "lockAppsCount": "{count, plural, other{Đang chặn {count} app}}",
+  "lockShowHintIos": "Ai nhìn thấy điện thoại cũng đọc được. Nếu tắt, hãy chọn hình nền khác trong Cài đặt của iPhone.",
   "lockNothing": "Không còn việc gì",
   "lockFailed": "Máy này không cho đổi ảnh màn hình khóa.",
   "lockIosIntro": "Trên iPhone chỉ app Phím tắt mới đổi được ảnh. Cài một lần là xong:",
@@ -847,6 +846,5 @@
   "quickGuideIslandOpen": "Nhấn giữ Dynamic Island, hoặc xem ở màn hình khoá.",
   "quickGuideTap": "Bấm “{action}”.",
   "quickGuideSend": "Gõ một dòng rồi gửi. App báo ngay đã thêm được hay chưa.",
-  "islandGuide": "Bấm {action} rồi gõ “{example}”",
   "calendarAddEvent": "Ngày cần nhớ"
 }

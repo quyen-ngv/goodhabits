@@ -1016,17 +1016,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lockShowHint => '它会替换你现在的锁屏图片，看到手机的人都能读到。关闭后，锁屏会使用主屏幕的图片。';
 
   @override
-  String get lockApps => '已屏蔽';
-
-  @override
-  String lockAppsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已屏蔽 $count 个应用',
-    );
-    return '$_temp0';
-  }
+  String get lockShowHintIos => '看到手机的人都能读到。关闭后，请在 iPhone 设置里另选一张壁纸。';
 
   @override
   String get lockNothing => '没有待办了';
@@ -3188,11 +3178,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get quickGuideSend => '写一行并发送，马上就知道有没有加上。';
-
-  @override
-  String islandGuide(String action, String example) {
-    return '点$action，输入“$example”';
-  }
 
   @override
   String get calendarAddEvent => '要记住的日子';

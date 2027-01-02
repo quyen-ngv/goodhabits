@@ -1056,18 +1056,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'Sostituisce la tua immagine di blocco e chi vede il telefono può leggerla. Se la disattivi, lì viene usata l’immagine della schermata Home.';
 
   @override
-  String get lockApps => 'Bloccate';
-
-  @override
-  String lockAppsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count app bloccate',
-      one: '1 app bloccata',
-    );
-    return '$_temp0';
-  }
+  String get lockShowHintIos =>
+      'Chi vede il telefono può leggerlo. Se lo disattivi, scegli un altro sfondo nelle impostazioni dell’iPhone.';
 
   @override
   String get lockNothing => 'Non resta nulla da fare';
@@ -3343,11 +3333,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get quickGuideSend =>
       'Scrivi una riga e inviala. Sai subito se è stata aggiunta.';
-
-  @override
-  String islandGuide(String action, String example) {
-    return 'Tocca $action, poi scrivi «$example»';
-  }
 
   @override
   String get calendarAddEvent => 'Giorno da ricordare';

@@ -5,7 +5,6 @@ import 'package:companion/data/repositories/lock_screen_repository.dart';
 import 'package:companion/data/repositories/pet_repository.dart';
 import 'package:companion/data/services/database_service.dart';
 import 'package:companion/data/services/lock_screen_service.dart';
-import 'package:companion/domain/models/blocking.dart';
 import 'package:companion/domain/models/event.dart';
 import 'package:companion/domain/models/lock_screen.dart';
 import 'package:companion/domain/models/pet.dart';
@@ -78,7 +77,6 @@ void main() {
   late DatabaseService databaseService;
   late InMemoryTaskRepository tasks;
   late InMemoryEventRepository events;
-  late FakeBlockerService blockerService;
   late BlockerRepository blocker;
   late _Lock service;
   late _Painter painter;
@@ -97,15 +95,8 @@ void main() {
     );
     tasks = InMemoryTaskRepository();
     events = InMemoryEventRepository();
-    blockerService = FakeBlockerService(
-      enabled: true,
-      installed: [
-        for (final name in ['TikTok', 'Instagram', 'a', 'b', 'c', 'd', 'e'])
-          BlockTarget(package: name, label: name),
-      ],
-    );
     blocker = BlockerRepository(
-      blockerService: blockerService,
+      blockerService: FakeBlockerService(),
       databaseService: databaseService,
       clock: () => now,
     );
@@ -117,7 +108,6 @@ void main() {
       preferences: preferences,
       taskRepository: tasks,
       eventRepository: events,
-      blockerRepository: blocker,
       petRepository: PetRepository(
         preferences: preferences,
         databaseService: databaseService,
@@ -225,42 +215,6 @@ void main() {
     );
   });
 
-  group('the blocked apps', () {
-    test('are listed by name', () async {
-      await blocker.setBlockedPackages({'TikTok', 'Instagram'});
-      final content = await lock.contentFor(today);
-      expect(
-        [for (final app in content.apps) app.name],
-        ['Instagram', 'TikTok'],
-      );
-      expect(content.hiddenApps, 0);
-    });
-
-    test('leave their last place for the rest when they are many', () async {
-      await blocker.setBlockedPackages({
-        'TikTok',
-        'Instagram',
-        'a',
-        'b',
-        'c',
-        'd',
-        'e',
-      });
-      final content = await lock.contentFor(today);
-      expect(content.apps, hasLength(LockContent.maxApps - 1));
-      expect(content.hiddenApps, 2);
-    });
-
-    test('are not there while nothing is kept shut', () async {
-      await blocker.setBlockedPackages({'TikTok'});
-      await blocker.setSuspended(true);
-      expect((await lock.contentFor(today)).apps, isEmpty);
-      await blocker.setSuspended(false);
-      blockerService.enabled = false;
-      expect((await lock.contentFor(today)).apps, isEmpty);
-    });
-  });
-
   test('nothing is drawn until it is switched on', () async {
     await lock.publish();
     expect(lock.isOn, isFalse);
@@ -326,11 +280,6 @@ void main() {
               ],
             ),
         ],
-        apps: const [
-          LockApp(name: 'Instagram'),
-          LockApp(name: ''),
-        ],
-        hiddenApps: 2,
       );
       for (final size in const [Size(1080, 2400), Size(1600, 1800)]) {
         final recorder = PictureRecorder();

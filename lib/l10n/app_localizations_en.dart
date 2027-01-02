@@ -1055,18 +1055,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'It replaces your lock screen picture, and anyone who sees the phone can read it. Turn it off and your home screen picture is used there.';
 
   @override
-  String get lockApps => 'Blocked';
-
-  @override
-  String lockAppsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count apps blocked',
-      one: '1 app blocked',
-    );
-    return '$_temp0';
-  }
+  String get lockShowHintIos =>
+      'Anyone who sees the phone can read it. If you turn it off, pick another wallpaper in the iPhone settings.';
 
   @override
   String get lockNothing => 'Nothing left to do';
@@ -3331,11 +3321,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quickGuideSend =>
       'Type one line and send it. You are told at once whether it was added.';
-
-  @override
-  String islandGuide(String action, String example) {
-    return 'Tap $action, then type “$example”';
-  }
 
   @override
   String get calendarAddEvent => 'Day to remember';

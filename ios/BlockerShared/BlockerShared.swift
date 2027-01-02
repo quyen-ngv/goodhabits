@@ -130,6 +130,7 @@ enum BlockerStore {
     static let grants = "grants"
     static let windows = "windows"
     static let pausedUntil = "pausedUntil"
+    // The widgets read it too: `SurfaceStore.usedMinutes`.
     static let usage = "usageMinutes"
     static let usageFor = "usageFor"
   }
@@ -366,7 +367,10 @@ enum BlockerStore {
   }
 
   private static func components(_ date: Date) -> DateComponents {
-    Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+    // The system reads the year as an ordinary one, whatever calendar the
+    // phone is set to.
+    Calendar(identifier: .gregorian)
+      .dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
   }
 
   // MARK: Quiet hours
@@ -676,9 +680,10 @@ struct ShieldContent {
     "windowLocked": "Your paused apps open again at {time}.",
   ]
 
-  // Same form as `dayKey` on the Dart side: yyyy-MM-dd in local time.
+  // Same form as `dayKey` on the Dart side: yyyy-MM-dd in local time,
+  // whatever calendar the phone is set to.
   static func dayKey(_ date: Date) -> String {
-    let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
+    let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
     return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
   }
 }

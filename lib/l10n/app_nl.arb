@@ -286,8 +286,7 @@
   "lockTitle": "Toegangsscherm",
   "lockShow": "Tonen op het toegangsscherm",
   "lockShowHint": "Dit vervangt je afbeelding op het toegangsscherm, en iedereen die de telefoon ziet kan het lezen. Zet je het uit, dan zie je daar de afbeelding van je beginscherm.",
-  "lockApps": "Geblokkeerd",
-  "lockAppsCount": "{count, plural, =1{1 app geblokkeerd} other{{count} apps geblokkeerd}}",
+  "lockShowHintIos": "Iedereen die de telefoon ziet, kan het lezen. Zet je het uit, kies dan een andere achtergrond in de iPhone-instellingen.",
   "lockNothing": "Niets meer te doen",
   "lockFailed": "Deze telefoon liet het wijzigen van de afbeelding niet toe.",
   "lockIosIntro": "Op een iPhone kan alleen de app Opdrachten de afbeelding wijzigen. Stel het één keer in:",
@@ -847,6 +846,5 @@
   "quickGuideIslandOpen": "Houd het Dynamic Island ingedrukt, of kijk op het toegangsscherm.",
   "quickGuideTap": "Tik op “{action}”.",
   "quickGuideSend": "Typ één regel en verstuur die. Je ziet meteen of het gelukt is.",
-  "islandGuide": "Tik op {action} en typ “{example}”",
   "calendarAddEvent": "Dag om te onthouden"
 }

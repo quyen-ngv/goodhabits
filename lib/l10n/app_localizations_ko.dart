@@ -1021,17 +1021,8 @@ class AppLocalizationsKo extends AppLocalizations {
       '지금 잠금 화면 사진을 대신하며, 휴대폰을 보는 누구나 읽을 수 있어요. 끄면 홈 화면 사진이 사용돼요.';
 
   @override
-  String get lockApps => '차단 중';
-
-  @override
-  String lockAppsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '앱 $count개 차단 중',
-    );
-    return '$_temp0';
-  }
+  String get lockShowHintIos =>
+      '휴대폰을 보는 사람은 누구나 읽을 수 있어요. 끄면 iPhone 설정에서 다른 배경화면을 골라 주세요.';
 
   @override
   String get lockNothing => '남은 할 일이 없어요';
@@ -3206,11 +3197,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get quickGuideSend => '한 줄 쓰고 보내세요. 추가됐는지 바로 알려 드려요.';
-
-  @override
-  String islandGuide(String action, String example) {
-    return '$action를 누르고 “$example”';
-  }
 
   @override
   String get calendarAddEvent => '기억할 날';

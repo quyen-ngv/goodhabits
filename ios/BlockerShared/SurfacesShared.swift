@@ -21,6 +21,11 @@ enum SurfaceConfig {
   /// looks once that day is over (its plant is a seed again).
   static let imageFile = "surfaces_companion.png"
   static let imageNextFile = "surfaces_companion_next.png"
+
+  /// Only one activity of an app is in the Dynamic Island: a countdown, and
+  /// today's list when nothing counts down.
+  static let dayRelevance: Double = 10
+  static let countdownRelevance: Double = 100
 }
 
 /// What the Flutter side last published for the widgets, already in the
@@ -297,9 +302,20 @@ enum SurfaceStore {
     return UIImage(contentsOfFile: url.path)
   }
 
-  // Same form as `dayKey` on the Dart side: yyyy-MM-dd in local time.
+  /// Minutes the chosen apps were used on the day of [date], as far as the
+  /// system said; nil while it has never said anything. Kept by
+  /// `BlockerStore.noteUsage`, which this file does not know.
+  static func usedMinutes(on date: Date) -> Int? {
+    guard let days = defaults.dictionary(forKey: "usageMinutes") as? [String: Int],
+      !days.isEmpty
+    else { return nil }
+    return days[dayKey(date)] ?? 0
+  }
+
+  // Same form as `dayKey` on the Dart side: yyyy-MM-dd in local time. The
+  // phone's own calendar may count other years (Japanese, Buddhist).
   static func dayKey(_ date: Date) -> String {
-    let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
+    let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
     return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
   }
 }
@@ -380,8 +396,14 @@ enum DayActivity {
       return
     }
     let state = Self.state(of: content, at: now)
-    let midnight = Calendar.current.startOfDay(for: now).addingTimeInterval(24 * 60 * 60)
-    let update = ActivityContent(state: state, staleDate: midnight)
+    let today = Calendar.current.startOfDay(for: now)
+    // A day is not always 24 hours long.
+    let midnight =
+      Calendar.current.date(byAdding: .day, value: 1, to: today)
+      ?? today.addingTimeInterval(24 * 60 * 60)
+    // A running countdown goes before it in the Dynamic Island.
+    let update = ActivityContent(
+      state: state, staleDate: midnight, relevanceScore: SurfaceConfig.dayRelevance)
     if state.done >= state.total {
       // The finished day stays in sight for a little while, then goes.
       for activity in running {
@@ -414,7 +436,7 @@ enum DayActivity {
 
 // MARK: Buttons outside the app
 
-/// Opens the app on one thing: "expense", "todo", "voice" or "note". Used
+/// Opens the app on one thing: "expense" or "todo". Used
 /// by the buttons on widgets, in the Dynamic Island and in Control Center.
 @available(iOS 17.0, *)
 struct OpenSociusIntent: LiveActivityIntent {

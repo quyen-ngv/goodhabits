@@ -1,31 +1,32 @@
-Socius stands between you and endless scrolling. Choose the apps that take your time, and a small companion steps in before they open: wait a moment, think, and decide. Most of the time you will find you did not really want to go in.
+You unlock your phone to check the weather. Twenty minutes later you are still scrolling.
 
-SCROLL LESS
-• A pause before every open of the apps you choose
-• A daily limit on opens, and waits that grow each time
-• Four levels of strictness, from gentle to locked
-• Quiet hours for mornings, work and bedtime
-• A plan that takes a little less each week
-• Focus sessions that keep the apps shut until you are done
+Socius blocks the apps you pick. When you open one, you have to wait a few seconds, and you see your own to-do list while you wait. You can still go in. Often you won't bother.
 
-DO MORE
-• To-dos and habits on one simple page
-• Alarms you turn off with a small task, so you really get up
-• A calendar for what is coming
-• Spending noted in one line, such as "coffee 4.50"
-• A wallet for papers, opened with Face ID
+BLOCKING
+• The wait gets longer every time you open a blocked app that day
+• Set how many times a day you may open them
+• Lock them during work, study or sleep
+• Start a 15 to 60 minute focus session and nothing opens until it ends
+• Need a break from all this? Turn blocking off for 15 minutes or until tonight
 
-A COMPANION THAT GROWS WITH YOU
-One small mission a day. Each one you finish helps your companion grow, and every time you walk away from a feed something grows in your garden. Choose who it is, what it wears and where it lives.
+TO-DOS, MONEY, DATES
+• To-dos and daily habits in one list
+• Spending: type an amount and what it was for. See the month by category
+• Calendar with birthdays, appointments and bills, with a reminder a few days before
+• Alarms you turn off by shaking, walking or solving something, for people who fall back asleep
+• A wallet for photos of your cards and papers, behind Face ID
 
-EASY TO REACH
-Widgets, Live Activities and a picture for your Lock Screen keep the day in sight without opening the app.
+MOMO
+A small purple creature lives in the app. Each time you skip an app, something grows in its garden. You can rename it, dress it, or swap it for a cat.
 
-YOUR DATA STAYS ON YOUR PHONE
-No account, no ads, no tracking. What you write, photograph and save stays on your device.
+ON YOUR IPHONE
+Widgets, Live Activities, and a Lock Screen picture with today's list on it.
 
-SOCIUS PRO
-The first 3 days are free and need no payment details. After that, Socius Pro is an auto-renewing subscription, monthly or yearly. Payment is charged to your Apple Account when you confirm. It renews by itself unless you cancel at least 24 hours before the end of the period. Manage or cancel it in your App Store account settings. Without a plan, everything you saved stays readable.
+PRIVACY
+No account and no ads. Your lists, spending and photos are stored on your phone. Apple does not tell us which apps you block, only how many.
 
-Terms of Use: https://onestudy.id.vn/companion/terms
-Privacy Policy: https://onestudy.id.vn/companion/privacy
+PRICE
+Free for 3 days, no card needed. After that you need Socius Pro, paid monthly or yearly. It renews until you cancel, and you are charged through your Apple Account. Cancel at least 24 hours before the period ends in your App Store settings. If you stop paying, you can still read everything you wrote.
+
+Terms: https://onestudy.id.vn/companion/terms
+Privacy: https://onestudy.id.vn/companion/privacy

@@ -357,7 +357,6 @@ List<SingleChildWidget> appProviders(SharedPreferences preferences) => [
         preferences: preferences,
         taskRepository: context.read<TaskRepository>(),
         eventRepository: context.read<EventRepository>(),
-        blockerRepository: context.read<BlockerRepository>(),
         petRepository: pets,
         painter: LockPicturePainter(l10n: () => _l10n(settings.localeCode)),
         scene: () => _sceneOf(settings, pets),

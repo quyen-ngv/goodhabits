@@ -56,7 +56,15 @@ void main() {
     ) async {
       await tester.pumpWidget(app(const QuickGuide(), platform: platform));
       expect(find.text(where), findsOneWidget);
-      expect(find.text('Tap “Write”.'), findsOneWidget);
+      // The Dynamic Island has a button for each, the notification one line.
+      expect(
+        find.text(
+          platform == TargetPlatform.iOS
+              ? 'Tap “Spending / To-do”.'
+              : 'Tap “Write”.',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('lunch 12, taxi 8'), findsOneWidget);
     });
   }

@@ -182,7 +182,8 @@ private enum PassActivity {
           attributes: attributes,
           content: ActivityContent(
             state: PassAttributes.ContentState(endsAt: endsAt),
-            staleDate: endsAt
+            staleDate: endsAt,
+            relevanceScore: SurfaceConfig.countdownRelevance
           ),
           pushType: nil
         )
@@ -227,7 +228,8 @@ private enum FocusActivity {
             state: FocusAttributes.ContentState(endsAt: endsAt, isDone: false),
             // Nothing runs when the time is up; the system marks it stale
             // and the activity then shows that the session is over.
-            staleDate: endsAt
+            staleDate: endsAt,
+            relevanceScore: SurfaceConfig.countdownRelevance
           ),
           pushType: nil
         )

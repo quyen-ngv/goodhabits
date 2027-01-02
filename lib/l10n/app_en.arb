@@ -1171,15 +1171,7 @@
   "lockTitle": "Lock screen",
   "lockShow": "Show on the lock screen",
   "lockShowHint": "It replaces your lock screen picture, and anyone who sees the phone can read it. Turn it off and your home screen picture is used there.",
-  "lockApps": "Blocked",
-  "lockAppsCount": "{count, plural, =1{1 app blocked} other{{count} apps blocked}}",
-  "@lockAppsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "lockShowHintIos": "Anyone who sees the phone can read it. If you turn it off, pick another wallpaper in the iPhone settings.",
   "lockNothing": "Nothing left to do",
   "lockFailed": "This phone did not let the picture be changed.",
   "lockIosIntro": "On iPhone only the Shortcuts app can change the picture. Set it up once:",
@@ -3522,16 +3514,5 @@
     }
   },
   "quickGuideSend": "Type one line and send it. You are told at once whether it was added.",
-  "islandGuide": "Tap {action}, then type “{example}”",
-  "@islandGuide": {
-    "placeholders": {
-      "action": {
-        "type": "String"
-      },
-      "example": {
-        "type": "String"
-      }
-    }
-  },
   "calendarAddEvent": "Day to remember"
 }

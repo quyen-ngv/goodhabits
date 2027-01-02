@@ -286,8 +286,7 @@
   "lockTitle": "Låsskärm",
   "lockShow": "Visa på låsskärmen",
   "lockShowHint": "Den ersätter din låsskärmsbild, och alla som ser telefonen kan läsa den. Stänger du av den används hemskärmens bild där.",
-  "lockApps": "Blockerade",
-  "lockAppsCount": "{count, plural, =1{1 app blockerad} other{{count} appar blockerade}}",
+  "lockShowHintIos": "Alla som ser telefonen kan läsa det. Stänger du av det väljer du en annan bakgrund i iPhone-inställningarna.",
   "lockNothing": "Inget kvar att göra",
   "lockFailed": "Telefonen tillät inte att bilden byttes.",
   "lockIosIntro": "På iPhone kan bara appen Genvägar byta bilden. Ställ in det en gång:",
@@ -847,6 +846,5 @@
   "quickGuideIslandOpen": "Håll in Dynamic Island, eller titta på låsskärmen.",
   "quickGuideTap": "Tryck på ”{action}”.",
   "quickGuideSend": "Skriv en rad och skicka. Du får veta direkt om den lades till.",
-  "islandGuide": "Tryck på {action}, skriv ”{example}”",
   "calendarAddEvent": "Dag att minnas"
 }
